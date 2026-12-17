@@ -130,6 +130,70 @@ const trace = (G, P) => {
   P.forEach((p, i) => (i ? G.lineTo(p[0], p[1]) : G.moveTo(p[0], p[1])));
   G.closePath();
 };
+// the colour of the shallow water around the islands
+export const SHALLOW = '#a6d5cd';
+const within = (P, x, y) => {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++)
+    if (P[i][1] > y !== P[j][1] > y && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
+  return c;
+};
+const riverPoints = (geo) =>
+  geo.riv.flatMap((b) =>
+    Array.from({ length: 41 }, (_, i) => {
+      const u = i / 40,
+        v = 1 - u,
+        f = (k) => v * v * v * b[k] + 3 * u * v * v * b[k + 2] + 3 * u * u * v * b[k + 4] + u * u * u * b[k + 6];
+      return [f(0), f(1)];
+    }),
+  );
+// where the river leaves the beach, and which way it is going
+const mouth = (geo) => {
+  const foam = scaled(geo.P, 1.055, 26),
+    last = geo.riv[geo.riv.length - 1],
+    way = riverPoints(geo);
+  const n = Math.hypot(last[6] - last[4], last[7] - last[5]),
+    ux = (last[6] - last[4]) / n,
+    uy = (last[7] - last[5]) / n;
+  for (let d = 4; d < 320; d += 4) way.push([last[6] + ux * d, last[7] + uy * d]);
+  const i = Math.max(
+      8,
+      way.findIndex((p, i) => i > 8 && !within(foam, p[0], p[1])),
+    ),
+    [x, y] = way[i],
+    [X, Y] = way[i - 6],
+    m = Math.hypot(x - X, y - Y) || 1;
+  return { way: way.slice(0, i + 12), i, ux: (x - X) / m, uy: (y - Y) / m };
+};
+// how far out the land goes in every direction, hill included: whoever swims stays beyond it
+const rims = new WeakMap(),
+  SIDES = 120,
+  rim = (geo, a) => {
+    let L = rims.get(geo);
+    if (!L) {
+      L = new Array(SIDES).fill(0);
+      const put = ([x, y]) => {
+        const X = (x - 680) / 585,
+          Y = (y - 516) / 345,
+          i = Math.round((Math.atan2(Y, X) / T) * SIDES + SIDES) % SIDES;
+        L[i] = Math.max(L[i], Math.hypot(X, Y));
+      };
+      const all = [scaled(geo.P, 1.055, 26)];
+      if (geo.hill) for (const dy of [0, 36, 74]) all.push(scaled(geo.hill.P, 1.03, dy, geo.hill.x, geo.hill.y));
+      for (const P of all)
+        P.forEach((p, i) => {
+          const q = P[(i + 1) % P.length];
+          for (let u = 0; u < 1; u += 0.1) put([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]);
+        });
+      // wide and soft, so that nobody turns a sharp corner
+      const wide = L.map((_, i) => Math.max(...[-3, -2, -1, 0, 1, 2, 3].map((k) => L[(i + k + SIDES) % SIDES])));
+      L = wide.map((_, i) => [-3, -2, -1, 0, 1, 2, 3].reduce((m, k) => m + wide[(i + k + SIDES) % SIDES], 0) / 7);
+      rims.set(geo, L);
+    }
+    const v = (((a / T) % 1) + 1) * SIDES,
+      i = Math.floor(v);
+    return L[i % SIDES] + (L[(i + 1) % SIDES] - L[i % SIDES]) * (v - i);
+  };
 export const coasts = (G, geo, f) => {
   G.fillStyle = f.sea2;
   trace(G, scaled(geo.P, 1.13, 26));
@@ -189,11 +253,21 @@ function ground(w, geo) {
     G.fill();
   }
   G.globalAlpha = 1;
+  // grass, flowers and stones only where they can be seen whole: not at the foot of the hill, on a bank, on the edge or behind a fern
+  const lawn = scaled(geo.P, 0.905, -6),
+    foot = geo.hill && [0, 32, 64, 94].map((dy) => scaled(geo.hill.P, 1.03, dy, geo.hill.x, geo.hill.y)),
+    water = geo.riv ? riverPoints(geo) : [],
+    open = (x, y) =>
+      within(lawn, x, y) &&
+      !(foot && foot.some((P) => within(P, x, y))) &&
+      !water.some((p) => Math.abs(p[0] - x) < 48 && Math.abs(p[1] - y) < 40) &&
+      !geo.SP.some(([X, Y]) => Math.abs(X + 24 - x) < 30 && y < Y - 12 && y > Y - 56) &&
+      !geo.TR.some(([X, Y]) => Math.abs(X - x) < 32 && y < Y + 6 && y > Y - 44);
   for (let i = 0; i < 60; i++) {
     const x = 120 + R() * 1120,
       y = 200 + R() * 600,
       z = 4 + R() * 9;
-    if (R() < m * 0.85) continue;
+    if (R() < m * 0.85 || !open(x, y)) continue;
     G.fillStyle = '#9a8673';
     G.beginPath();
     G.ellipse(x, y, z * 1.3, z * 0.8, 0, 0, T);
@@ -208,7 +282,7 @@ function ground(w, geo) {
       y = 180 + R() * 640,
       u = R(),
       z = R();
-    if (u > f * (1 - sn * 0.8) * (geo.b === 'snowfield' ? 0.3 : geo.b === 'desert' ? 0.35 : 1)) continue;
+    if (u > f * (1 - sn * 0.8) * (geo.b === 'snowfield' ? 0.3 : geo.b === 'desert' ? 0.35 : 1) || !open(x, y)) continue;
     G.strokeStyle = z < 0.6 ? tuft : g3;
     G.lineWidth = 2.5;
     G.lineCap = 'round';
@@ -224,7 +298,7 @@ function ground(w, geo) {
       u = R(),
       a = R(),
       b = R();
-    if (u > fl * (1 - sn)) continue;
+    if (u > fl * (1 - sn) || !open(x + a * 9, y)) continue;
     G.fillStyle = ['#fff4dc', '#f3b6ae', '#f6d27a', '#c9b6dc'][i % 4];
     for (let j = 0; j < 3; j++) {
       G.beginPath();
@@ -242,7 +316,7 @@ function ground(w, geo) {
       },
       cl2 = mx(A[5], '#5a4450', 0.18);
     G.globalAlpha = 0.16;
-    hb(1.03, 92, '#4b4a6b');
+    hb(1, 88, '#4b4a6b');
     G.globalAlpha = 1;
     hb(1, 74, cl2);
     hb(1, 66, A[5]);
@@ -276,8 +350,36 @@ function ground(w, geo) {
       for (const b of geo.riv) G.bezierCurveTo(...b.slice(2));
       G.stroke();
     };
+    // the banks stop where the beach stops, and the water goes on to the sea, wider and paler as it gets there
+    G.save();
+    trace(G, scaled(geo.P, 1.015, 10));
+    G.clip();
     rv(62, sand);
-    rv(46, C.wt);
+    G.restore();
+    const { way, i, ux, uy } = mouth(geo),
+      [ex, ey] = way[i],
+      fade = G.createLinearGradient(ex - ux * 62, ey - uy * 62, ex - ux * 6, ey - uy * 6),
+      left = [],
+      right = [];
+    fade.addColorStop(0, C.wt);
+    fade.addColorStop(1, SHALLOW);
+    way.forEach(([x, y], k) => {
+      const [xa, ya] = way[Math.max(0, k - 3)],
+        [xb, yb] = way[Math.min(way.length - 1, k + 3)],
+        n = Math.hypot(xb - xa, yb - ya) || 1,
+        u = cl(1 - Math.hypot(ex - x, ey - y) / 90),
+        half = 23 + (k < i ? u * u * 30 : 30);
+      left.push([x - ((yb - ya) / n) * half, y + ((xb - xa) / n) * half]);
+      right.unshift([x + ((yb - ya) / n) * half, y - ((xb - xa) / n) * half]);
+    });
+    G.save();
+    trace(G, scaled(geo.P, 1.06, 26));
+    G.clip();
+    trace(G, [...left, ...right]);
+    G.fillStyle = fade;
+    G.fill();
+    G.restore();
+    G.lineCap = 'round';
     const [x, y0, y1] = geo.fall;
     G.fillStyle = C.wt;
     G.beginPath();
@@ -1357,8 +1459,11 @@ function scenes(A, w, geo, P, act, SP, taken) {
 // in the sea there is always something going on, even on the first day
 function swim(geo, l, u, h) {
   const a0 = h(2) * T,
-    R = (a, k) => [680 + Math.cos(a) * 585 * geo.s * k * 1.02, 516 + Math.sin(a) * 345 * geo.s * k * 1.05],
     s = 9 + l.g.size * 34,
+    R = (a, k) => {
+      const r = Math.max(geo.s * k * 1.03, rim(geo, a) + (s + 34) / 345);
+      return [680 + Math.cos(a) * 585 * r, 516 + Math.sin(a) * 345 * r];
+    },
     kind = h(3),
     put = (x, y, d, r, f = 1, a = 0.95) => {
       g.save();
@@ -1772,7 +1877,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
         dir = hs(l.id, k + 50) < 0.5 ? 1 : -1,
         a = h * T + tk * (0.006 + hs(l.id, k + 9) * 0.008) * dir + Math.sin(tk * 0.2 + k) * 0.04,
         shore = q.land > 0.2 ? 1.03 : 1.15 + hs(l.id, k + 20) * 0.16,
-        r = rad(a) * shore,
+        r = Math.max(rad(a) * shore, rim(geo, a) + (s * 0.9) / 345),
         x = 680 + Math.cos(a) * 585 * r,
         y = 516 + Math.sin(a) * 345 * r,
         vx = -Math.sin(a) * dir,
@@ -1780,7 +1885,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       g.save();
       g.translate(x, y + Math.sin(tk * 1.3 + k) * 2);
       g.globalAlpha = 0.4;
-      el(0, s * 0.45, s * 1.25, s * 0.32, C.foam);
+      el(0, s * 0.45 * z, s * 1.25 * z, s * 0.32 * z, C.foam);
       g.globalAlpha = 0.94;
       g.scale((vx > 0 ? 1 : -1) * z, z);
       fish(g, q, s, tk * 4 + k * 2);
@@ -1897,7 +2002,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
         const at = { x: OX + m.x * Z, y: OY + m.y * Z, h: s * (up ? 2.3 : 1.7) * Z };
         who && !k ? spots.push({ p: who, ...at }) : crowd.push({ id: l.id, one: k, ...at });
         A(m.y, () => {
-          sh(m.x, m.y, s * 1.05, s * 0.3);
+          sh(m.x, m.y, s * 1.05 * z, s * 0.3 * z);
           g.save();
           g.translate(m.x, m.y - (m.w && !bg_ ? Math.abs(Math.sin(tk * 7 + k)) * 3 : 0));
           g.scale(m.d * z, z);
@@ -1972,7 +2077,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
         const at = { x: OX + m.x * Z, y: OY + (m.y - hop) * Z, h: s * 2.4 * Z };
         who ? spots.push({ p: who, ...at }) : crowd.push({ id: P.lineage, one: k, ...at });
         A(m.y, () => {
-          sh(m.x, m.y, s * 0.75, s * 0.24);
+          sh(m.x, m.y, s * 0.75 * z, s * 0.24 * z);
           g.save();
           g.translate(m.x, m.y - hop);
           g.scale(m.d * z, z);

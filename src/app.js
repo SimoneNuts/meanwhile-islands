@@ -13,6 +13,7 @@ import {
   beast,
   folk,
   coasts,
+  SHALLOW,
   hs,
   inventionPortrait,
 } from './draw.js';
@@ -336,7 +337,7 @@ function paint(n) {
     if (i.seen >= 0 && i.seen <= n) {
       const [x, y] = tr(i.x, i.y);
       g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
-      coasts(g, i.geo, { sea2: '#a6d5cd', foam: '#dff0e4' });
+      coasts(g, i.geo, { sea2: SHALLOW, foam: '#dff0e4' });
       for (const f of w.I[i.k] === i ? allPhenomena : [])
         if (f.island === i.k && f.shape === 'whale' && n >= f.from && n < f.a) whale(f, i, n);
     }
