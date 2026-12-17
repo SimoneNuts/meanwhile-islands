@@ -127,6 +127,7 @@ npm run novelty # does it keep making new things? (takes a few minutes)
 | `src/words.js` | The grammar of inventions and customs |
 | `src/shape.js` | The shape of each island |
 | `src/ways.js` | Where everybody walks, and when: the same for everyone who is watching |
+| `src/routes.js` | How the boats go around the land |
 | `src/draw.js` | All the drawing, on a 2D canvas, with no images |
 | `src/app.js` | Camera, fog, history, page |
 

@@ -23,6 +23,7 @@ import { open } from './save.js';
 import { islandNames } from './names.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
+import { along, way } from './routes.js';
 import { dice, first, listen, outdated, pages, past, tell } from './news.js';
 const $ = (i) => document.getElementById(i),
   cv = $('world'),
@@ -361,33 +362,26 @@ function paint(n) {
         if (f.island === i.k && f.shape === 'whale' && n >= f.from && n < f.a) whale(f, i, n);
     }
   // sea routes
-  for (const r of w.routes) {
-    if (r.n > n) continue;
-    const A = w.I[r.a],
-      B = w.I[r.b],
-      a = [A.x + A.geo.dock[0] + 90, A.y + A.geo.dock[1] + 70],
-      b = [B.x + B.geo.dock[0] + 90, B.y + B.geo.dock[1] + 70],
-      u = (t * 0.006 + r.b * 0.37) % 2,
-      e = ease(u < 1 ? u : 2 - u),
-      [x0, y0] = tr(...a),
-      [x1, y1] = tr(...b);
+  const ways = w.routes.filter((r) => r.n <= n).map((r) => [r, way(w.I[r.a], w.I[r.b], known(n))]);
+  for (const [r, W] of ways) {
+    if (!W) continue;
+    const u = (t * 0.006 + r.b * 0.37) % 2,
+      e = ease(u < 1 ? u : 2 - u);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.strokeStyle = '#f1fbf4';
     g.globalAlpha = 0.6;
     g.lineWidth = Math.max(1.5, 3 * z);
     g.setLineDash([Math.max(3, 10 * z), Math.max(6, 22 * z)]);
     g.beginPath();
-    g.moveTo(x0, y0);
-    g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 60 * z, x1, y1);
+    W.P.forEach((p, k) => (k ? g.lineTo(...tr(...p)) : g.moveTo(...tr(...p))));
     g.stroke();
     g.setLineDash([]);
     g.globalAlpha = 1;
-    const X = a[0] + (b[0] - a[0]) * e,
-      Y = a[1] + (b[1] - a[1]) * e + 120 * e * (1 - e),
+    const [X, Y, right] = along(W, e),
       q = Math.max(z, 0.2),
       [sx, sy] = tr(X, Y);
     g.setTransform(dpr * q, 0, 0, dpr * q, dpr * sx, dpr * sy);
-    ship(g, 0, 0, ['#d9775a', '#e6a157', '#6f93a8'][r.b % 3], b[0] > a[0] === u < 1 ? 1 : -1);
+    ship(g, 0, 0, ['#d9775a', '#e6a157', '#6f93a8'][r.b % 3], right > 0 === u < 1 ? 1 : -1);
   }
   // islands
   let refreshed = 0;
@@ -490,14 +484,12 @@ function paint(n) {
   };
   const N_ = known(n);
   for (const i of N_) hole(i.x + 680, i.y + 500, (1010 * i.geo.s + 150) * (i.k ? ease((n - i.seen) / (DAY * 1.2)) : 1));
-  for (const r of w.routes)
-    if (r.n <= n)
-      for (let q = 1; q < 9; q++) {
-        const A = w.I[r.a],
-          B = w.I[r.b];
-        if ((n - r.n) / (DAY * 1) < q / 9 - 0.3) continue;
-        hole(A.x + 680 + ((B.x - A.x) * q) / 9, A.y + 560 + ((B.y - A.y) * q) / 9, 430);
-      }
+  for (const [r, W] of ways)
+    for (let q = 1; W && q < 11; q++) {
+      if ((n - r.n) / DAY < q / 11 - 0.3) continue;
+      const [x, y] = along(W, q / 11);
+      hole(x, y, 430);
+    }
   g.globalAlpha = 0.97;
   g.drawImage(fogCanvas, 0, 0, fw, fh, 0, 0, fw * k, fh * k);
   g.globalAlpha = 1;
