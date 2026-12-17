@@ -2,6 +2,7 @@
 import { Island, DAY, The, the } from './island.js';
 import { island, position, rnd } from './shape.js';
 import { Lives } from './lives.js';
+import { Strange } from './strange.js';
 export { DAY };
 const LOOK = { thing: 'c', color: 'col', floors: 'h', top: 'top', extra: 'extra', width: 'wide', hue: 'hue' },
   pick = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [LOOK[k], v]));
@@ -17,6 +18,7 @@ export class Archipelago {
     this.cr = [...chronicle].sort((a, b) => a.hour - b.hour);
     for (let k = 0; k < 4; k++) this.addIsland();
     this.I[0].seen = 0;
+    this.strange = new Strange(this, seed);
   }
   addIsland() {
     const k = this.I.length,
@@ -105,6 +107,7 @@ export class Archipelago {
       }
     }
     for (const i of this.I) i.lives.step();
+    this.strange.step();
   }
   settle(a, b, p) {
     const l = a.m.L.find((o) => o.id === p.lineage);
@@ -182,6 +185,7 @@ export class Archipelago {
         for (const e of i.m.history) o.push({ ...e, i: i.k, who: i.lives.who.get(e) });
         for (const e of i.lives.tales) o.push({ ...e, i: i.k });
       }
+    o.push(...this.strange.tales);
     return o.sort((a, b) => a.n - b.n);
   }
 }

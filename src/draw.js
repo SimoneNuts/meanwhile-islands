@@ -1197,6 +1197,516 @@ const pace = (A, Z, o, v, wob) => {
     w: s > 0 && s < 1,
   };
 };
+// ---------- small scenes ----------
+const bubble = (x, y, k, a = 1) => {
+  const o = g.globalAlpha;
+  g.globalAlpha = o * a;
+  el(x, y, 13, 12, '#fffaf0');
+  pg('#fffaf0', [x - 5, y + 8], [x + 5, y + 8], [x - 1, y + 17]);
+  if (k === 'heart') {
+    g.fillStyle = '#e5736b';
+    g.beginPath();
+    g.moveTo(x, y + 7);
+    g.bezierCurveTo(x - 13, y - 2, x - 5, y - 10, x, y - 3);
+    g.bezierCurveTo(x + 5, y - 10, x + 13, y - 2, x, y + 7);
+    g.fill();
+  } else {
+    g.fillStyle = C.ink;
+    g.font = '600 17px Fredoka,"Trebuchet MS",sans-serif';
+    g.textAlign = 'center';
+    g.fillText(k, x, y + 6);
+    g.textAlign = 'left';
+  }
+  g.globalAlpha = o;
+};
+const body = (q) => {
+  const b = q.size > 0.55;
+  return { b, s: 11 + q.size * (b ? 46 : 26), up: q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5 };
+};
+const stand = (l, x, y, d, walk, z = 1, flat) => {
+  const { b, s, up } = body(l.g);
+  sh(x, y, s * 1.05 * z, s * 0.3 * z);
+  g.save();
+  g.translate(x, y);
+  if (flat) g.scale(1, 0.72);
+  g.scale(d * z, z);
+  up ? folk(g, l.g, s * 1.1, tk * 7 + x, walk) : beast(g, l.g, s, tk * (b ? 2.6 : 7) + l.id, walk);
+  g.restore();
+  crowd.push({ id: l.id, x: OX + x * Z, y: OY + y * Z, h: s * (up ? 2.3 : 1.7) * Z });
+  return s * (up ? 2.5 : 1.9);
+};
+// Every 26 seconds, the same for everyone: someone is doing something with someone else.
+const SLOT = 26;
+function scenes(A, w, geo, P, act, SP) {
+  const land = w.L.filter((l) => l.g.land > 0.5 && l.pop > 3 && l.id !== P?.lineage),
+    sea = w.L.filter((l) => l.g.land < 0.5 && l.pop > 4),
+    free = SP.filter(
+      ([x, y]) => !act.some((b) => Math.hypot(b.x - x, (b.y - y) * 1.3) < 95) && (!P || Math.hypot(P.x - x, P.y - y) > 130),
+    );
+  for (let s = 0; s < 3; s++) {
+    const t = tk / SLOT + s * 0.37,
+      n = Math.floor(t),
+      u = t - n,
+      h = (i) => hs(n * 3 + s, geo.k * 17 + i),
+      z = out(Math.min(1, u * 9, (1 - u) * 9));
+    if (h(0) > 0.82 || z <= 0) continue;
+    if (s === 2) {
+      if (sea.length) swim(geo, sea[(h(1) * sea.length) | 0], u, h);
+      continue;
+    }
+    if (!land.length || !free.length) continue;
+    const [x, y] = free[(h(2) * free.length) | 0],
+      pick = (a, i) => a[(h(i) * a.length) | 0],
+      hunter = land.find((l) => l.g.diet > 0.5),
+      prey = hunter && land.filter((l) => l.g.diet < 0.5 && l.g.size < hunter.g.size + 0.3),
+      giants = land.filter((l) => l.g.size > 0.55),
+      small = land.filter((l) => l.g.size < 0.35),
+      can = ['nuzzle', 'nuzzle', 'sleep', 'play'];
+    if (prey?.length) can.push('chase', 'chase', 'chase');
+    if (giants.length && small.length) can.push('carry', 'carry');
+    if (land.length > 1) can.push('meet', 'meet');
+    const k = pick(can, 3),
+      a = pick(land, 4),
+      b = pick(land.filter((l) => l !== a).concat(land.length < 2 ? [a] : []), 5);
+    A(y + 1, () => {
+      if (k === 'nuzzle') {
+        const d = body(a.g).s * 1.45,
+          m = Math.sin(tk * 3) * 2,
+          r = stand(a, x - d - m, y, 1, false, z);
+        stand(a, x + d + m, y, -1, false, z);
+        if (u > 0.25) bubble(x, y - r - 20 - Math.sin(tk * 2) * 3, 'heart', z);
+      } else if (k === 'sleep') {
+        const r = stand(a, x, y, 1, false, z, true);
+        stand(a, x + body(a.g).s * 1.5, y + 8, -1, false, z * 0.86, true);
+        bubble(x + 14 + Math.sin(tk) * 4, y - r - 8 - ((tk * 5) % 16), 'z', z);
+      } else if (k === 'play') {
+        const j = Math.abs(Math.sin(tk * 4)) * 26,
+          r = stand(a, x - 20, y - j, 1, true, z);
+        stand(a, x + body(a.g).s * 2, y - Math.abs(Math.cos(tk * 4)) * 22, -1, true, z * 0.8);
+        if (u > 0.4) bubble(x, y - r - 38, '♪', z);
+      } else if (k === 'chase') {
+        const p = pick(prey, 6),
+          run = cl((u - 0.22) / 0.5),
+          e = ease(run),
+          D = (h(7) < 0.5 ? 1 : -1) * 190,
+          X = x - D / 2 + D * e;
+        if (u < 0.72) {
+          const r = stand(
+            p,
+            X + Math.sign(D) * (46 + run * 34),
+            y + 6 - (run ? Math.abs(Math.sin(tk * 9)) * 12 : 0),
+            run ? Math.sign(D) : -Math.sign(D),
+            run > 0,
+            z,
+          );
+          if (u < 0.24) bubble(X + Math.sign(D) * 46, y - r - 14, '!', z);
+        }
+        const r = stand(hunter, X - Math.sign(D) * 40, y, Math.sign(D), run > 0 && run < 1, z);
+        if (u > 0.74) bubble(X - Math.sign(D) * 40, y - r - 14, '?', z);
+      } else if (k === 'carry') {
+        const G = pick(giants, 6),
+          c = pick(small, 7),
+          X = x - 70 + u * 140,
+          r = stand(G, X, y, 1, true, z),
+          cs = body(c.g).s;
+        g.save();
+        g.translate(X - body(G.g).s * 0.15, y - r * 0.62 + Math.sin(tk * 2.6) * 1.5);
+        g.scale(z, z);
+        beast(g, c.g, cs, 0, false);
+        g.restore();
+        if (u > 0.3 && u < 0.7) bubble(X, y - r * 0.62 - cs * 2.2 - 16, '♪', z);
+      } else {
+        const gap = 34 + body(a.g).s + body(b.g).s,
+          late = u > 0.62,
+          off = late ? ease((u - 0.62) / 0.38) * 60 : 0,
+          r1 = stand(a, x - gap / 2 - off, y, late ? -1 : 1, late, z),
+          r2 = stand(b, x + gap / 2 + off, y + 4, late ? 1 : -1, late, z);
+        if (u > 0.15 && u < 0.4) bubble(x - gap / 2, y - r1 - 12, '?', z);
+        if (u > 0.36 && u < 0.62) bubble(x + gap / 2, y - r2 - 10, h(8) < 0.5 ? '?' : 'heart', z);
+        if (late && u < 0.8) bubble(x - gap / 2 - off, y - r1 - 12, '!', z);
+      }
+    });
+  }
+}
+// in the sea there is always something going on, even on the first day
+function swim(geo, l, u, h) {
+  const a0 = h(2) * T,
+    R = (a, k) => [680 + Math.cos(a) * 585 * geo.s * k * 1.02, 516 + Math.sin(a) * 345 * geo.s * k * 1.05],
+    s = 9 + l.g.size * 34,
+    kind = h(3),
+    put = (x, y, d, r, f = 1, a = 0.95) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(r);
+      g.scale(d, 1);
+      g.globalAlpha = a;
+      fish(g, l.g, s * f, tk * 5);
+      g.restore();
+      crowd.push({ id: l.id, x: OX + x * Z, y: OY + y * Z, h: s * Z });
+    };
+  if (kind < 0.45)
+    for (let i = 0; i < 3; i++) {
+      const v = cl((u - 0.08 - i * 0.16) / 0.34),
+        [x, y] = R(a0 + i * 0.05, 1.22),
+        j = Math.sin(v * Math.PI);
+      if (v <= 0 || v >= 1) continue;
+      g.globalAlpha = 0.6;
+      el(x - 50, y, 20 * (1 - v), 6 * (1 - v), C.foam);
+      el(x + 50, y, 20 * v, 6 * v, C.foam);
+      g.globalAlpha = 1;
+      put(x - 50 + v * 100, y - j * 74, 1, (v - 0.5) * 1.9);
+    }
+  else if (kind < 0.75) {
+    const [x, y] = R(a0, 1.26),
+      z = Math.min(1, u * 8, (1 - u) * 8);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * T + tk * 0.5;
+      put(x + Math.cos(a) * 58 * z, y + Math.sin(a) * 26 * z, Math.sin(a) > 0 ? -1 : 1, 0, 0.9, 0.95 * z);
+    }
+    if (u > 0.3 && u < 0.8) bubble(x, y - 46, '♪', z);
+  } else {
+    const [x, y] = R(a0, 1.24),
+      z = Math.min(1, u * 8, (1 - u) * 8);
+    put(x - s * 1.5, y, 1, 0, 1, 0.95 * z);
+    put(x + s * 1.5, y, -1, 0, 1, 0.95 * z);
+    if (u > 0.25) bubble(x, y - s - 18 - Math.sin(tk * 2) * 3, 'heart', z);
+  }
+  g.globalAlpha = 1;
+}
+// ---------- things nobody can explain ----------
+const onTop = (s) => {
+  const n = lights.length;
+  g.save();
+  g.translate(-s * 0.1, -s * 1.28);
+  house({ x: 0, y: 0, s: s / 72, v: 1, b: 3 }, 1, 0, false, 5);
+  g.restore();
+  lights.length = n; // the lamps would end up somewhere else
+};
+const beach = (geo, i, m = 0.9) => [680 + (geo.P[i][0] - 680) * m, 500 + (geo.P[i][1] - 500) * m];
+function egg(geo, s, now) {
+  const [x, y] = beach(geo, 47),
+    left = (s.to - now) / (s.to - s.from),
+    z = out(cl((now - s.from) / 6));
+  return [
+    y,
+    () => {
+      const r = Math.sin(tk * 5) * 0.05 * (left < 0.4 ? 1 : Math.sin(tk * 0.5) > 0.9 ? 1 : 0);
+      sh(x, y, 40 * z, 12 * z);
+      g.save();
+      g.translate(x, y);
+      g.rotate(r);
+      g.scale(z, z);
+      g.fillStyle = '#f7ecd9';
+      g.beginPath();
+      g.moveTo(0, 4);
+      g.bezierCurveTo(-52, 4, -40, -96, 0, -98);
+      g.bezierCurveTo(40, -96, 52, 4, 0, 4);
+      g.fill();
+      for (const [a, b, c] of [
+        [-14, -30, 8],
+        [12, -52, 10],
+        [-6, -74, 6],
+        [18, -20, 6],
+      ])
+        el(a, b, c, c * 0.8, '#a9b8dc');
+      if (left < 0.35) ln('#8b7a68', 2.6, [-20, -60], [-8, -52], [-12, -42], [4, -36], [0, -24]);
+      g.restore();
+    },
+  ];
+}
+function door(geo, a) {
+  const [x, y] = beach(geo, 26);
+  return [
+    y,
+    () => {
+      g.globalAlpha = a;
+      sh(x, y, 30, 8);
+      rr(x - 25, y - 92, 50, 92, [25, 25, 2, 2], C.wood2);
+      rr(x - 19, y - 85, 38, 85, [19, 19, 0, 0], '#c9705a');
+      el(x + 11, y - 40, 3.4, 3.4, '#f6d27a');
+      const k = Math.sin(tk * 0.4) > 0.75;
+      if (k) {
+        pg('#fff3c4', [x - 19, y], [x - 19, y - 80], [x - 14, y - 84], [x - 14, y]);
+        bubble(x + 34, y - 92, '?', a);
+      }
+      lamp(x, y - 45, 70);
+      g.globalAlpha = 1;
+    },
+  ];
+}
+const moon = (x, y, r, a = 1) => {
+  g.globalAlpha = a * 0.28;
+  el(x, y, r * 1.5, r * 1.5, '#fff6d8');
+  g.globalAlpha = a;
+  el(x, y, r, r, '#f8edcf');
+  for (const [p, q, c] of [
+    [-0.3, -0.2, 0.22],
+    [0.35, 0.15, 0.16],
+    [-0.05, 0.45, 0.13],
+  ])
+    el(x + p * r, y + q * r, c * r, c * r * 0.9, '#e9d9b0');
+  g.globalAlpha = 1;
+  lamp(x, y, r * 3);
+};
+function above(w, geo, is, soft, now) {
+  const S = geo.s,
+    two = is('moon'),
+    hat = is('egghatch');
+  if (two) {
+    const a = soft(two);
+    moon(680 + 540 * S, 110, 44, a);
+    moon(680 + 640 * S, 178 + Math.sin(tk * 0.3) * 8, 25, a);
+  }
+  if (hat) {
+    const [near, crack, open] = hat.at,
+      past = (n) => n && n <= now,
+      x = 680 - 600 * S,
+      y = 70;
+    if (!past(open)) {
+      const r = 46 + 26 * ease((now - near) / 48) + Math.sin(tk * 0.9) * 1.6;
+      moon(x, y, r, ease((now - near) / 8));
+      if (past(crack))
+        ln(
+          '#7d6a58',
+          3,
+          [x - r * 0.5, y - r * 0.6],
+          [x - r * 0.15, y - r * 0.2],
+          [x - r * 0.35, y + r * 0.1],
+          [x + r * 0.1, y + r * 0.35],
+          [x, y + r * 0.8],
+        );
+    } else {
+      moon(x, y, 24);
+      const a = tk * 0.05,
+        X = 680 + Math.cos(a) * 620 * S,
+        Y = 330 + Math.sin(a) * 300 * S,
+        d = -Math.sin(a) > 0 ? 1 : -1,
+        f = Math.sin(tk * 1.4) * 26;
+      g.globalAlpha = 0.14;
+      el(X, Y + 170, 80, 20, '#4b4a6b');
+      g.globalAlpha = 1;
+      g.save();
+      g.translate(X, Y);
+      g.scale(d, 1);
+      pg('#e9d9b0', [-70, 6], [-112, -14], [-108, 18]);
+      el(0, 0, 78, 34, '#f8edcf');
+      el(8, 12, 54, 18, '#fffaf0');
+      el(70, -22, 26, 23, '#f8edcf');
+      pg('#f0b44c', [93, -26], [116, -18], [93, -12]);
+      el(76, -28, 3.4, 4.4, C.ink);
+      pg('#e9d9b0', [-22, -10], [26, -10], [-20, -70 - f]);
+      g.restore();
+    }
+  }
+  const sky = is('skyfish');
+  if (sky) {
+    const l = w.L.find((o) => o.g.land < 0.5);
+    if (l)
+      for (let i = 0; i < 9; i++) {
+        const v = (tk * 0.018 + i * 0.075 + hs(i, 4) * 0.03) % 1.15,
+          x = 680 + (v - 0.56) * 1250 * S,
+          y = 250 + hs(i, 2) * 200 + Math.sin(tk * 0.9 + i) * 14,
+          s = 27 + l.g.size * 24;
+        g.globalAlpha = 0.13 * soft(sky);
+        el(x, y + 190, s, s * 0.3, '#4b4a6b');
+        g.globalAlpha = soft(sky);
+        g.save();
+        g.translate(x, y);
+        g.rotate(Math.sin(tk * 0.9 + i + 1) * 0.12);
+        fish(g, l.g, s, tk * 5 + i);
+        g.restore();
+        crowd.push({ id: l.id, x: OX + x * Z, y: OY + y * Z, h: s * Z });
+      }
+    g.globalAlpha = 1;
+  }
+  const rain = is('rain');
+  if (rain)
+    for (let i = 0; i < 80; i++) {
+      const v = (tk * (0.16 + hs(i, 3) * 0.1) + hs(i, 1)) % 1,
+        x = 680 + (hs(i, 2) - 0.5) * 1300 * S,
+        y = 900 - v * 820;
+      g.globalAlpha = soft(rain) * Math.sin(v * Math.PI) * 0.8;
+      ln('#f1fbf4', 3, [x, y], [x, y + 15]);
+    }
+  g.globalAlpha = 1;
+}
+// ---------- visitors ----------
+export function alien(ctx, v, s, ph, walk) {
+  g = ctx;
+  const c = COL[(v.hue * 10) | 0],
+    dk = mx(c, '#4b4a6b', 0.22),
+    lt = mx(c, '#ffffff', 0.5),
+    b = walk ? Math.abs(Math.sin(ph)) * s * 0.18 : 0,
+    eyes = (y, sp, r) => {
+      for (let i = 0; i < v.eyes; i++) {
+        const x = (i - (v.eyes - 1) / 2) * sp;
+        el(x, y, r, r, '#fffaf0');
+        el(x + r * 0.25, y, r * 0.5, r * 0.6, C.ink);
+      }
+    },
+    horns = (y) => {
+      for (let i = 0; i < v.horns; i++) {
+        const x = (i - (v.horns - 1) / 2) * s * 0.6;
+        ln(dk, s * 0.1, [x, y], [x * 1.5, y - s * 0.6]);
+        el(x * 1.5, y - s * 0.66, s * 0.14, s * 0.14, '#f6d27a');
+      }
+    };
+  if (v.shape === 'human') {
+    const w = walk ? Math.sin(ph) * s * 0.25 : 0,
+      skin = ['#f1c9a5', '#c98f66', '#8a5a3c'][(v.hue * 3) | 0],
+      top = scarves[((s * 7) % 6) | 0];
+    ln('#4c6079', s * 0.26, [-s * 0.18, -s * 1.2], [-s * 0.18 + w, 0]);
+    ln('#4c6079', s * 0.26, [s * 0.18, -s * 1.2], [s * 0.18 - w, 0]);
+    rr(-s * 0.42, -s * 2.4, s * 0.84, s * 1.35, s * 0.28, top);
+    ln(top, s * 0.22, [s * 0.34, -s * 2.15], [s * 0.6, -s * 1.7], [s * 0.82, -s * 2.0]);
+    rr(s * 0.74, -s * 2.36, s * 0.24, s * 0.4, s * 0.06, '#33323f');
+    el(s * 0.86, -s * 2.16, s * 0.2, s * 0.24, 'rgba(220,240,255,.75)');
+    el(0, -s * 2.8, s * 0.4, s * 0.44, skin);
+    el(-s * 0.04, -s * 3.05, s * 0.43, s * 0.27, '#5a4636');
+    el(s * 0.16, -s * 2.78, s * 0.06, s * 0.08, C.ink);
+    return s * 3.4;
+  }
+  if (v.shape === 'tall') {
+    ln(dk, s * 0.16, [-s * 0.16, 0], [-s * 0.16, -s * 0.8]);
+    ln(dk, s * 0.16, [s * 0.16, 0], [s * 0.16, -s * 0.8]);
+    rr(-s * 0.36, -s * 4 - b, s * 0.72, s * 3.4, s * 0.36, c);
+    rr(-s * 0.2, -s * 2.2 - b, s * 0.4, s * 1.2, s * 0.2, lt);
+    eyes(-s * 3.5 - b, s * 0.3, s * 0.17);
+    horns(-s * 3.9 - b);
+    return s * 4.6;
+  }
+  if (v.shape === 'cube') {
+    rr(-s * 0.85, -s * 1.8 - b, s * 1.7, s * 1.7, s * 0.2, c);
+    rr(s * 0.35, -s * 1.8 - b, s * 0.5, s * 1.7, s * 0.2, dk);
+    eyes(-s * 1.25 - b, s * 0.44, s * 0.2);
+    ln(C.ink, s * 0.08, [-s * 0.3, -s * 0.62 - b], [s * 0.2, -s * 0.62 - b]);
+    horns(-s * 1.75 - b);
+    return s * 2.6;
+  }
+  if (v.shape === 'jelly') {
+    const y = -s * 1.2 - Math.sin(ph * 0.5) * s * 0.2;
+    for (let i = -2; i <= 2; i++)
+      ln(
+        lt,
+        s * 0.12,
+        [i * s * 0.3, y],
+        [i * s * 0.34 + Math.sin(ph * 0.6 + i) * s * 0.16, y + s * 0.6],
+        [i * s * 0.28, y + s * 1.1],
+      );
+    g.globalAlpha *= 0.82;
+    g.fillStyle = c;
+    g.beginPath();
+    g.arc(0, y, s * 0.95, Math.PI, 0);
+    g.fill();
+    g.globalAlpha /= 0.82;
+    el(-s * 0.2, y - s * 0.5, s * 0.18, s * 0.14, '#f6d27a');
+    eyes(y - s * 0.22, s * 0.38, s * 0.16);
+    return s * 2.6;
+  }
+  const r = v.shape === 'egg' ? Math.sin(ph * 0.5) * 0.16 : 0;
+  g.save();
+  g.rotate(r);
+  el(0, -s * 0.95 - b, s * (v.shape === 'egg' ? 0.8 : 1.05), s * (v.shape === 'egg' ? 1.1 : 0.9) + b * 0.4, c);
+  el(0, -s * 0.6 - b, s * 0.6, s * 0.45, lt);
+  eyes(-s * 1.25 - b, s * 0.4, s * 0.2);
+  horns(-s * 1.8 - b);
+  g.restore();
+  return s * 2.7;
+}
+function vessel(v, x, y, up) {
+  const c = COL[((v.hue * 10 + 4) % 10) | 0],
+    d = mx(c, '#4b4a6b', 0.2),
+    l = mx(c, '#ffffff', 0.45),
+    bob = Math.sin(tk * 0.7) * 6;
+  g.globalAlpha = 0.16 * (1 - up);
+  el(x + 10, y + 120, 84, 24, '#4b4a6b');
+  g.globalAlpha = 1 - up * 0.6;
+  y += bob - up * 620;
+  if (up < 0.5 && v.shape !== 'human') {
+    g.globalAlpha *= 0.3;
+    pg('#fff3c4', [x - 20, y + 16], [x + 20, y + 16], [x + 52, y + 122], [x - 52, y + 122]);
+    g.globalAlpha /= 0.3;
+  }
+  if (v.ship === 'teapot') {
+    ln(d, 13, [x + 60, y - 12], [x + 96, y - 26], [x + 90, y + 14], [x + 58, y + 16]);
+    pg(c, [x - 56, y + 14], [x - 108, y - 36], [x - 94, y - 42], [x - 50, y - 16]);
+    el(x, y, 72, 46, c);
+    el(x - 8, y - 12, 50, 24, l);
+    el(x, y - 42, 34, 10, d);
+    el(x, y - 54, 8, 8, '#f6d27a');
+  } else if (v.ship === 'umbrella') {
+    ln(C.wood2, 6, [x, y - 60], [x, y + 46]);
+    g.fillStyle = c;
+    g.beginPath();
+    g.arc(x, y - 6, 92, Math.PI, 0);
+    g.fill();
+    for (let i = -1; i <= 1; i++) el(x + i * 61, y - 6, 31, 13, i ? d : l);
+    el(x, y - 100, 6, 8, d);
+  } else if (v.ship === 'stone') {
+    el(x, y, 96, 42, '#a59c90');
+    el(x - 12, y - 8, 78, 28, '#cfc8bb');
+  } else {
+    g.fillStyle = l;
+    g.beginPath();
+    g.arc(x, y - 8, 42, Math.PI, 0);
+    g.fill();
+    el(x, y, 96, 24, d);
+    el(x, y - 6, 92, 20, c);
+  }
+  for (let i = 0; i < 5; i++)
+    el(x - 60 + i * 30, y + 6 + (i % 4 ? 5 : 0), 5, 5, Math.sin(tk * 3 + i) > 0 ? '#ffe08f' : '#fff6e2');
+  g.globalAlpha = 1;
+  lamp(x, y, 150);
+}
+function welcomeGuests(A, v, w, geo, P, SP, now) {
+  const gone = v.to < now,
+    up = gone ? ease((now - v.to) / 8) : 1 - ease((now - v.from) / 8),
+    n = v.stay && v.stay <= now ? 2 : v.count,
+    home = P ? [P.x, P.y] : SP[(v.hue * SP.length) | 0] || [680, 500];
+  if (!v.stay || v.stay > now) A(2000, () => vessel(v, 680 - 470 * geo.s, 300, up));
+  else
+    A(home[1] + 70, () => {
+      const x = home[0] - 96,
+        y = home[1] + 70;
+      sh(x, y, 40, 11);
+      ln(C.wood2, 5, [x, y], [x, y - 92]);
+      g.fillStyle = COL[(v.hue * 10) | 0];
+      g.beginPath();
+      g.arc(x, y - 74, 46, Math.PI, 0);
+      g.fill();
+    });
+  if (up > 0.3) return;
+  const open = ([x, y]) =>
+      !w.B.some((b) => !b.r && b.k !== 'fire' && Math.abs(b.x - x) < 62 && b.y - y > -26 && b.y - y < 78) &&
+      !(geo.riv && Math.abs(x - (geo.br?.[0] ?? x + 999) - 46) < 40),
+    spot = (r, i) => {
+      for (let t = 0; t < 14; t++) {
+        const a = r(i + t * 3) * T,
+          R = 80 + r(i + t * 3 + 1) * 130,
+          p = [home[0] + Math.cos(a) * R, home[1] + 22 + Math.sin(a) * R * 0.62];
+        if (open(p)) return p;
+      }
+      return [home[0] + (i % 5) * 20 - 40, home[1] + 40];
+    };
+  for (let k = 0; k < n; k++) {
+    const r = (i) => hs(v.id * 53 + k, i),
+      a = spot(r, 20),
+      to = [a[0] + (r(3) - 0.5) * 60, a[1] + (r(4) - 0.5) * 16],
+      m = pace(a, to, r(6) * 40, 0.02 + r(7) * 0.012, 0),
+      s = (v.shape === 'human' ? 18 : v.shape === 'tall' ? 17 : 23) + r(8) * 4;
+    A(m.y, () => {
+      sh(m.x, m.y, s, s * 0.3);
+      g.save();
+      g.translate(m.x, m.y);
+      g.scale(m.d, 1);
+      const h = alien(g, v, s, tk * 6 + k * 2, m.w);
+      g.restore();
+      crowd.push({ v, x: OX + m.x * Z, y: OY + m.y * Z, h: h * Z });
+      const talk = (tk / 9 + r(9) * 4) % 4;
+      if (talk < 0.5) bubble(m.x, m.y - h - 12, ['?', '!', '♪', '%', 'heart'][((r(10) * 5 + Math.floor(tk / 36)) % 5) | 0]);
+    });
+  }
+}
 const vicini = new Map(),
   near = (SP) => {
     let v = vicini.get(SP);
@@ -1250,7 +1760,14 @@ export function beginFrame(night, time) {
   spots = [];
   crowd = [];
 }
-export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
+export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], guests = []) {
+  const is = (k) => odd.find((s) => s.k === k),
+    soft = (s) => (s ? ease((now - s.from) / 8) * ease((s.to - now) / 8) : 0), // comes and goes in a few hours
+    up = !!is('up'),
+    walking = soft(is('trees')),
+    lift = soft(is('float')),
+    big = is('big'),
+    ride = is('ride');
   OX = ox;
   OY = oy;
   Z = z;
@@ -1270,12 +1787,18 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
   if (geo.fall) {
     const [x, y0, y1] = geo.fall;
     for (let i = 0; i < 4; i++) {
-      const u = (tk * 0.5 + i / 4) % 1;
+      const u = up ? 1 - ((tk * 0.5 + i / 4) % 1) : (tk * 0.5 + i / 4) % 1;
       g.globalAlpha = 0.7 * (1 - u);
       ln('#f1fbf4', 4, [x - 15 + i * 9, y0 + 2 + u * 66], [x - 16 + i * 9, y0 + 16 + u * 66]);
     }
     g.globalAlpha = 0.8;
     for (let i = 0; i < 5; i++) el(x - 19 + i * 10, y1 + 2 + Math.sin(tk * 4 + i) * 2, 8, 5, '#eef8f0');
+    if (up)
+      for (let i = 0; i < 9; i++) {
+        const u = (tk * 0.22 + i / 9) % 1;
+        g.globalAlpha = (1 - u) * 0.9;
+        el(x + Math.sin(i * 2.3 + tk * 0.4) * (8 + u * 34), y0 - 12 - u * 150, 5 - u * 2, 6.5 - u * 2, '#dff2f0');
+      }
     g.globalAlpha = 1;
   }
   const O = [],
@@ -1335,7 +1858,9 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
   for (const b of w.B) if (b.k === 'field' && !b.r) B.field(b, (now - b.b) / b.d);
   if (act.some((b) => b.k === 'crossing')) drawBridge(prog(act.find((b) => b.k === 'crossing')), ...geo.br);
   if (dk) dock(prog(dk), ...geo.dock);
-  TR.forEach(([x, y, r, v], i) => {
+  TR.forEach(([x0, y0, r, v], i) => {
+    const x = x0 + Math.sin(tk * 0.09 + i * 1.7) * 34 * walking,
+      y = y0 + Math.cos(tk * 0.07 + i) * 10 * walking - Math.abs(Math.sin(tk * 1.6 + i)) * 5 * walking;
     const th = hs(i, 77);
     const t = (w.tree * 1.04 - th * 0.97) * 7,
       f = (w.fern * 1.05 - hs(i, 5)) * 5;
@@ -1359,15 +1884,21 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
     }
     const t = prog(b);
     if (b.k === 'house')
-      A(b.y, () =>
+      A(b.y, () => {
+        g.save();
+        if (lift) {
+          sh(b.x, b.y + 4, 58, 15);
+          g.translate(0, -lift * (34 + Math.sin(tk * 0.8 + b.x) * 8));
+        }
         house(
           b,
           t,
           b.up ? ease((now - b.ub) / (DAY * 1.5)) : 0,
           w.peoples.find((p) => p.lineage === b.p)?.knows.masonry,
           (now - b.b) / DAY,
-        ),
-      );
+        );
+        g.restore();
+      });
     else A(b.y, () => B[b.k](b, t));
   }
   if (P && P.knows.lanterns) {
@@ -1400,10 +1931,11 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
           Math.min(bg_ ? 3.2 : 6, Math.sqrt(l.pop) * (bg_ ? 0.8 : 0.95)) *
           (P ? cl(1 - act.length * (bg_ ? 0.07 : 0.035), bg_ ? 0 : 0.25, 1) : 1),
         n = Math.max(who ? 1 : 0, few),
-        s = 11 + q.size * (bg_ ? 46 : 26),
+        s0 = 11 + q.size * (bg_ ? 46 : 26),
         up = q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5;
       for (let k = 0; k < n; k++) {
-        const i = (hs(l.id, k) * SP.length) | 0,
+        const s = big && big.s === l.id && !k ? s0 * (1 + soft(big) * 2.6) : s0,
+          i = (hs(l.id, k) * SP.length) | 0,
           j = NE[i][(hs(l.id, k + 30) * 4) | 0],
           m = pace(SP[i], SP[j ?? 0] || SP[i], hs(l.id, k + 60) * 40, (bg_ ? 0.012 : 0.024) + hs(l.id, k + 7) * 0.012, 30);
         if (act.some((b) => b.k !== 'crossing' && Math.abs(b.x - m.x) < 46 && Math.abs(b.y - m.y) < 20)) m.y += 34;
@@ -1416,7 +1948,9 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
           g.translate(m.x, m.y - (m.w && !bg_ ? Math.abs(Math.sin(tk * 7 + k)) * 3 : 0));
           g.scale(m.d * z, z);
           up ? folk(g, q, s * 1.1, tk * 7 + k, m.w) : beast(g, q, s, tk * (bg_ ? 2.6 : 7) + k, m.w);
+          if (ride && bg_ && !k) onTop(s);
           g.restore();
+          if (is('still') && k < 2) bubble(m.x, m.y - s * (up ? 2.5 : 2) - 14, '!');
         });
       }
     }
@@ -1490,6 +2024,13 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
           g.save();
           g.translate(m.x, m.y - hop);
           g.scale(m.d * z, z);
+          if (is('twice')) {
+            g.globalAlpha = 0.32;
+            g.translate(-s * 0.9, -4);
+            folk(g, q, s, tk * 8 + k + 1, m.w, {});
+            g.translate(s * 0.9, 4);
+            g.globalAlpha = 1;
+          }
           folk(g, q, s, tk * 8 + k, m.w, {
             j,
             sc: P.knows.tent && !child ? SC[(r(12) * 5) | 0] : 0,
@@ -1502,6 +2043,10 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
       }
     }
   }
+  scenes(A, w, geo, P, act, SP);
+  for (const v of guests) welcomeGuests(A, v, w, geo, P, SP, now);
+  if (is('egg')) A(...egg(geo, is('egg'), now));
+  if (is('door')) A(...door(geo, soft(is('door'))));
   O.sort((a, b) => a[0] - b[0]);
   for (const o of O) o[1]();
   if (P && P.knows.boats && dk && prog(dk) >= 1) {
@@ -1526,6 +2071,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
     g.globalAlpha = 1;
     lamp(HX, HY - 2, 160);
   }
+  above(w, geo, is, soft, now);
   if (snow > 0.12) {
     g.fillStyle = '#fff';
     for (let i = 0; i < 70; i++) {

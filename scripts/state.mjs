@@ -31,5 +31,7 @@ for (const { k, geo, m, seen, lives } of world.I) {
   }
   console.log(`  latest: ${m.history.filter((e) => e.k !== 'farewell').slice(-5).map((e) => e.t).join(' / ')}`);
 }
+const odd = world.strange.tales.slice(-6);
+if (odd.length) console.log('\nSTRANGE THINGS LATELY (the world does these by itself, do not repeat them):\n' + odd.map((e) => `  island ${e.i}, day ${Math.floor(e.n / DAY) + 1}: ${e.t}. ${e.x}`).join('\n'));
 console.log('\nEVERY PAGE SO FAR:');
 pages.forEach((c, i) => console.log(`  ${i + 1}. [${c.type}, island ${c.island}] ${c.title} — ${c.text}`));

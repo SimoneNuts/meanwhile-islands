@@ -7,6 +7,7 @@ import {
   takeSpots,
   takeCrowd,
   lookOf,
+  alien,
   ship,
   fish,
   beast,
@@ -284,10 +285,15 @@ function whale(f, i, n) {
 // small name tags, near enough to read them; the one being followed always has one
 function tags() {
   const placed = [];
-  const one = species && crowd.find((q) => q.i === species.i && q.id === species.id);
-  const all = [...spots, ...(one ? [{ ...one, p: { name: lineOf(species).name } }] : [])].sort(
-    (a, b) => (b.p === reading || !b.p.id) - (a.p === reading || !a.p.id) || b.y - a.y,
-  );
+  const one = species && crowd.find(mine),
+    guests = crowd
+      .filter((q, j) => q.v && q.v.id !== species?.v?.id && crowd.findIndex((o) => o.v === q.v) === j)
+      .map((q) => ({ ...q, p: { id: -1, name: q.v.name } }));
+  const all = [
+    ...spots,
+    ...guests,
+    ...(one ? [{ ...one, p: { name: species.v ? species.v.name : lineOf(species).name } }] : []),
+  ].sort((a, b) => (b.p === reading || !b.p.id) - (a.p === reading || !a.p.id) || b.y - a.y);
   g.textAlign = 'center';
   for (const q of all) {
     const me = q.p === reading || !q.p.id;
@@ -406,7 +412,7 @@ function paint(n) {
       ) {
         g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
         beginFrame(N, t);
-        drawIsland(g, v, i.geo, n, x, y, z, i.lives.cast(n));
+        drawIsland(g, v, i.geo, n, x, y, z, i.lives.cast(n), w.strange.on(i.k, n), w.strange.here(i.k, n));
         L.push(...takeLights());
         spots.push(...takeSpots());
         crowd.push(...takeCrowd().map((q) => ({ ...q, i })));
@@ -424,7 +430,7 @@ function paint(n) {
           q.clearRect(0, 0, 720, 560);
           q.setTransform(0.5, 0, 0, 0.5, 20, 40);
           beginFrame(N, t);
-          drawIsland(q, v, i.geo, n, 0, 0, 1, i.lives.cast(n));
+          drawIsland(q, v, i.geo, n, 0, 0, 1, i.lives.cast(n), w.strange.on(i.k, n), w.strange.here(i.k, n));
           p.l = takeLights();
           p.t = 1;
         }
@@ -616,6 +622,7 @@ const KIND_COLOR = {
   custom: '#d8c3e6',
   mystery: '#a78bd0',
   life: '#e58fa2',
+  strange: '#6d84d1',
 };
 let E = [];
 const events = () => {
@@ -638,6 +645,10 @@ const nearest = (n) => {
 function statusLine(i, n) {
   const m = i.m,
     b = m.B.find((b) => !b.r && n < b.b + b.d && n >= b.b);
+  const guest = w.strange.here(i.k, n).find((v) => v.to > n),
+    odd = w.strange.tales.filter((e) => e.i === i.k && e.n <= n && n - e.n < 2 * DAY).pop();
+  if (odd) return odd.t + '.';
+  if (guest) return `The ${guest.name} are here.`;
   if (b)
     return b.k === 'invention'
       ? `They are building ${b.v.t.toLowerCase()}.`
@@ -798,6 +809,57 @@ function story() {
 // ---------- the field guide ----------
 const lineOf = ({ i, id }) => i.m.L.find((l) => l.id === id) || i.m.dead.find((l) => l.id === id),
   kindOf = (i, l) => (i.m.peoples.some((p) => p.lineage === l.id) ? 'people' : l.g.land < 0.5 ? 'sea' : 'land');
+const mine = (q) => q.i === species.i && (species.v ? q.v?.id === species.v.id : q.id === species.id);
+function meet(i, v) {
+  reading = null;
+  species = { i, v, follow: !still };
+  drawnStory = '';
+  guestPage();
+  $('story').scrollTop = 0;
+}
+function guestPage() {
+  const v = species.v,
+    key = [v.id, v.log.length, v.to].join();
+  if (key === drawnStory) return;
+  drawnStory = key;
+  const c = document.createElement('canvas');
+  c.width = 220;
+  c.height = 190;
+  const x = c.getContext('2d');
+  x.translate(108, 178);
+  alien(x, v, v.shape === 'tall' ? 36 : v.shape === 'human' ? 46 : 54, 0, false);
+  $('story').classList.remove('creature');
+  $('story-face').replaceChildren(c);
+  $('story-name').textContent = v.name;
+  $('story-what').textContent = v.human ? 'Visitors, from a place with too much light' : 'Visitors, from very far away';
+  $('story-age').textContent =
+    v.to < w.n
+      ? `Here from day ${dayOf(v.from)} to day ${dayOf(v.to)}`
+      : v.stay
+        ? `Two of them stayed. Here since day ${dayOf(v.from)}`
+        : `Here since day ${dayOf(v.from)}`;
+  $('story-trait').textContent = v.manner;
+  $('story-want').hidden = false;
+  $('story-want').textContent = v.say;
+  $('story-kin').innerHTML = `<dl>${[
+    ['Pay', v.pay],
+    ['Love', v.like],
+    ['Afraid of', v.fear],
+  ]
+    .map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`)
+    .join('')}</dl>`;
+  $('story-diary').innerHTML = [...v.log]
+    .reverse()
+    .map(
+      (d) => `<li><button data-n="${d.n}"><em>Day ${dayOf(d.n)}</em><span><b>${esc(d.t)}.</b> ${esc(d.x)}</span></button></li>`,
+    )
+    .join('');
+  $('story-diary')
+    .querySelectorAll('button')
+    .forEach((b) => (b.onclick = () => goTo(+b.dataset.n + 9)));
+  $('story').hidden = false;
+  document.body.classList.add('reading');
+}
 function study(i, id) {
   reading = null;
   species = { i, id, follow: !still };
@@ -986,7 +1048,7 @@ function renderList() {
     .reverse()
     .map(
       (e) =>
-        `<li><button data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${about(e)}</span><em>Day ${dayOf(e.n)}</em></button></li>`,
+        `<li><button data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}" data-v="${e.v || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${about(e)}</span><em>Day ${dayOf(e.n)}</em></button></li>`,
     )
     .join('');
   $('moments')
@@ -994,10 +1056,11 @@ function renderList() {
     .forEach(
       (b) =>
         (b.onclick = () => {
-          goTo(+b.dataset.n + 4);
+          goTo(+b.dataset.n + (b.dataset.v ? 9 : 4)); // visitors need a moment to land
           flyToIsland(w.I[+b.dataset.i]);
           const p = +b.dataset.w && w.I[+b.dataset.i].lives.get(+b.dataset.w);
-          p ? read(p) : closeStory();
+          const v = +b.dataset.v && w.strange.visitors[+b.dataset.v - 1];
+          p ? read(p) : v ? meet(w.I[v.i], v) : closeStory();
           cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
         }),
     );
@@ -1051,7 +1114,9 @@ try {
 const fresh = E.filter(
   (e) =>
     e.n > lastSeen &&
-    ['discovery', 'invention', 'people', 'voyage', 'mystery', 'meteor', 'end', 'meeting', 'relic', 'leap'].includes(e.k),
+    ['discovery', 'invention', 'people', 'voyage', 'mystery', 'meteor', 'end', 'meeting', 'relic', 'leap', 'strange'].includes(
+      e.k,
+    ),
 );
 const markSeen = () => {
   try {
@@ -1113,15 +1178,15 @@ function loop(t) {
     }
   } else if (browsing) n = now;
   if (reading) story();
-  if (species) page();
+  if (species) species.v ? guestPage() : page();
   if (species?.follow) {
-    const q = crowd.find((q) => q.i === species.i && q.id === species.id),
+    const q = crowd.find(mine),
       side = VW > 640 ? 170 : 0;
     if (q)
       tx = {
         x: cx + (q.x - VW / 2 + side) / z,
         y: cy + (q.y - q.h / 2 - VH / 2) / z,
-        z: lineOf(species).g.size > 0.5 ? 0.95 : 1.25,
+        z: !species.v && lineOf(species).g.size > 0.5 ? 0.95 : 1.25,
       };
     else if (nearest(n) !== species.i) flyToIsland(species.i);
   }
@@ -1306,20 +1371,13 @@ cv.onpointerup = (e) => {
   fingers.delete(e.pointerId);
   pd = 0;
   if (moved <= 5) {
-    const hit = (a, least) =>
-      a
-        .map((q) => ({ q, d: Math.hypot(q.x - p.x, q.y - q.h / 2 - p.y) }))
-        .filter((o) => o.d < Math.max(least, o.q.h * 0.6))
-        .sort((a, b) => a.d - b.d)[0]?.q;
-    const named = hit(spots, 28);
-    if (named) {
+    const near = [...spots.map((q) => [q, 28, 8]), ...(z > 0.2 ? crowd.map((q) => [q, 26, 0]) : [])] // a small advantage to whoever has a name
+      .map(([q, least, bonus]) => ({ q, d: Math.hypot(q.x - p.x, q.y - q.h / 2 - p.y), least, bonus }))
+      .filter((o) => o.d < Math.max(o.least, o.q.h * 0.6))
+      .sort((a, b) => a.d - a.bonus - b.d + b.bonus)[0]?.q;
+    if (near) {
       met();
-      return read(named.p);
-    }
-    const other = z > 0.2 && hit(crowd, 26);
-    if (other) {
-      met();
-      return study(other.i, other.id);
+      return near.p ? read(near.p) : near.v ? meet(near.i, near.v) : study(near.i, near.id);
     }
   }
   if (moved <= 5 && z < 0.45) {

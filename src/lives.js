@@ -272,7 +272,7 @@ export class Lives {
     return a[(this.r() * a.length) | 0];
   }
   cast(n = this.m.n) {
-    return this.all.filter((p) => p.came <= n && (!p.end || p.end > n));
+    return this.all.filter((p) => p.came <= n && (!p.end || p.end > n) && !(p.away && p.away[0] <= n && p.away[1] > n));
   }
   get(id) {
     return this.all.find((p) => p.id === id);
