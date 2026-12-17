@@ -1922,10 +1922,11 @@ function shower(geo, { rain, bow }) {
   }
   if (rain > 0.02) {
     g.globalAlpha = 0.02 + rain * 0.12;
-    g.fillStyle = '#3f5560';
-    g.beginPath();
-    g.ellipse(680, 500, 700 * geo.s, 480 * geo.s, 0, 0, T);
-    g.fill();
+    const q = g.createRadialGradient(680, 480, 420 * geo.s, 680, 480, 1000 * geo.s);
+    q.addColorStop(0, '#3f5560');
+    q.addColorStop(1, '#3f556000');
+    g.fillStyle = q;
+    g.fillRect(-340, -540, 2040, 2040);
     g.globalAlpha = 0.35 + rain * 0.4;
     g.strokeStyle = '#eef8f8';
     g.lineWidth = 2.2;
@@ -2160,9 +2161,12 @@ function swim(geo, l, u, h) {
   else if (kind < 0.75) {
     const [x, y] = R(a0, 1.26),
       z = Math.min(1, u * 8, (1 - u) * 8);
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * T + tk * 0.5;
-      put(x + Math.cos(a) * 58 * z, y + Math.sin(a) * 26 * z, Math.sin(a) > 0 ? -1 : 1, 0, 0.9, 0.95 * z);
+    // the larger they are, the fewer, and the wider the circle
+    const many = Math.max(3, Math.round(8 - s / 7)),
+      wide = Math.max(58, (s * 2.9 * many) / T);
+    for (let i = 0; i < many; i++) {
+      const a = (i / many) * T + tk * 0.5;
+      put(x + Math.cos(a) * wide * z, y + Math.sin(a) * wide * 0.46 * z, Math.sin(a) > 0 ? -1 : 1, 0, 0.9, 0.95 * z);
     }
     if (u > 0.3 && u < 0.8) bubble(x, y - 46, '♪', z);
   } else {
