@@ -15,6 +15,6 @@ export const ROOM_FROM = 560;
 // From this real hour after EPOCH the dice are read from drand, once an hour, by whoever is watching (src/dice.js).
 export const ROLLS_FROM = 11;
 // Can people ask for an island of their own? 'yes', 'no', or 'try': only in this browser, for a world nobody else sees.
-export const KEEPERS = 'no';
+export const KEEPERS = 'yes';
 // From this hour on peoples tell each other what happened, and believe it (src/legends.js).
-export const LORE_FROM = 1e9;
+export const LORE_FROM = 1680;

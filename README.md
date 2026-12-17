@@ -6,7 +6,7 @@
 
 ### [Look at the world right now](https://simonenuts.github.io/meanwhile-islands/)
 
-There is one sea, and it is the same for everyone. You can look around, zoom in and go back to what has just happened. You cannot touch anything.
+There is one sea, and it is the same for everyone. You can look around, zoom in and go back to what has just happened. You can have an island of your own in it. You cannot tell anyone what to do.
 
 It starts with a bare rock and something swimming. After that, nobody decides: creatures leave the water, giants come and go, someone sits down in a circle and lights a fire. They build boats, the fog lifts, and there are other islands, which have been living their own lives all along. Sometimes a whole people disappears, and whoever comes next finds the houses.
 
@@ -67,6 +67,14 @@ With a seed alone, anyone could run the code forward and read the future. So eve
 The number comes from [drand](https://drand.love), a public source of randomness run by many organisations together. It makes a new one every three seconds, the same for whoever asks, and nobody can have it before its time. Which one counts is settled in advance ([`src/dice.js`](src/dice.js)): the one that comes out on the hour. Your browser reads it by itself, so there is nobody in the middle, not even us, who could choose another.
 
 What you can check, and what you cannot: from one save to the next, anyone can live those days again and must get the same world. The whole story from the first hour, no: after some time the saves in between are gone, and what is left of them is the diary.
+
+## Keep an island
+
+Press [Found an island](https://github.com/SimoneNuts/meanwhile-islands/issues/new?template=island.yml) and send the request. Nobody has to approve it. In a few minutes something rises from the sea: a bare rock with a few fish, somewhere in the fog. You cannot choose it, or tell it what to become. You are its Keeper: you watch, and you remember.
+
+Nobody else can see it until a boat finds it, or until its own people sail out of the fog by themselves. It never ends, unless you close the request. Then it does, and nobody knows when, or how.
+
+One island each, for GitHub accounts that are at least a week old. Where it is, what it looks like and who will live there come from the dice. The rules are in [`scripts/keepers.mjs`](scripts/keepers.mjs), and what people write in the request is never read.
 
 ## Legends
 
