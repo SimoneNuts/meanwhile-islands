@@ -22,8 +22,6 @@ For this to work, the simulation only uses `+ - * /` and `sqrt`, with integer ra
 
 ## The purple dots
 
-*Not switched on yet: the chronicle is still empty.*
-
 Once a day, a scheduled [Claude](https://claude.com) session wakes up, rolls a die and, most of the time, goes back to sleep. Every four or five days on average, it reads the state of the world and writes one page in [`chronicle/`](chronicle): a creature, an invention, a custom, something in the sky. It never explains why.
 
 Those commits are written by an AI, and they are part of the world: the git log is its diary. Each page goes through [`validate.mjs`](scripts/validate.mjs), which checks it and rehearses it on a copy of the world before it can enter the real one. The full instructions are in [`AGENT.md`](AGENT.md).
