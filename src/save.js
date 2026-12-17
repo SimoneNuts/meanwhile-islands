@@ -1,0 +1,94 @@
+// A shortcut, not a source of truth. Once a day the whole history is worked out from the beginning and the result
+// is written down, so that a page opened years from now does not have to live through all of it again.
+// Starting from here or from hour zero gives the same world: scripts/same-world.mjs checks it at every build.
+import { Archipelago } from './archipelago.js';
+import { Island } from './island.js';
+import { Lives } from './lives.js';
+import { Visits } from './visits.js';
+import { island, rnd } from './shape.js';
+
+const KINDS = { Archipelago, Island, Lives, Visits };
+const special = (kind, v, id) => ({ $: kind, v, ...(id ? { id } : {}) });
+
+export function write(world) {
+  // things that are mentioned more than once must stay one thing
+  const times = new Map(),
+    lands = new Map(world.I.map((i) => [i.geo, i.k]));
+  const count = (o) => {
+    if (o === null || typeof o !== 'object' || lands.has(o)) return;
+    times.set(o, (times.get(o) || 0) + 1);
+    if (times.get(o) > 1) return;
+    if (o instanceof Map) for (const [k, v] of o) (count(k), count(v));
+    else for (const k in o) count(o[k]);
+  };
+  count(world);
+  const ids = new Map();
+  const put = (o) => {
+    if (typeof o === 'function') return special('rnd', o.at());
+    if (o === undefined) return special('none');
+    if (typeof o === 'number' && (!Number.isFinite(o) || Object.is(o, -0)))
+      return special('num', Object.is(o, -0) ? '-0' : String(o));
+    if (o === null || typeof o !== 'object') return o;
+    if (lands.has(o)) return special('land', lands.get(o));
+    if (ids.has(o)) return special('same', ids.get(o));
+    let id = 0;
+    if (times.get(o) > 1) ids.set(o, (id = ids.size + 1));
+    if (o instanceof Map)
+      return special(
+        'Map',
+        [...o].map(([k, v]) => [put(k), put(v)]),
+        id,
+      );
+    if (Array.isArray(o)) {
+      const a = o.map(put);
+      return id ? special('one', a, id) : a;
+    }
+    const plain = {};
+    for (const k in o) plain[k] = put(o[k]);
+    const kind = Object.keys(KINDS).find((k) => o.constructor === KINDS[k]);
+    return kind || id ? special(kind || 'one', plain, id) : plain;
+  };
+  return JSON.stringify({ seed: world.seed, n: world.n, world: put(world) });
+}
+
+export function read(text, seed, pages) {
+  const save = JSON.parse(text),
+    ones = [];
+  if (save.seed !== seed) throw new Error('another world');
+  const fill = (to, from) => {
+    if (Array.isArray(from)) for (const v of from) to.push(get(v));
+    else for (const k in from) to[k] = get(from[k]);
+    return to;
+  };
+  const get = (o) => {
+    if (o === null || typeof o !== 'object') return o;
+    if (Array.isArray(o)) return fill([], o);
+    if (!('$' in o)) return fill({}, o);
+    const { $: kind, v, id } = o;
+    if (kind === 'none') return undefined;
+    if (kind === 'num') return Number(v);
+    if (kind === 'rnd') return rnd(v);
+    if (kind === 'land') return land(v);
+    if (kind === 'same') return ones[v];
+    const to = kind === 'Map' ? new Map() : KINDS[kind] ? Object.create(KINDS[kind].prototype) : Array.isArray(v) ? [] : {};
+    if (id) ones[id] = to; // before its content, which may mention it
+    if (kind !== 'Map') return fill(to, v);
+    for (const [a, b] of v) to.set(get(a), get(b));
+    return to;
+  };
+  const lands = [],
+    land = (k) => (lands[k] ??= island(k, seed));
+  const world = get(save.world);
+  world.cr = pages.filter((c) => c.hour > world.n).sort((a, b) => a.hour - b.hour);
+  return world;
+}
+
+// the world as it was when the page was built, if there is one to start from
+export let saved = null;
+export async function open(file, seed, pages) {
+  if (!file) return;
+  try {
+    const a = await fetch(file, { signal: AbortSignal.timeout(15000) });
+    if (a.ok) saved = read(await a.text(), seed, pages);
+  } catch {} // then we start from the bare rock, as always
+}

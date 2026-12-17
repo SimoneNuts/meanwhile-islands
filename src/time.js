@@ -27,7 +27,22 @@ export const worldHours = (t) => {
   }
   return days * 24;
 };
-const real = () => (Date.now() - EPOCH) / 36e5;
+// What time it is. Not for the clock of this device to say: it can be wrong, or turned forward to peek.
+// The server that sends the page also sends its own time, and from then on we only count the seconds.
+let clock = () => Date.now();
+export const wall = () => clock();
+export async function setClock() {
+  try {
+    const t0 = performance.now(),
+      a = await fetch(`clock.txt?${Math.random()}`, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(2500) }),
+      t1 = performance.now(),
+      sent = Date.parse(a.headers.get('date'));
+    if (!a.ok || !(sent > EPOCH)) return;
+    const then = sent + 500 + (t1 - t0) / 2; // the header has no milliseconds, and the answer had to travel
+    clock = () => then + performance.now() - t1;
+  } catch {} // no network, or a page opened from a folder: the device will do
+}
+const real = () => (wall() - EPOCH) / 36e5;
 export const hoursNow = () => worldHours(real());
 // days of theirs in one of our days, right now
 export const paceNow = () => worldHours(real() + 1) - worldHours(real());

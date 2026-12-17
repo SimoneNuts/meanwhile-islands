@@ -20,6 +20,11 @@ The world is a function of two numbers: a seed and the time. Your browser replay
 
 For this to work, the simulation only uses `+ - * /` and `sqrt`, with integer random numbers and a home-made sine, because `Math.sin` is allowed to differ between browsers. `npm run check` runs two worlds for 400 days and compares them.
 
+Two small things keep it honest and quick:
+
+- **The time is not yours.** The page takes it from the server that sends it, so a wrong clock, or one turned forward to peek, changes nothing.
+- **A save, once a day.** A scheduled build works out the whole history from the beginning and writes down the result. The page starts from there and only lives through the last few days. The save is a shortcut, not a source of truth: the check saves and reopens one of its two worlds along the way, and without a save the page starts from the bare rock. Tap an old moment and your browser lives the past again, on the spot.
+
 ## Time
 
 Deep time runs fast, history runs slow. The first three hours were a sprint through two weeks of bare rock. After that, one of our hours is a whole day of theirs. Then their time slows down, and after two months their days are our days. The curve is in [`src/time.js`](src/time.js).
@@ -60,7 +65,8 @@ npm run state   # the world right now, in words
 | `src/guide.js` | The field guide of the creatures |
 | `src/lives.js` | The ones with a name, and their stories |
 | `src/visits.js` | The space age and first contact |
-| `src/time.js` | How fast their time goes |
+| `src/time.js` | What time it is, and how fast their time goes |
+| `src/save.js` | The daily save |
 | `src/words.js` | The grammar of inventions and customs |
 | `src/shape.js` | The shape of each island |
 | `src/draw.js` | All the drawing, on a 2D canvas, with no images |

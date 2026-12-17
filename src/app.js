@@ -18,7 +18,8 @@ import {
   inventionPortrait,
 } from './draw.js';
 import { SEED } from './config.js';
-import { hoursNow as worldNow, paceNow } from './time.js';
+import { hoursNow as worldNow, paceNow, setClock, wall } from './time.js';
+import { saved } from './save.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
 import CR from './chronicle.js';
@@ -35,10 +36,10 @@ const $ = (i) => document.getElementById(i),
   esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 const plural = (d) => (d === 1 ? '1 day' : d + ' days'),
   hoursNow = () => Math.max(1, worldNow()),
-  w = new Archipelago(SEED, CR),
+  w = saved || new Archipelago(SEED, CR),
   total = Math.floor(hoursNow()),
   stride = Math.max(4, Math.ceil(total / 240)),
-  snapshots = [],
+  opened = w.n, // the hour of the save, or zero: before this, the past has to be worked out again
   phenomena = [];
 const islandName = (() => {
   const a = [
@@ -77,21 +78,54 @@ const islandName = (() => {
   return (k) =>
     k === 0 ? 'First Island' : a[(k - 1) % a.length] + (k > a.length ? ' ' + (1 + Math.floor((k - 1) / a.length)) : '');
 })();
-const snap = () => {
-  for (const i of w.I)
-    if (i.seen >= 0) {
-      const { history, dead, names, s, r2, geo, ...k } = i.m;
-      (snapshots[i.k] ??= []).push({ ...structuredClone(k), era: i.m.era() });
-    }
-};
+let snapshots = [];
+const snap = (world = w, into = snapshots) => {
+    for (const i of world.I)
+      if (i.seen >= 0) {
+        const { history, dead, names, s, r2, geo, ...k } = i.m;
+        (into[i.k] ??= []).push({ ...structuredClone(k), era: i.m.era() });
+      }
+  },
+  advance = (world = w, into = snapshots) => {
+    world.step();
+    if (world.n % stride === 0 || world.I.some((i) => i.seen === world.n)) snap(world, into);
+  };
 snap();
-while (w.n < total) {
-  w.step();
-  if (w.n % stride === 0 || w.I.some((i) => i.seen === w.n)) snap();
-}
+while (w.n < total) advance();
+// The past before the save. Nobody needs it until they ask for it: then it is lived again from the bare rock,
+// a little at a time, so that the page never stops.
+let remembered = opened === 0,
+  memory = null, // what has been lived again so far
+  wish = null; // the moment someone is waiting for. Only the last one counts
+const remember = (n, f) => {
+  if (remembered) return f();
+  wish = { n, f };
+  ult = '';
+  if (memory) return;
+  const old = new Archipelago(SEED, CR);
+  memory = [];
+  snap(old, memory);
+  const some = () => {
+    const t = performance.now();
+    while (old.n < opened && performance.now() - t < (wish ? 22 : 8)) advance(old, memory);
+    if (old.n === opened) {
+      snapshots.forEach((F, k) => (memory[k] ??= []).push(...F.filter((q) => q.n > (memory[k].at(-1)?.n ?? -1))));
+      snapshots = memory;
+      remembered = true;
+    }
+    if (wish && (remembered || old.n > wish.n + stride * 2)) {
+      const { f } = wish;
+      wish = null;
+      ult = '';
+      f();
+    }
+    if (!remembered) setTimeout(some, 4);
+  };
+  some();
+};
 const SMOOTH = ['T', 'dust', 'snow', 'moss', 'fern', 'tree', 'flow'];
 function stateAt(i, n) {
-  const F = snapshots[i.k];
+  const F = (n < opened && memory ? memory : snapshots)[i.k];
   if (!F || n >= w.n - 1) return i.m;
   let a = 0,
     b = F.length - 1;
@@ -189,7 +223,7 @@ let turn = 0;
 const SEA = [142, 199, 195];
 function drawPhenomenon(f, i, n) {
   const u = cl((n - f.from) / (DAY * 1.5)) * cl((f.a - n) / (DAY * 1.5)),
-    t = still ? 0 : (Date.now() / 1000) % 864000,
+    t = still ? 0 : (wall() / 1000) % 864000,
     c = f.color,
     s = i.geo.s;
   g.globalAlpha = u;
@@ -229,7 +263,7 @@ function drawPhenomenon(f, i, n) {
 }
 function whale(f, i, n) {
   const u = cl((n - f.from) / (DAY * 2)) * cl((f.a - n) / (DAY * 2)),
-    t = still ? 0 : (Date.now() / 1000) % 864000,
+    t = still ? 0 : (wall() / 1000) % 864000,
     a = t * 0.017,
     s = i.geo.s,
     x = 680 + Math.cos(a) * 930 * s,
@@ -294,7 +328,7 @@ function tags() {
 function paint(n) {
   spots = [];
   crowd = [];
-  const t = still ? 1000 : (Date.now() / 1000) % 864000,
+  const t = still ? 1000 : (wall() / 1000) % 864000,
     L = [],
     W2 = VW / 2,
     H2 = VH / 2,
@@ -572,7 +606,7 @@ const hour = () => {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
-    }).formatToParts(new Date());
+    }).formatToParts(wall());
     return +p.find((x) => x.type === 'hour').value + p.find((x) => x.type === 'minute').value / 60;
   },
   nightAt = (h) => (h < 6 ? 1 : h < 8 ? (8 - h) / 2 : h < 16.5 ? 0 : h < 19 ? (h - 16.5) / 2.5 : 1),
@@ -960,13 +994,14 @@ function renderHeader(n) {
     v = stateAt(i, n),
     e = E.filter((e) => e.n <= n && e.i === i.k).pop(),
     era = typeof v.era === 'string' ? v.era : i.m.era(), // snapshots keep the name, the live island computes it
-    k = [i.k, era, dayOf(n), e?.t, live, N > 0.6].join();
+    waiting = !!wish,
+    k = [i.k, era, dayOf(n), e?.t, live, N > 0.6, waiting].join();
   if (k === ult) return;
   ult = k;
   $('place').textContent = islandName(i.k);
   $('era').textContent = era;
   $('day').textContent = `Day ${dayOf(n)}${live ? ', right now' : ''}`;
-  $('line').textContent = live ? statusLine(i, n) : e ? e.t + '. ' + e.x : '';
+  $('line').textContent = waiting ? 'Going back in time…' : live ? statusLine(i, n) : e ? e.t + '. ' + e.x : '';
   $('today').hidden = live;
   tip();
   if (focused !== i.k) {
@@ -1081,18 +1116,30 @@ function renderList() {
   }
 }
 // ---------- time ----------
-const goTo = (n) => {
-    film = null;
-    browsing = n < w.n - 2;
-    now = n;
-    ult = '';
-    renderCards();
+// `whole`: a film needs everything from there to now, a single moment only itself
+const far = (n, f, whole) => {
+    if (n < opened) return remember(whole ? Infinity : n, f);
+    wish = null;
+    f();
   },
-  playFrom = (from, sec) => {
-    film = { from, t0: performance.now(), sec };
-    browsing = false;
-    ult = '';
-  };
+  goTo = (n) =>
+    far(n, () => {
+      film = null;
+      browsing = n < w.n - 2;
+      now = n;
+      ult = '';
+      renderCards();
+    }),
+  playFrom = (from, sec) =>
+    far(
+      from,
+      () => {
+        film = { from, t0: performance.now(), sec };
+        browsing = false;
+        ult = '';
+      },
+      true,
+    );
 $('older').onclick = () => {
   shown += PAGE;
   renderList();
@@ -1103,7 +1150,8 @@ let lastSeen = 0, // in hours of the world
   realAway = 0; // in our hours
 try {
   lastSeen = +localStorage.getItem('meanwhile-last-seen') || 0;
-  realAway = (Date.now() - (+localStorage.getItem('meanwhile-last-visit') || Date.now())) / 36e5;
+  if (lastSeen > w.n) lastSeen = 0;
+  realAway = (wall() - (+localStorage.getItem('meanwhile-last-visit') || wall())) / 36e5;
 } catch {}
 const fresh = E.filter(
   (e) =>
@@ -1113,7 +1161,7 @@ const fresh = E.filter(
 const markSeen = () => {
   try {
     localStorage.setItem('meanwhile-last-seen', w.n);
-    localStorage.setItem('meanwhile-last-visit', Date.now());
+    localStorage.setItem('meanwhile-last-visit', wall());
   } catch {}
 };
 if (lastSeen && realAway >= 3 && fresh.length) {
@@ -1141,9 +1189,8 @@ function loop(t) {
   let n = hoursNow(),
     ticked = 0;
   while (w.n < Math.floor(n)) {
-    w.step();
+    advance();
     ticked = 1;
-    if (w.n % stride === 0 || w.I.some((i) => i.seen === w.n)) snap();
   }
   if (ticked) {
     events();
@@ -1423,6 +1470,14 @@ if (!keep('meanwhile-welcomed')) welcome(true);
 else tip();
 markSeen();
 requestAnimationFrame(loop);
+document.body.classList.remove('waking');
+// the time again, after a sleep and now and then. If this device had run ahead, the page starts over from the right hour
+const again = async () => {
+  await setClock();
+  if (worldNow() < w.n - 2) location.reload();
+};
+setInterval(again, 6e5);
+document.addEventListener('visibilitychange', () => document.hidden || again());
 globalThis.__a = {
   w,
   goTo,
