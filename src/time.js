@@ -1,7 +1,6 @@
-// Deep time runs fast, history runs slow.
-// The first three hours are a sprint: two weeks of bare rock, until something is about to leave the water.
-// After that one of our hours is a whole day of theirs, and from the first evening half an hour is enough.
-// Then their time slows down, first quickly, then gently, until day 60. From there on, their days are our days.
+// How fast their time goes. The first day tried a few speeds: three hours of sprint through two weeks of bare rock,
+// then slower, then faster again. Since that evening it is always the same: 240 of their days in one of ours,
+// six minutes each. What has already been lived keeps the speed it had, or the past would change.
 import { EPOCH } from './config.js';
 
 // [real days since the beginning, how many of their days fit in one of ours]; straight lines in between
@@ -11,9 +10,8 @@ const PACE = [
   [0.13, 24],
   [0.2153, 24],
   [0.2154, 48],
-  [4, 48],
-  [14, 6],
-  [60, 1],
+  [0.28125, 48],
+  [0.2813, 240],
 ];
 
 // hours of the world after `t` real hours

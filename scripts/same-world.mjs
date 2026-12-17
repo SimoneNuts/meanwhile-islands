@@ -5,6 +5,7 @@ import { SEED } from '../src/config.js';
 import { read, write } from '../src/save.js';
 import { readAll, readDice } from './pages.mjs';
 
+globalThis.LOUD = true; // an error must stop everything here, and only here
 const print = (w) =>
   createHash('sha1')
     .update(JSON.stringify([w.visits.tales, w.visits.visitors, w.I.map((i) => [i.seen, i.m.L, i.m.B, i.m.history, i.lives.all, i.lives.tales])]))

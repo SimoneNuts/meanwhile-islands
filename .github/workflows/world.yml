@@ -5,16 +5,17 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # Once a day: the dice, a fresh save, a new page online. The second one only does something if the first was skipped.
-    - cron: '17 3 * * *'
-    - cron: '43 15 * * *'
+    # Once an hour: the dice, what the world remembers, a fresh save online. GitHub skips some of these, and nothing happens:
+    # the world goes on in the browsers, and the next one catches up.
+    - cron: '17 * * * *'
 
 permissions:
   contents: read
 
+# one at a time, and never stopped halfway
 concurrency:
   group: world-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -30,25 +31,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # No step of this one can stop the rest: without a roll the world goes on with the last one.
+      # If this one fails, the world goes on with the last roll and the last save.
       - name: Roll the dice
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         continue-on-error: true
-        run: |
-          node scripts/roll.mjs
-          git diff --quiet dice.json && exit 0
-          git config user.name "The dice"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "The dice, $(date -u '+%-d %B %Y')" dice.json
-          for i in 1 2 3; do git push -q origin HEAD:main && exit 0; git pull -q --rebase origin main; done
-          git reset -q --hard origin/main # a roll that is not written down did not happen
-          exit 1
-      - run: npm run check
+        run: node scripts/roll.mjs
+      - name: Check
+        if: github.event_name != 'schedule'
+        run: npm run check
       - run: npm run build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+          retention-days: 1
 
   deploy:
     if: github.event_name != 'pull_request'

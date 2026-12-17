@@ -1,6 +1,6 @@
-// A shortcut, not a source of truth. Once a day the whole history is worked out from the beginning and the result
-// is written down, so that a page opened years from now does not have to live through all of it again.
-// Starting from here or from hour zero gives the same world: scripts/same-world.mjs checks it at every build.
+// The memory of the world, written down. A world that lives 240 days in one of ours cannot be lived again from the
+// beginning every time someone looks at it, so every few hours all of it is saved, and whoever comes starts from there.
+// Going on from a save or never stopping gives the same world: scripts/same-world.mjs checks it at every build.
 import { Archipelago, byHour } from './archipelago.js';
 import { Island } from './island.js';
 import { Lives } from './lives.js';
@@ -16,7 +16,7 @@ const given = (o, k) => o instanceof Archipelago && (k === 'cr' || k === 'dice' 
 export function write(world) {
   // things that are mentioned more than once must stay one thing
   const times = new Map(),
-    lands = new Map(world.I.map((i) => [i.geo, i.k]));
+    lands = new Map(world.I.map((i) => [i.geo, i.land ?? i.k]));
   const count = (o) => {
     if (o === null || typeof o !== 'object' || lands.has(o)) return;
     times.set(o, (times.get(o) || 0) + 1);
@@ -87,12 +87,9 @@ export function read(text, seed, pages, dice) {
   return world;
 }
 
-// the world as it was when the page was built, if there is one to start from
-export let saved = null;
+// one save, from the server
 export async function open(file, seed, pages, dice) {
-  if (!file) return;
-  try {
-    const a = await fetch(file, { signal: AbortSignal.timeout(15000) });
-    if (a.ok) saved = read(await a.text(), seed, pages, dice);
-  } catch {} // then we start from the bare rock, as always
+  const a = await fetch(file, { signal: AbortSignal.timeout(20000) });
+  if (!a.ok) throw new Error(file);
+  return read(await a.text(), seed, pages, dice);
 }

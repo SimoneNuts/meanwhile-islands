@@ -6,3 +6,7 @@ export const EPOCH = Date.UTC(2026, 11, 17, 11, 0); // noon in Italy, 17 Decembe
 export const HANDS_FROM = 400;
 // From this hour on the weather is made of air and water (Island.sky) and has consequences.
 export const SKY_FROM = 408;
+// From this hour on the world forgets (src/forget.js), and there is an end to how many islands it has at the same time.
+export const FORGET_FROM = 482;
+// From the first roll after this hour the islands nobody has seen yet come from the dice, not from the seed.
+export const OPEN_FROM = 482;

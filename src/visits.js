@@ -242,6 +242,7 @@ export class Visits {
       };
       v.rel = AIMS[v.aim][2];
     }
+    delete v.faded;
     Object.assign(v, { id: this.visitors.length + 1, i, from: w.n, to: 1e9, stay: 0, war: 0, count: 3 + ((this.r() * 3) | 0) });
     this.visitors.push(v);
     this.last = w.n;

@@ -34,7 +34,8 @@ export const TECH = [
 export const keyOf = (p) => `${p.lineage}.${p.born}`;
 const HASTE = 2.5; // how often they try
 export class Island {
-  constructor(seed, geo) {
+  // `from`: the hour it is born. Most are as old as the world, some come out of the fog much later
+  constructor(seed, geo, from = 0) {
     this.geo = geo;
     this.bt = BIOMES[geo.b].T;
     this.al = BIOMES[geo.b].al;
@@ -42,7 +43,8 @@ export class Island {
     this.s = [seed | 0, 0x9e3779b9 | 0, 0x243f6a88 | 0, 0xb7e15162 | 0];
     for (let i = 0; i < 15; i++) this.f();
     Object.assign(this, {
-      n: 0,
+      n: from,
+      ...(from ? { n0: from } : {}),
       T: 0,
       Tg: 0,
       dust: 0,
@@ -60,9 +62,9 @@ export class Island {
       names: [],
       nextId: 1,
       flag: {},
-      meteor: -9999,
-      eru: -9999,
-      storm: -9999,
+      meteor: from - 9999,
+      eru: from - 9999,
+      storm: from - 9999,
       dead: [],
     });
     this.lineage(
@@ -107,7 +109,7 @@ export class Island {
   hope() {
     if (this.people) return void (this.wait = 0);
     this.wait = (this.wait || 0) + 1;
-    const push = this.wait - (this.peoples.length ? 25 : 0),
+    const push = this.wait - (this.peoples.length ? 8 : 0),
       on = this.L.filter((l) => l.g.land > 0.6 && l.pop > 3).sort(
         (a, b) => b.g.brain + b.g.hand - b.g.size - a.g.brain - a.g.hand + a.g.size,
       );
@@ -128,7 +130,7 @@ export class Island {
     return (this.f() + this.f() + this.f() + this.f() - 2) * 1.2;
   }
   get day() {
-    return this.n / DAY;
+    return (this.n - (this.n0 || 0)) / DAY;
   }
   say(k, t, x, id) {
     this.history.push({ n: this.n, k, t, x, id });
@@ -308,7 +310,7 @@ export class Island {
       this.say('volcano', 'The hill is smoking', 'Days of ash. After that, the soil will be richer.');
       this.damage(0.18);
     }
-    if (d > 24 && d - this.meteor / DAY > 70 && r() < (this.people ? 0.0022 : 0.017) * dt) {
+    if (d > 24 && (this.n - this.meteor) / DAY > 70 && r() < (this.people ? 0.0022 : 0.017) * dt) {
       this.meteor = this.n;
       this.dust = 1;
       for (const k of ['moss', 'fern', 'tree', 'flow']) this[k] *= 0.3;

@@ -1,6 +1,5 @@
 import { Archipelago, DAY, byHour } from './archipelago.js';
 import { The, keyOf } from './island.js';
-import { rnd } from './shape.js';
 import {
   beginFrame,
   drawIsland,
@@ -20,10 +19,11 @@ import {
 } from './draw.js';
 import { SEED } from './config.js';
 import { hoursNow as worldNow, paceNow, setClock, wall } from './time.js';
-import { saved } from './save.js';
+import { open } from './save.js';
+import { islandNames } from './names.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
-import { dice, listen, outdated, pages, tell } from './news.js';
+import { dice, first, listen, outdated, pages, past, tell } from './news.js';
 const $ = (i) => document.getElementById(i),
   cv = $('world'),
   g = cv.getContext('2d'),
@@ -37,50 +37,16 @@ const $ = (i) => document.getElementById(i),
   esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 const plural = (d) => (d === 1 ? '1 day' : d + ' days'),
   hoursNow = () => Math.max(1, worldNow()),
-  w = saved || new Archipelago(SEED, pages, dice),
+  w = globalThis.WORLD, // from main.js, a few days behind
   total = Math.floor(hoursNow()),
-  stride = Math.max(4, Math.ceil(total / 240)),
-  opened = w.n, // the hour of the save, or zero: before this, the past has to be worked out again
+  stride = Math.max(6, Math.ceil((total - w.n) / 240)),
+  start = w.n, // where this page came in
   phenomena = [];
-const islandName = (() => {
-  const a = [
-      'Saltmere',
-      'Thistledown',
-      'Halfmoon',
-      'Lantern Rock',
-      'Fennick',
-      'Cockleshore',
-      'Old Myrtle',
-      'Windrest',
-      'Cricket Bay',
-      'Undertow',
-      'Cloudberry',
-      'Sandpiper',
-      'Pearlwater',
-      'Coral End',
-      'Evensong',
-      'Wild Thyme',
-      'Dewfall',
-      'Amberley',
-      'Southwind',
-      'Quince',
-      'Nightjar',
-      'Brinehollow',
-      'Daybreak',
-      'Pumice',
-      'Marjoram',
-      'Eel Point',
-    ],
-    r = rnd(SEED * 7);
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = (r() * (i + 1)) | 0;
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return (k) =>
-    k === 0 ? 'First Island' : a[(k - 1) % a.length] + (k > a.length ? ' ' + (1 + Math.floor((k - 1) / a.length)) : '');
-})();
+const naming = islandNames(SEED),
+  islandName = (k) => naming(w.I[k]);
 w.heard = pages;
-let snapshots = [];
+let snapshots = [],
+  opened = start; // the first hour this page has seen with its own eyes: what came before has to be lived again
 const snap = (world = w, into = snapshots) => {
     for (const i of world.I)
       if (i.seen >= 0) {
@@ -88,46 +54,63 @@ const snap = (world = w, into = snapshots) => {
         (into[i.k] ??= []).push({ ...structuredClone(k), era: i.m.era() });
       }
   },
-  advance = (world = w, into = snapshots) => {
+  advance = (world = w, into = snapshots, every = stride) => {
     world.step();
-    if (world.n % stride === 0 || world.I.some((i) => i.seen === world.n)) snap(world, into);
+    if (world.n % every === 0 || world.I.some((i) => i.seen === world.n)) snap(world, into);
   };
 snap();
 while (w.n < total) advance();
-// The past before the save. Nobody needs it until they ask for it: then it is lived again from the bare rock,
-// a little at a time, so that the page never stops.
-let remembered = opened === 0,
-  memory = null, // what has been lived again so far
+// a tab left open for days does not keep every picture it ever took
+const tidy = () => {
+  if (w.n - opened < 60 * DAY || browsing || film) return;
+  opened = w.n - 40 * DAY;
+  snapshots = snapshots.map((F) => F.filter((q) => q.n >= opened));
+  memory = null;
+};
+// The past before that. Nobody needs it until they ask for it: then the page takes the last save before that moment
+// and lives it again from there, a little at a time, so that nothing ever stops.
+let memory = null, // what is being lived again: { from, to, F, every }
   wish = null; // the moment someone is waiting for. Only the last one counts
-const remember = (n, f) => {
-  if (remembered) return f();
-  wish = { n, f };
+const EARLY = 45 * DAY; // the beginning can always be lived again, from the bare rock
+const reach = (n) => n >= opened || n >= first || n <= EARLY;
+const remember = async (n, end, f) => {
+  if (memory && memory.from <= n && memory.to >= end) return f();
+  const me = (wish = {});
   ult = '';
-  if (memory) return;
-  const old = new Archipelago(SEED, pages, dice);
-  memory = [];
-  snap(old, memory);
-  const some = () => {
+  const s = past.filter((s) => s.n <= n).pop();
+  let old = null;
+  if (s)
+    try {
+      old = await open(s.file, SEED, pages, dice);
+    } catch {}
+  if (!old && (first === 0 || n <= EARLY)) old = new Archipelago(SEED, pages, dice);
+  if (wish !== me) return;
+  if (!old) return (wish = null);
+  while (old.n < n - 2 * DAY) {
     const t = performance.now();
-    while (old.n < opened && performance.now() - t < (wish ? 22 : 8)) advance(old, memory);
-    if (old.n === opened) {
-      snapshots.forEach((F, k) => (memory[k] ??= []).push(...F.filter((q) => q.n > (memory[k].at(-1)?.n ?? -1))));
-      snapshots = memory;
-      remembered = true;
-    }
-    if (wish && (remembered || old.n > wish.n + stride * 2)) {
-      const { f } = wish;
-      wish = null;
-      ult = '';
-      f();
-    }
-    if (!remembered) setTimeout(some, 4);
-  };
-  some();
+    while (old.n < n - 2 * DAY && performance.now() - t < 22) old.step();
+    await new Promise((g) => setTimeout(g, 4));
+    if (wish !== me) return;
+  }
+  const M = { from: old.n, to: old.n, F: [] },
+    every = Math.max(6, Math.ceil((end - old.n) / 300));
+  snap(old, M.F);
+  while (old.n < end) {
+    const t = performance.now();
+    while (old.n < end && performance.now() - t < 22) advance(old, M.F, every);
+    await new Promise((g) => setTimeout(g, 4));
+    if (wish !== me) return;
+  }
+  if (old.n % every) snap(old, M.F);
+  M.to = old.n;
+  memory = M;
+  wish = null;
+  ult = '';
+  f();
 };
 const SMOOTH = ['T', 'dust', 'snow', 'moss', 'fern', 'tree', 'flow', 'ground'];
 function stateAt(i, n) {
-  const F = (n < opened && memory ? memory : snapshots)[i.k];
+  const F = (n < opened && memory && n <= memory.to ? memory.F : snapshots)[i.k];
   if (!F || n >= w.n - 1) return i.m;
   let a = 0,
     b = F.length - 1;
@@ -552,20 +535,6 @@ function paint(n) {
       }
     }
   g.globalAlpha = 1;
-  // shapes glimpsed through the fog
-  for (const i of vis)
-    if (i.seen < 0 || i.seen > n) {
-      const q = dn(i.x + 680, i.y + 500);
-      if (q > 1500) continue;
-      const [x, y] = tr(i.x, i.y);
-      g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
-      g.globalAlpha = 0.16;
-      g.fillStyle = '#4f7f82';
-      g.beginPath();
-      i.geo.P.forEach((p, a) => (a ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
-      g.fill();
-      g.globalAlpha = 1;
-    }
   base();
   if (N > 0) {
     g.globalCompositeOperation = 'multiply';
@@ -623,6 +592,7 @@ const KIND_COLOR = {
   festival: '#f0a08f',
   damage: '#b0a89c',
   ruins: '#b0a89c',
+  lost: '#9fb3b8',
   end: '#8d7d86',
   beginning: '#8ec7c3',
   voyage: '#6fb0b4',
@@ -691,7 +661,9 @@ function statusLine(i, n) {
       ? 'Only fish, for now.'
       : m.L.filter((l) => l.g.land > 0.5).length < 3
         ? 'The first animals on land. No people yet.'
-        : 'Animals everywhere. No people yet.';
+        : m.peoples.length
+          ? 'Animals everywhere, and no one to count them.'
+          : 'Animals everywhere. No people yet.';
 }
 const portrait = (q, type) => {
     const c = document.createElement('canvas');
@@ -720,7 +692,7 @@ const portrait = (q, type) => {
     return f;
   };
 // ---------- the ones to know ----------
-const islandOf = (p) => w.I[Math.floor(p.id / 10000)],
+const islandOf = (p) => w.I[Math.floor(p.id / (p.id < 1e6 ? 10000 : 1e7))],
   daysOld = (p, n) => Math.max(0, Math.floor((n - p.born) / DAY)),
   about = (e) => {
     const p = e.who && w.I[e.i].lives.get(e.who),
@@ -1090,7 +1062,7 @@ function renderList() {
     .reverse()
     .map(
       (e) =>
-        `<li><button data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}" data-v="${e.v || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${about(e)}</span><em>Day ${dayOf(e.n)}</em></button></li>`,
+        `<li><button${reach(e.n) ? '' : ' disabled'} data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}" data-v="${e.v || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${about(e)}</span><em>Day ${dayOf(e.n)}</em></button></li>`,
     )
     .join('');
   $('moments')
@@ -1131,9 +1103,9 @@ function renderList() {
 // ---------- time ----------
 // `whole`: a film needs everything from there to now, a single moment only itself
 const far = (n, f, whole) => {
-    if (n < opened) return remember(whole ? Infinity : n, f);
     wish = null;
-    f();
+    if (n >= opened) return f();
+    if (reach(n)) remember(n, Math.min(opened, whole || n + 2 * DAY), f);
   },
   goTo = (n) =>
     far(n, () => {
@@ -1143,21 +1115,21 @@ const far = (n, f, whole) => {
       ult = '';
       renderCards();
     }),
-  playFrom = (from, sec) =>
+  playFrom = (from, sec, to = Infinity) =>
     far(
       from,
       () => {
-        film = { from, t0: performance.now(), sec };
+        film = { from, t0: performance.now(), sec, to };
         browsing = false;
         ult = '';
       },
-      true,
+      to,
     );
 $('older').onclick = () => {
   shown += PAGE;
   renderList();
 };
-const filmSeconds = () => Math.min(80, 12 + w.n / DAY); // a young world has a short film
+const filmSeconds = () => 12 + Math.min(w.n, EARLY) / DAY; // a young world has a short film
 $('today').onclick = () => goTo(hoursNow());
 let lastSeen = 0, // in hours of the world
   realAway = 0; // in our hours
@@ -1200,7 +1172,7 @@ if (lastSeen && realAway >= 3 && fresh.length) {
     .join('');
   $('away-show').onclick = () => {
     $('away').hidden = true;
-    playFrom(lastSeen, Math.min(40, 8 + gg * 2));
+    playFrom(Math.max(lastSeen, first, w.n - 240 * DAY), Math.min(40, 8 + gg * 2));
   };
   $('away-later').onclick = () => ($('away').hidden = true);
 }
@@ -1214,11 +1186,13 @@ function loop(t) {
   last = t;
   let n = hoursNow(),
     ticked = 0;
+  if (n - w.n > 15 * DAY && start) return location.reload(); // it slept for hours: better to start from a fresh save
   while (w.n < Math.floor(n)) {
     advance();
     ticked = 1;
   }
   if (ticked) {
+    tidy();
     events();
     renderList();
     renderCards();
@@ -1234,7 +1208,7 @@ function loop(t) {
       markSeen();
       renderCards();
     } else {
-      now = film.from + (n - film.from) * u;
+      now = film.from + (Math.min(n, film.to) - film.from) * u;
       n = now;
       const s = w.I.filter((i) => i.k && i.seen >= 0 && i.seen <= n && n - i.seen < DAY * 4).pop();
       if (s) tx = fit([w.I[s.from], s]);
@@ -1349,13 +1323,15 @@ function promise() {
 }
 const pace = () => {
   const v = paceNow();
-  return v > 36
-    ? 'half an hour here is a whole day there'
-    : v > 18
-      ? 'an hour here is a whole day there'
-      : v > 1.5
-        ? `a day here is ${Math.round(v)} days there`
-        : 'a day here is a day there';
+  return v > 200
+    ? 'six minutes here are a whole day there'
+    : v > 36
+      ? 'half an hour here is a whole day there'
+      : v > 18
+        ? 'an hour here is a whole day there'
+        : v > 1.5
+          ? `a day here is ${Math.round(v)} days there`
+          : 'a day here is a day there';
 };
 const welcome = (open) => {
   $('welcome').hidden = !open;
@@ -1370,7 +1346,8 @@ const welcome = (open) => {
   $('began').hidden = w.n < 2 * DAY; // nothing to show yet
   promise();
   $('pace').textContent = `Right now, ${pace()}.`;
-  $('back').textContent = paceNow() > 18 ? 'Come back in a few hours.' : 'Come back tomorrow.';
+  $('back').textContent =
+    paceNow() > 100 ? 'Come back tonight.' : paceNow() > 18 ? 'Come back in a few hours.' : 'Come back tomorrow.';
   $('welcome').focus({ preventScroll: true });
 };
 // one small nudge, until the first creature is met
@@ -1383,7 +1360,7 @@ $('look').onclick = () => welcome(false);
 $('began').onclick = () => {
   welcome(false);
   flyToIsland(w.I[0]);
-  playFrom(0, filmSeconds());
+  playFrom(0, filmSeconds(), w.n < EARLY * 1.5 ? Infinity : EARLY);
 };
 $('about').onclick = () => {
   welcome(true);
@@ -1502,7 +1479,7 @@ document.body.classList.remove('waking');
 // the time again, after a sleep and now and then. If this device had run ahead, the page starts over from the right hour
 const again = async () => {
   await Promise.all([setClock(), listen()]);
-  if (outdated || !tell(w, byHour) || worldNow() < w.n - 2) location.reload();
+  if (outdated || !tell(w, byHour, start) || worldNow() < w.n - 2) location.reload();
 };
 setInterval(again, 6e5);
 document.addEventListener('visibilitychange', () => document.hidden || again());

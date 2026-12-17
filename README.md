@@ -6,7 +6,7 @@
 
 ### [Look at the world right now](https://simonenuts.github.io/meanwhile-islands/)
 
-There is one sea, and it is the same for everyone. You can look around, zoom in and scroll back through the past. You cannot touch anything.
+There is one sea, and it is the same for everyone. You can look around, zoom in and go back to what has just happened. You cannot touch anything.
 
 It starts with a bare rock and something swimming. After that, nobody decides: creatures leave the water, giants come and go, someone sits down in a circle and lights a fire. They build boats, the fog lifts, and there are other islands, which have been living their own lives all along. Sometimes a whole people disappears, and whoever comes next finds the houses.
 
@@ -16,20 +16,26 @@ It starts with a bare rock and something swimming. After that, nobody decides: c
 
 ## How can it be the same for everyone without a server?
 
-The world is a function of three things: a seed, the time, and the dice that have fallen so far. Your browser replays every hour since day one in a moment, and lands exactly where everybody else does.
+The world is a function of three things: a seed, the time, and the dice that have fallen so far. Your browser takes the last save, lives through the few days since then in a moment, and lands exactly where everybody else does. From there it goes on by itself.
 
-For this to work, the simulation only uses `+ - * /` and `sqrt`, with integer random numbers and a home-made sine, because `Math.sin` is allowed to differ between browsers. `npm run check` runs two worlds for 400 days and compares them.
+For this to work, the simulation only uses `+ - * /` and `sqrt`, with integer random numbers and a home-made sine, because `Math.sin` is allowed to differ between browsers. `npm run check` runs two worlds for 400 days, saves and reopens one of them along the way, and compares them.
 
-Two small things keep it honest and quick:
-
-- **The time is not yours.** The page takes it from the server that sends it, so a wrong clock, or one turned forward to peek, changes nothing.
-- **A save, once a day.** A scheduled build works out the whole history from the beginning and writes down the result. The page starts from there and only lives through the last few days. The save is a shortcut, not a source of truth: the check saves and reopens one of its two worlds along the way, and without a save the page starts from the bare rock. Tap an old moment and your browser lives the past again, on the spot.
+**The time is not yours.** The page takes it from the server that sends it, so a wrong clock, or one turned forward to peek, changes nothing.
 
 The small things are shared too. Who crosses the field, who drinks at the river, who is trying two stones together: it is all worked out from the clock, with nothing remembered from one frame to the next. Two people on two phones see the same one stop to drink.
 
 ## Time
 
-Deep time runs fast, history runs slow. The first three hours were a sprint through two weeks of bare rock. For the first days, half an hour of ours is a whole day of theirs. Then their time slows down, and after two months their days are our days. The curve is in [`src/time.js`](src/time.js).
+Six minutes here are a whole day there. Leave it open for a quarter of an hour and you will see houses go up. Come back tomorrow and two hundred and forty days have gone by, with everything that fits in them.
+
+It was not always like this: the first day had other speeds, from a sprint through two weeks of bare rock to the pace of now. The whole curve is in [`src/time.js`](src/time.js).
+
+## It forgets
+
+A world that remembers everything gets heavier every day, until it cannot move. So this one forgets, as we do ([`src/forget.js`](src/forget.js)). The last weeks are clear. Of the years before, only what mattered is left, and the names of the last ones who are gone. Ruins disappear under the grass. An island where nobody lands any more goes back into the fog, and one day something else may come out of it.
+
+- **A save, every sixty of their days**, in the [`world`](../../tree/world) branch. Tap a moment and your browser goes back to the save before it, and lives it again on the spot. This works for about a year and a half of theirs, two days of ours. The first 45 days can always be seen again, from the bare rock.
+- **A diary, every day of ours**, in `history/`: what mattered, and every roll of the dice. The world forgets, the diary does not.
 
 ## Nobody told them about fire
 
@@ -47,18 +53,20 @@ Most artificial worlds surprise you for a while, then repeat themselves. Making 
 
 | Days | 0-100 | 100-200 | 200-300 | 300-400 | 400-500 | 500-600 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Everything on | 26.6 | 27.0 | 39.3 | 36.8 | 37.7 | 38.5 |
-| Needs never change | 20.3 | 24.2 | 40.1 | 38.0 | 37.3 | 40.0 |
-| No chemistry | 18.9 | 12.2 | 7.6 | 6.8 | 5.5 | 4.6 |
-| Neither | 18.3 | 8.8 | 6.5 | 4.3 | 3.2 | 2.8 |
+| Everything on | 31.7 | 27.2 | 35.2 | 36.0 | 40.2 | 38.7 |
+| Needs never change | 26.7 | 29.0 | 41.8 | 40.9 | 39.6 | 41.3 |
+| No chemistry | 20.7 | 11.3 | 7.5 | 4.9 | 4.6 | 4.5 |
+| Neither | 21.1 | 10.0 | 5.7 | 3.5 | 3.2 | 2.6 |
 
-Eight worlds, 600 days. With a chemistry of its own the world keeps going, without it the world slowly runs out of ideas. Changing needs, which we expected to matter most, hardly do. What we do not know: whether it lasts for thousands of days (the properties are still a fixed list, so probably not for ever), and how to tell a new thing from a new thing that matters. If you have an idea, the file is short and the command is one line. The question and the way of asking it come from work like the [MODES toolbox](https://doi.org/10.1162/artl_a_00280) and [POET](https://www.uber.com/blog/poet-open-ended-deep-learning/).
+Twelve worlds, 600 days. With a chemistry of its own the world keeps going, without it the world slowly runs out of ideas. Changing needs, which we expected to matter most, hardly do. What we do not know: whether it lasts for thousands of days (the properties are still a fixed list, so probably not for ever), and how to tell a new thing from a new thing that matters. If you have an idea, the file is short and the command is one line. The question and the way of asking it come from work like the [MODES toolbox](https://doi.org/10.1162/artl_a_00280) and [POET](https://www.uber.com/blog/poet-open-ended-deep-learning/).
 
 ## The dice
 
-With a seed alone, anyone could run the code forward and read the future. So once a day a number that did not exist before falls into the world, an hour ahead, and from that moment every random choice goes another way: the weather, who is born, who finds fire, who gets on a boat.
+With a seed alone, anyone could run the code forward and read the future. So every hour a number that did not exist before falls into the world, an hour ahead, and from that moment every random choice goes another way: the weather, who is born, who finds fire, who gets on a boat.
 
-The number comes from [drand](https://drand.love), a public source of randomness run by many organisations together. Each roll is written in [`dice.json`](dice.json) with its round, so anyone can check that nobody picked it. The past is written down, the future does not exist yet.
+The number comes from [drand](https://drand.love), a public source of randomness run by many organisations together. Each roll is written down with its round, so anyone can check that nobody picked it. The past is written down, the future does not exist yet.
+
+What you can check, and what you cannot: from one save to the next, anyone can live those days again and must get the same world. The whole story from the first hour, no: after some time the saves in between are gone, and what is left of them is the diary.
 
 ## It goes on by itself
 
@@ -67,17 +75,17 @@ Everything here runs on GitHub, for free, and every piece can disappear without 
 | If this stops | This happens |
 | --- | --- |
 | drand | GitHub's machine rolls its own number |
-| The daily roll | The world goes on with the last one |
-| The AI | After a week or so without a page, the world starts writing its own ([`src/wonders.js`](src/wonders.js)) |
+| The hourly roll | The world goes on with the last one, and the next one catches up |
+| The AI | After some hours without a page, the world writes its own ([`src/wonders.js`](src/wonders.js)) |
 | A bad page | It is left out, the rest goes on |
-| The daily save | The page starts from the bare rock and takes a moment longer |
-| Every commit, for good | The site stays online and the world keeps living in the browsers |
+| A save that cannot be read | The one before takes its place |
+| Every workflow, for good | The site stays online and the world keeps living in the browsers, but every day there is more to catch up with, and opening it gets slower |
 
 ## The purple dots
 
-Once a day, a scheduled [Claude](https://claude.com) session wakes up, rolls a die and, most of the time, goes back to sleep. Every four or five days on average, it reads the state of the world and writes one page in [`chronicle/`](chronicle): a creature, an invention, a custom, something in the sky. It never explains why.
+Once a day, a scheduled [Claude](https://claude.com) session wakes up, rolls a die and, half of the time, goes back to sleep. Every other day on average, it reads the state of the world and writes one page in [`chronicle/`](chronicle): a creature, an invention, a custom, something in the sky. It never explains why.
 
-Those commits are written by an AI, and they are part of the world: the git log is its diary. Each page goes through [`validate.mjs`](scripts/validate.mjs), which checks it and rehearses it on a copy of the world before it can enter the real one. The full instructions are in [`AGENT.md`](AGENT.md).
+Those commits are written by an AI, and they are part of the world. Each page goes through [`validate.mjs`](scripts/validate.mjs), which checks it and rehearses it on a copy of the world before it can enter the real one. The full instructions are in [`AGENT.md`](AGENT.md).
 
 ## What can happen
 
@@ -88,11 +96,11 @@ Those commits are written by an AI, and they are part of the world: the git log 
 - **Someone to follow.** A few inhabitants have a name, a character and something they want. Their diary is written by what really happens to the island: whoever dreams of the other side of the river has to wait until there is a bridge. Some never make it, and leave the wish to a child.
 - **The space age.** They launch, build a station, find another world and send their first settlers. And someone may answer: explorers, traders, survivors, soldiers. A visit can leave a technology behind, an alliance, or a war. Sometimes the visitors are humans.
 - **Endings.** They cut the last tree, argue, try one experiment too many, or just leave one night with the bread still on the table.
-- **More sea.** Islands never run out. New ones are made as the fog opens.
+- **More sea.** There are always islands nobody has seen, and the fog does not show them. Where they are, what shape they have and who lives there came from the dice, not from the seed. Nine can be known at the same time: when one is lost, there is room for another.
 
 ## Grow your own
 
-Fork it, change the numbers in [`src/config.js`](src/config.js) (`HANDS_FROM` and `SKY_FROM` can be 0), empty `chronicle/` and `dice.json` (leave `[]`), and you have a different world.
+Fork it, change the numbers in [`src/config.js`](src/config.js) (everything that ends in `_FROM` can be 0, `EPOCH` is today), choose how fast it goes in [`src/time.js`](src/time.js), empty `chronicle/` and `dice.json` (leave `[]`), and you have a different world.
 
 ```sh
 npm install
@@ -110,7 +118,10 @@ npm run novelty # does it keep making new things? (takes a few minutes)
 | `src/lives.js` | The ones with a name, and their stories |
 | `src/visits.js` | The space age and first contact |
 | `src/time.js` | What time it is, and how fast their time goes |
-| `src/save.js` | The daily save |
+| `src/save.js` | How a world is written down and opened again |
+| `src/forget.js` | What it forgets |
+| `scripts/keep.mjs` | The `world` branch: saves and dice |
+| `scripts/roll.mjs` | What happens every hour |
 | `src/matter.js` | Matter, hands, needs, chemistry, words |
 | `src/wonders.js` | What the world writes when nobody writes for it |
 | `src/words.js` | The grammar of inventions and customs |
@@ -119,7 +130,7 @@ npm run novelty # does it keep making new things? (takes a few minutes)
 | `src/draw.js` | All the drawing, on a 2D canvas, with no images |
 | `src/app.js` | Camera, fog, history, page |
 
-Changing the rules changes the past too, so rule changes never go into a world that is already running. Bug fixes in the drawing are always welcome.
+Changing the rules changes what happens between one save and the next, so rule changes only go into a running world from an hour that has not come yet. Bug fixes in the drawing are always welcome.
 
 ## License
 

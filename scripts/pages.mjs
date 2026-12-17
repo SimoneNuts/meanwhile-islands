@@ -22,11 +22,13 @@ files.forEach((file, i) => {
 });
 export const readAll = () => [...good];
 
-export const readDice = () => {
+// the first rolls are in dice.json, the ones after in the memory of the world (scripts/keep.mjs)
+export const readDice = (more = []) => {
   let dice = [];
   try {
     dice = JSON.parse(fs.readFileSync(DICE, 'utf8'));
   } catch {}
+  dice = [...new Map([...dice, ...more].map((d) => [d.hour, d])).values()].sort((a, b) => a.hour - b.hour);
   let last = 0;
   return dice.filter((d) => Number.isInteger(d?.hour) && d.hour > last && /^[0-9a-f]{64}$/.test(d.roll) && (last = d.hour));
 };

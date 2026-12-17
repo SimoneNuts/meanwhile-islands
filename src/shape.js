@@ -250,3 +250,19 @@ export function position(k, seed) {
     d = 1500 * Math.sqrt(k) * (0.94 + r() * 0.2);
   return [Math.round(dcos(a) * d), Math.round(dsin(a) * d * 0.74)];
 }
+// Once the dice are rolling, where an island is comes from them: somewhere in the open sea, not on top of another one.
+export function berth(r, others) {
+  const apart = (x, y) => others.reduce((a, [u, v]) => Math.min(a, (x - u) * (x - u) + ((y - v) * (y - v)) / 0.55), 1e12);
+  let best = [0, 0],
+    most = -1;
+  for (let i = 0; i < 60; i++) {
+    const a = r() * T,
+      d = 1500 + (i / 60) * 4200 + r() * 600,
+      x = Math.round(dcos(a) * d),
+      y = Math.round(dsin(a) * d * 0.74),
+      q = apart(x, y);
+    if (q > 1450 * 1450) return [x, y];
+    if (q > most) [best, most] = [[x, y], q];
+  }
+  return best;
+}

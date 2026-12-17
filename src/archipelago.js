@@ -1,12 +1,22 @@
 // The archipelago: islands that live on their own, until someone takes to the sea.
 import { Island, DAY, The, the, keyOf } from './island.js';
-import { island, position, rnd } from './shape.js';
+import { berth, island, position, rnd } from './shape.js';
 import { Lives } from './lives.js';
 import { Visits } from './visits.js';
+import { FORGET_FROM, OPEN_FROM } from './config.js';
+import { KNOWN, MOST, forget } from './forget.js';
 import { wonder } from './wonders.js';
 export { DAY };
 const LOOK = { thing: 'c', color: 'col', floors: 'h', top: 'top', extra: 'extra', width: 'wide', hue: 'hue' },
   pick = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [LOOK[k], v]));
+// Nobody is there to restart this world. If something breaks, it breaks for that hour only, and the same way for everyone
+const alive = (f) => {
+  try {
+    f();
+  } catch (e) {
+    if (globalThis.LOUD) throw e;
+  }
+};
 // hour -> eight whole numbers
 export const byHour = (dice) =>
   new Map(dice.map((d) => [d.hour, Array.from({ length: 8 }, (_, i) => parseInt(d.roll.slice(i * 8, i * 8 + 8), 16) | 0)]));
@@ -30,6 +40,7 @@ export class Archipelago {
     this.visits = new Visits(this, seed);
   }
   addIsland() {
+    if (this.open) return void this.I.push({ k: this.I.length, seen: -1, ...this.raise(this.I.length) });
     const k = this.I.length,
       geo = island(k, this.seed),
       m = new Island(k ? (Math.imul(this.seed, 1009) + k * 433) | 0 : this.seed, geo);
@@ -53,7 +64,7 @@ export class Archipelago {
     const dt = 1 / DAY,
       v = this.dice.get(this.n);
     if (v) this.roll(v);
-    for (const i of this.I) i.m.step();
+    for (const i of this.I) alive(() => i.m.step());
     while (this.cr.length && this.cr[0].hour <= this.n) {
       const c = this.cr.shift();
       try {
@@ -70,7 +81,11 @@ export class Archipelago {
       if (!p || !p.knows.boats) continue;
       const e = (this.n - p.knows.boats) / DAY,
         d = (b) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
-      if (e > 3 && this.r() < ((0.05 + Math.min(0.1, p.pop * 0.0018)) * dt * 1.5) / (vis * vis * 0.62)) {
+      if (
+        e > 3 &&
+        (this.n < FORGET_FROM || vis < KNOWN) &&
+        this.r() < ((0.05 + Math.min(0.1, p.pop * 0.0018)) * dt * 1.5) / (vis * vis * 0.62)
+      ) {
         const b = this.I.filter((b) => b.seen < 0).sort((u, v) => d(u) - d(v))[0];
         if (b && d(b) < 2600 + e * 25) {
           b.seen = this.n;
@@ -97,7 +112,8 @@ export class Archipelago {
                   : `${The(p.name)} pulled the boat ashore. No one was waiting for them.`,
             0,
           );
-          while (this.I.filter((i) => i.seen < 0).length < 3) this.addIsland();
+          b.last = this.n;
+          while (this.I.filter((i) => i.seen < 0).length < 3 && (this.n < FORGET_FROM || this.I.length < MOST)) this.addIsland();
         }
       }
       for (const R of this.routes) {
@@ -131,8 +147,60 @@ export class Archipelago {
         }
       }
     }
-    for (const i of this.I) i.lives.step();
-    this.visits.step();
+    for (const i of this.I) alive(() => i.lives.step());
+    alive(() => this.visits.step());
+    if (this.n >= FORGET_FROM && this.n % DAY === 0) {
+      this.fog();
+      forget(this);
+    }
+  }
+  // An island where nobody lives and nobody lands any more is lost again: the fog closes, and no one remembers the way.
+  // It goes on without being seen. If it stays lost for very long, what comes out of the fog is another island.
+  fog() {
+    for (const i of this.I) {
+      if (!i.k) continue;
+      const guests = this.visits.visitors.some((v) => v.i === i.k && v.to > this.n);
+      if (i.m.people || guests) i.last = this.n;
+      const alone = (this.n - (i.last ?? this.n)) / DAY;
+      i.last ??= this.n;
+      if (i.seen >= 0 && alone > 40 && this.r() < 0.05) {
+        const R = this.routes.find((r) => r.a === i.k || r.b === i.k),
+          o = R && this.I[R.a === i.k ? R.b : R.a];
+        i.seen = -1;
+        this.routes = this.routes.filter((r) => r.a !== i.k && r.b !== i.k);
+        if (o?.seen >= 0 && o.m.people)
+          o.m.say(
+            'lost',
+            'Nobody remembers the way',
+            `There was another island, the old ones say. The last boat that went looking for it came back with nothing but fog.`,
+          );
+      } else if (i.seen < 0 && alone > 140 && !this.next(i) && this.r() < 0.01) this.renew(i);
+    }
+  }
+  next(i) {
+    return this.visits.next.some((e) => e.i === i.k);
+  }
+  // an island nobody has seen yet: which one, and where, nobody could have known. It is as old as it can be, up to 150 days
+  raise(k, born) {
+    const land = 1000 + ((this.r() * 1e9) | 0),
+      geo = island(land, this.seed),
+      m = new Island((this.r() * 4294967296) | 0, geo, Math.max(0, this.n - 150 * DAY)),
+      lives = new Lives(m, k, (this.r() * 1e9) | 0, this.recent),
+      [x, y] = berth(
+        this.r,
+        this.I.filter((i) => i.k !== k).map((i) => [i.x, i.y]),
+      );
+    m.salt = this.salt;
+    if (born !== undefined) lives.born = born;
+    lives.step();
+    while (m.n < this.n) {
+      m.step();
+      lives.step();
+    }
+    return { geo, land, m, lives, x, y, last: this.n };
+  }
+  renew(i, gen = (i.gen || 0) + 1) {
+    Object.assign(i, this.raise(i.k, i.lives.born ?? i.lives.all.length), gen ? { gen } : {});
   }
   settle(a, b, p) {
     const l = a.m.L.find((o) => o.id === p.lineage);
@@ -175,7 +243,7 @@ export class Archipelago {
       n.id,
     );
   }
-  // Once a day a number that nobody could know falls into the world, and all its random numbers go another way.
+  // Once an hour of ours a number that nobody could know falls into the world, and all its random numbers go another way.
   // No roll, no problem: everything goes on with the last one.
   roll(v) {
     this.quiet++;
@@ -186,6 +254,11 @@ export class Archipelago {
       for (const { m } of this.I) m.salt = this.salt;
     }
     this.r.stir(v[6]);
+    // and from the first roll after this hour the fog hides something for real: before, the other islands came from the seed
+    if (!this.open && this.n >= OPEN_FROM) {
+      this.open = 1;
+      for (const i of this.I) if (i.seen < 0) this.renew(i, 0);
+    }
     this.visits.r.stir(v[7]);
     for (const { k, m, lives } of this.I) {
       m.stir(v);

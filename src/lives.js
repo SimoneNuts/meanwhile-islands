@@ -283,6 +283,10 @@ export class Lives {
   tale(p, t, x) {
     this.tales.push({ n: this.m.n, k: 'life', t, x, who: p.id });
   }
+  // once the world forgets, counting those who are left is not enough to tell them apart
+  id() {
+    return this.born === undefined ? this.k * 10000 + this.all.length + 1 : this.k * 1e7 + 1e6 + ++this.born;
+  }
   name() {
     let n = '';
     for (let i = 0; i < 60; i++) {
@@ -296,7 +300,7 @@ export class Lives {
   add(o) {
     const n = this.m.n,
       p = {
-        id: this.k * 10000 + this.all.length + 1,
+        id: this.id(),
         name: this.name(),
         born: n,
         came: n,
@@ -368,7 +372,7 @@ export class Lives {
       this.guest = null;
       const p = this.add({
         ...o,
-        id: this.k * 10000 + this.all.length + 1,
+        id: this.id(),
         line,
         g: { ...l.g },
         came: this.m.n,

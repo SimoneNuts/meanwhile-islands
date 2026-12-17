@@ -1,15 +1,17 @@
 // The world in a few lines, for whoever has to write the next page.
-import { Archipelago, DAY } from '../src/archipelago.js';
-import { SEED } from '../src/config.js';
+import { DAY } from '../src/archipelago.js';
+import { load, worldAt } from './keep.mjs';
 import { files, fileName, nowHour, readAll, readDice } from './pages.mjs';
 
 const pages = readAll();
 const now = nowHour();
-const world = new Archipelago(SEED, pages, readDice());
-while (world.n < now) world.step();
+const keep = load();
+const world = worldAt(now, keep, pages, readDice(keep.dice));
 
 console.log(`CURRENT HOUR: ${now} (day ${Math.floor(now / DAY) + 1}).`);
-console.log(`The new page is ${fileName(files.length + 1)} and its "hour" must be between ${now + 12} and ${now + 240}.`);
+console.log(
+  `The new page is ${fileName(files.length + 1)} and its "hour" must be between ${now + 120} and ${now + 5000}. An hour of ours is ten days there. If it is about someone with a name, stay close: not after ${now + 480}.`,
+);
 const last = pages.at(-1);
 console.log(last ? `LAST PAGE: hour ${last.hour}, ${last.type}, island ${last.island}, "${last.title}"` : 'LAST PAGE: none yet');
 
@@ -54,4 +56,5 @@ if (odd.length)
   );
 console.log('\nEVERY PAGE SO FAR:');
 pages.forEach((c, i) => console.log(`  ${i + 1}. [${c.type}, island ${c.island}] ${c.title} — ${c.text}`));
-for (const { k, seen, m } of world.I) if (seen >= 0 && m.strange?.length) console.log(`\nSTRANGE MATERIALS on island ${k}: ${m.strange.map((t) => t.name).join(', ')}`);
+for (const { k, seen, m } of world.I)
+  if (seen >= 0 && m.strange?.length) console.log(`\nSTRANGE MATERIALS on island ${k}: ${m.strange.map((t) => t.name).join(', ')}`);
