@@ -270,7 +270,59 @@ export function wonder(r, m, told, busy) {
     if (v < 0.8 || !P?.knows.lanterns) return sky('fog', FOG, pick(['#e8efec', '#dfe8ea', '#efe9dd']), 4 + ((r() * 4) | 0));
     return sky('lanterns', LANTERNS, pick(['#f3c27a', '#f0a86b', '#f6d9a0']), 4);
   }
-  if (u < 0.75 && m.L.length < 8 && m.moss > 0.3) {
+  // something their island has never had. What it is good for, nobody knows, here least of all
+  if (u < 0.62) {
+    const props = {},
+      all = [
+        'hard',
+        'soft',
+        'stick',
+        'shine',
+        'burn',
+        'clear',
+        'sound',
+        'mark',
+        'bend',
+        'strong',
+        'pull',
+        'warm',
+        'float',
+        'grain',
+        'melt',
+        'glow',
+      ];
+    for (let i = 0; i < 5; i++) props[all[(r() * (r() < 0.9 ? 15 : 16)) | 0]] = Math.round((0.3 + r() * 0.75) * 100) / 100;
+    if (props.bend > 0.5) props.long = 0.7;
+    if (props.soft > 0.5) delete props.hard;
+    const [name, color] = pick([
+      ['blue stone', '#7f9fc9'],
+      ['white clay', '#e6ddd0'],
+      ['sea glass', '#a9d9cf'],
+      ['silver bark', '#cfd3d6'],
+      ['old wax', '#e3c67a'],
+      ['red sand', '#c9785a'],
+      ['star stone', '#8d86a8'],
+      ['black resin', '#4d4652'],
+      ['sea silk', '#d9bfa0'],
+      ['grey ash', '#b3b0ac'],
+      ['yellow crystal', '#e8cf6a'],
+      ['blue moss', '#8fa7b0'],
+    ]);
+    if (!m.strange?.some((t) => t.name === name))
+      return say(() => ({
+        type: 'material',
+        name,
+        color,
+        matter: props,
+        title: pick(['Something new on the beach', 'After the storm', 'What the sea left', 'Nobody has seen this before']),
+        text: pick([
+          `The waves brought ${name}. There is a whole line of it on the {side} beach.`,
+          `Part of the {side} shore came down, and behind it there was ${name}.`,
+          `The {side} beach is full of ${name}, as if it had rained in the night.`,
+        ]),
+      }));
+  }
+  if (u < 0.78 && m.L.length < 8 && m.moss > 0.3) {
     const land = r() < 0.65 ? 0.9 : 0.05,
       S = land > 0.5 ? COMING.land : COMING.sea,
       o = say(() => ({ type: 'creature', title: pick(S.t), text: `${pick(S.a)} ${pick(S.b)}` }));

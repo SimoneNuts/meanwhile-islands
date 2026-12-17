@@ -819,8 +819,368 @@ function plot(b, t) {
   g.restore();
   g.globalAlpha = 1;
 }
+// Things made by hand. Nobody drew them one by one: each shape knows how to draw itself and where its parts go,
+// so anything the peoples come up with has a picture. (x, y) is the middle of the base, u the size.
+function made(s, x, y, u) {
+  const c = s.c,
+    d = mx(c, '#4b4a6b', 0.22),
+    l = mx(c, '#ffffff', 0.35),
+    P = s.p || [],
+    q = (i, X, Y, k) => P[i] && made(P[i], X, Y, u * k),
+    line = (z) => Math.max(1.6, u * z);
+  switch (s.f) {
+    case 'rock':
+      pg(
+        d,
+        [x - u * 0.5, y],
+        [x - u * 0.42, y - u * 0.42],
+        [x - u * 0.05, y - u * 0.62],
+        [x + u * 0.36, y - u * 0.46],
+        [x + u * 0.5, y],
+      );
+      pg(
+        c,
+        [x - u * 0.5, y],
+        [x - u * 0.42, y - u * 0.42],
+        [x - u * 0.05, y - u * 0.62],
+        [x + u * 0.12, y - u * 0.3],
+        [x + u * 0.04, y],
+      );
+      pg(
+        l,
+        [x - u * 0.42, y - u * 0.42],
+        [x - u * 0.05, y - u * 0.62],
+        [x + u * 0.36, y - u * 0.46],
+        [x + u * 0.12, y - u * 0.3],
+      );
+      return u * 0.62;
+    case 'stick':
+      ln(d, line(0.13), [x - u * 0.42, y - u * 0.06], [x + u * 0.42, y - u * 0.5]);
+      ln(c, line(0.1), [x - u * 0.42, y - u * 0.08], [x + u * 0.42, y - u * 0.52]);
+      ln(c, line(0.06), [x + u * 0.05, y - u * 0.32], [x + u * 0.1, y - u * 0.52]);
+      return u * 0.6;
+    case 'log':
+      rr(x - u * 0.6, y - u * 0.36, u * 1.15, u * 0.36, u * 0.16, d);
+      rr(x - u * 0.6, y - u * 0.36, u * 1.15, u * 0.24, u * 0.12, c);
+      el(x + u * 0.52, y - u * 0.18, u * 0.12, u * 0.18, l);
+      el(x + u * 0.52, y - u * 0.18, u * 0.06, u * 0.09, d);
+      return u * 0.36;
+    case 'bundle':
+      for (let i = -3; i < 4; i++) ln(i % 2 ? c : d, line(0.06), [x + i * u * 0.05, y], [x + i * u * 0.13, y - u * 0.7]);
+      ln(C.wood2, line(0.08), [x - u * 0.2, y - u * 0.26], [x + u * 0.2, y - u * 0.26]);
+      return u * 0.7;
+    case 'rope':
+      for (let i = 0; i < 4; i++) {
+        g.strokeStyle = i % 2 ? d : c;
+        g.lineWidth = line(0.09);
+        g.beginPath();
+        g.ellipse(x, y - u * (0.12 + i * 0.09), u * 0.36, u * 0.13, 0, 0, T);
+        g.stroke();
+      }
+      return u * 0.5;
+    case 'lump':
+      el(x, y - u * 0.22, u * 0.44, u * 0.26, d);
+      el(x - u * 0.04, y - u * 0.28, u * 0.38, u * 0.24, c);
+      el(x - u * 0.14, y - u * 0.36, u * 0.12, u * 0.07, l);
+      return u * 0.5;
+    case 'shell':
+      pg(d, [x - u * 0.08, y], [x + u * 0.08, y], [x + u * 0.42, y - u * 0.42], [x, y - u * 0.62], [x - u * 0.42, y - u * 0.42]);
+      for (let i = -2; i < 3; i++)
+        ln(i % 2 ? l : c, line(0.11), [x + i * u * 0.02, y - u * 0.06], [x + i * u * 0.16, y - u * (0.56 - Math.abs(i) * 0.06)]);
+      return u * 0.62;
+    case 'heap':
+      pg(d, [x - u * 0.5, y], [x - u * 0.16, y - u * 0.34], [x + u * 0.14, y - u * 0.36], [x + u * 0.5, y]);
+      for (let i = 0; i < 11; i++)
+        el(
+          x + Math.sin(i * 2.4) * u * 0.34 * (1 - (i % 4) * 0.2),
+          y - u * (0.05 + (i % 4) * 0.09),
+          u * 0.07,
+          u * 0.06,
+          i % 3 ? c : l,
+        );
+      return u * 0.4;
+    case 'sheet':
+      pg(d, [x - u * 0.46, y], [x - u * 0.36, y - u * 0.56], [x + u * 0.42, y - u * 0.6], [x + u * 0.5, y - u * 0.04]);
+      pg(c, [x - u * 0.46, y - u * 0.04], [x - u * 0.36, y - u * 0.6], [x + u * 0.42, y - u * 0.64], [x + u * 0.46, y - u * 0.1]);
+      ln(l, line(0.04), [x - u * 0.28, y - u * 0.14], [x + u * 0.3, y - u * 0.5]);
+      return u * 0.64;
+    case 'tube':
+    case 'flute':
+      ln(d, line(0.2), [x - u * 0.44, y - u * 0.12], [x + u * 0.4, y - u * 0.5]);
+      ln(c, line(0.15), [x - u * 0.44, y - u * 0.14], [x + u * 0.4, y - u * 0.52]);
+      el(x + u * 0.42, y - u * 0.53, u * 0.06, u * 0.09, d);
+      if (s.f === 'flute')
+        for (let i = 0; i < 4; i++) el(x - u * 0.2 + i * u * 0.14, y - u * (0.26 + i * 0.064), u * 0.032, u * 0.03, C.ink);
+      return u * 0.6;
+    case 'blade':
+      pg(
+        d,
+        [x - u * 0.18, y],
+        [x + u * 0.2, y],
+        [x + u * 0.24, y - u * 0.4],
+        [x + u * 0.02, y - u * 0.84],
+        [x - u * 0.24, y - u * 0.36],
+      );
+      pg(c, [x - u * 0.18, y], [x + u * 0.04, y], [x + u * 0.02, y - u * 0.84], [x - u * 0.24, y - u * 0.36]);
+      ln(l, line(0.035), [x + u * 0.02, y - u * 0.78], [x + u * 0.2, y - u * 0.38]);
+      return u * 0.84;
+    case 'plank':
+      for (let i = 0; i < 3; i++) {
+        rr(x - u * 0.56 + i * u * 0.04, y - u * 0.14 * (i + 1), u * 1.05, u * 0.13, u * 0.03, i % 2 ? d : c);
+        ln(l, line(0.02), [x - u * 0.4, y - u * 0.14 * (i + 1) + u * 0.05], [x + u * 0.3, y - u * 0.14 * (i + 1) + u * 0.05]);
+      }
+      return u * 0.44;
+    case 'disc':
+      el(x + u * 0.05, y - u * 0.4, u * 0.4, u * 0.4, d);
+      el(x, y - u * 0.4, u * 0.4, u * 0.4, c);
+      for (const z of [0.28, 0.16, 0.05]) el(x, y - u * 0.4, u * z, u * z, z === 0.16 ? c : l);
+      return u * 0.8;
+    case 'hull':
+      pg(d, [x - u * 0.72, y - u * 0.36], [x + u * 0.72, y - u * 0.36], [x + u * 0.5, y], [x - u * 0.5, y]);
+      el(x, y - u * 0.36, u * 0.72, u * 0.12, c);
+      el(x, y - u * 0.35, u * 0.58, u * 0.07, mx(c, '#3a2c2c', 0.5));
+      ln(C.wood2, line(0.05), [x + u * 0.1, y - u * 0.3], [x + u * 0.52, y - u * 0.8]);
+      return u * 0.8;
+    case 'cloth':
+      rr(x - u * 0.46, y - u * 0.74, u * 0.92, u * 0.68, u * 0.04, c);
+      for (let i = 0; i < 5; i++) {
+        ln(i % 2 ? l : d, line(0.05), [x - u * 0.4, y - u * (0.14 + i * 0.13)], [x + u * 0.4, y - u * (0.14 + i * 0.13)]);
+        ln(d, line(0.03), [x - u * 0.36 + i * u * 0.18, y - u * 0.06], [x - u * 0.36 + i * u * 0.18, y + u * 0.04]);
+      }
+      return u * 0.74;
+    case 'bag':
+      el(x, y - u * 0.3, u * 0.42, u * 0.32, d);
+      el(x - u * 0.04, y - u * 0.32, u * 0.38, u * 0.3, c);
+      pg(
+        c,
+        [x - u * 0.14, y - u * 0.56],
+        [x + u * 0.12, y - u * 0.56],
+        [x + u * 0.22, y - u * 0.78],
+        [x - u * 0.22, y - u * 0.78],
+      );
+      ln(C.wood2, line(0.06), [x - u * 0.15, y - u * 0.58], [x + u * 0.13, y - u * 0.58]);
+      return u * 0.78;
+    case 'bowl':
+    case 'filled':
+    case 'drum': {
+      const z = s.f === 'drum' ? P[0]?.c || l : s.f === 'filled' ? P[1]?.c || l : mx(c, '#3a2c2c', 0.45);
+      pg(d, [x - u * 0.46, y - u * 0.48], [x + u * 0.46, y - u * 0.48], [x + u * 0.24, y], [x - u * 0.24, y]);
+      pg(c, [x - u * 0.46, y - u * 0.48], [x + u * 0.1, y - u * 0.48], [x + u * 0.04, y], [x - u * 0.24, y]);
+      el(x, y - u * 0.48, u * 0.46, u * 0.13, l);
+      el(x, y - u * 0.48, u * 0.39, u * 0.1, z);
+      if (s.f === 'filled')
+        for (let i = 0; i < 6; i++)
+          el(x + (i - 2.5) * u * 0.12, y - u * (0.52 + (i % 2) * 0.05), u * 0.08, u * 0.07, i % 2 ? z : mx(z, '#ffffff', 0.25));
+      if (s.f === 'drum')
+        for (let i = -2; i < 3; i++) ln(l, line(0.03), [x + i * u * 0.18, y - u * 0.42], [x + i * u * 0.1, y - u * 0.05]);
+      return u * 0.6;
+    }
+    case 'brick':
+      for (const [i, j] of [
+        [0, 0],
+        [1, 0],
+        [0.5, 1],
+      ]) {
+        rr(x - u * 0.5 + i * u * 0.5, y - u * 0.26 * (j + 1), u * 0.46, u * 0.24, u * 0.04, j ? l : c);
+        rr(x - u * 0.5 + i * u * 0.5, y - u * 0.26 * j - u * 0.08, u * 0.46, u * 0.06, u * 0.02, d);
+      }
+      return u * 0.52;
+    case 'lens':
+      ln(C.wood2, line(0.08), [x, y], [x, y - u * 0.3]);
+      el(x, y - u * 0.56, u * 0.34, u * 0.36, C.wood);
+      el(x, y - u * 0.56, u * 0.27, u * 0.29, mx(c, '#d8f0ef', 0.45));
+      ln('#ffffff', line(0.05), [x - u * 0.12, y - u * 0.6], [x + u * 0.02, y - u * 0.74]);
+      return u * 0.92;
+    case 'figure':
+      el(x, y - u * 0.24, u * 0.24, u * 0.26, c);
+      el(x, y - u * 0.6, u * 0.19, u * 0.18, c);
+      pg(c, [x - u * 0.15, y - u * 0.68], [x - u * 0.05, y - u * 0.74], [x - u * 0.13, y - u * 0.98]);
+      pg(c, [x + u * 0.15, y - u * 0.68], [x + u * 0.05, y - u * 0.74], [x + u * 0.13, y - u * 0.98]);
+      el(x - u * 0.06, y - u * 0.61, u * 0.025, u * 0.03, C.ink);
+      el(x + u * 0.06, y - u * 0.61, u * 0.025, u * 0.03, C.ink);
+      return u * 0.95;
+    case 'fire': {
+      const f = Math.sin(tk * 7 + x) * u * 0.05;
+      ln(C.wood2, line(0.1), [x - u * 0.34, y - u * 0.02], [x + u * 0.3, y - u * 0.16]);
+      ln(C.wood, line(0.1), [x + u * 0.34, y - u * 0.02], [x - u * 0.3, y - u * 0.16]);
+      pg(
+        '#e8835a',
+        [x - u * 0.26, y - u * 0.12],
+        [x + u * 0.26, y - u * 0.12],
+        [x + u * 0.16, y - u * 0.5],
+        [x + f, y - u * 0.9],
+        [x - u * 0.2, y - u * 0.46],
+      );
+      pg('#f6d27a', [x - u * 0.14, y - u * 0.12], [x + u * 0.14, y - u * 0.12], [x + f * 0.6, y - u * 0.56]);
+      lamp(x, y - u * 0.4, u * 2.2);
+      return u * 0.9;
+    }
+    case 'lamp':
+    case 'oven':
+      if (s.f === 'oven') {
+        el(x, y - u * 0.3, u * 0.48, u * 0.46, d);
+        el(x - u * 0.03, y - u * 0.32, u * 0.44, u * 0.43, c);
+        rr(x - u * 0.6, y, u * 1.2, u * 0.3, 2, 'rgba(0,0,0,0)');
+        el(x, y - u * 0.16, u * 0.2, u * 0.17, '#5a3a30');
+        el(x, y - u * 0.12, u * 0.14, u * 0.11, '#f3a45a');
+      } else {
+        rr(x - u * 0.26, y - u * 0.62, u * 0.52, u * 0.6, u * 0.12, mx(c, '#e9f6f4', 0.4));
+        el(x, y - u * 0.26, u * 0.13, u * 0.18, '#f6c066');
+        el(x, y - u * 0.22, u * 0.07, u * 0.1, '#fff0c0');
+        ln(C.wood2, line(0.06), [x - u * 0.26, y - u * 0.64], [x + u * 0.26, y - u * 0.64]);
+      }
+      lamp(x, y - u * 0.25, u * 2.4);
+      return u * 0.75;
+    case 'wall':
+    case 'house':
+    case 'topped': {
+      const w = s.f === 'topped' ? 0.36 : 0.52,
+        rows = s.f === 'topped' ? 6 : 4,
+        k = s.f === 'house' && P[0] ? P[0].c : c;
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < 3; i++) {
+          const a = x - u * w + (i - (j % 2) * 0.5) * u * w * 0.68,
+            L = Math.max(x - u * w, a),
+            R = Math.min(x + u * w, a + u * w * 0.64 + (i === 2 ? u * w : 0));
+          if (R > L)
+            rr(
+              L,
+              y - (j + 1) * u * 0.2,
+              R - L,
+              u * 0.185,
+              u * 0.03,
+              (i + j) % 3 ? k : mx(k, i % 2 ? '#ffffff' : '#4b4a6b', 0.14),
+            );
+        }
+      const h = rows * 0.2 * u;
+      if (s.f === 'house') {
+        rr(x - u * 0.12, y - u * 0.42, u * 0.24, u * 0.42, u * 0.08, mx(k, '#3a2c2c', 0.55));
+        const z = P[1]?.c || C.roof;
+        pg(
+          mx(z, '#4b4a6b', 0.15),
+          [x - u * 0.68, y - h + u * 0.04],
+          [x + u * 0.68, y - h + u * 0.04],
+          [x + u * 0.1, y - h - u * 0.5],
+          [x - u * 0.1, y - h - u * 0.5],
+        );
+        pg(
+          z,
+          [x - u * 0.68, y - h + u * 0.04],
+          [x + u * 0.16, y - h + u * 0.04],
+          [x, y - h - u * 0.5],
+          [x - u * 0.1, y - h - u * 0.5],
+        );
+        return h + u * 0.5;
+      }
+      return s.f === 'topped' ? h + (q(1, x, y - h, 0.62) || 0) : h;
+    }
+    case 'tent': {
+      const z = P[1]?.c || c;
+      pg(z, [x - u * 0.66, y], [x + u * 0.36, y], [x - u * 0.04, y - u * 0.94]);
+      pg(mx(z, '#4b4a6b', 0.2), [x + u * 0.36, y], [x + u * 0.7, y - u * 0.18], [x - u * 0.04, y - u * 0.94]);
+      pg(C.ink, [x - u * 0.26, y], [x + u * 0.06, y], [x - u * 0.06, y - u * 0.5]);
+      ln(P[0]?.c || C.wood2, line(0.06), [x - u * 0.12, y - u * 1.08], [x, y - u * 0.86]);
+      ln(P[0]?.c || C.wood2, line(0.06), [x + u * 0.1, y - u * 1.08], [x - u * 0.06, y - u * 0.86]);
+      return u * 1.08;
+    }
+    case 'wheel':
+    case 'sail': {
+      const Y = y - u * (s.f === 'sail' ? 1.15 : 0.52),
+        z = P[0]?.c || c,
+        n = s.f === 'sail' ? 4 : 6;
+      if (s.f === 'sail') ln(P[1]?.c || C.wood, line(0.12), [x, y], [x, Y]);
+      else ln(P[1]?.c || C.wood, line(0.1), [x - u * 0.6, y], [x, Y]);
+      g.save();
+      g.translate(x, Y);
+      g.rotate(tk * (s.f === 'sail' ? 0.8 : 0.4));
+      if (s.f === 'wheel') {
+        el(0, 0, u * 0.46, u * 0.46, mx(z, '#4b4a6b', 0.2));
+        el(0, 0, u * 0.36, u * 0.36, mx(z, '#ffffff', 0.25));
+      }
+      for (let i = 0; i < n; i++) {
+        g.rotate(T / n);
+        if (s.f === 'sail') {
+          ln(C.wood2, line(0.05), [0, 0], [0, -u * 0.72]);
+          pg(z, [u * 0.03, -u * 0.14], [u * 0.26, -u * 0.2], [u * 0.26, -u * 0.7], [u * 0.03, -u * 0.7]);
+        } else ln(mx(z, '#4b4a6b', 0.2), line(0.06), [0, 0], [0, -u * 0.4]);
+      }
+      el(0, 0, u * 0.08, u * 0.08, C.wood);
+      g.restore();
+      return u * (s.f === 'sail' ? 1.85 : 1);
+    }
+    case 'page':
+      made({ f: 'sheet', c: s.c }, x, y, u);
+      for (let i = 0; i < 9; i++) {
+        const X = x - u * 0.22 + (i % 3) * u * 0.2,
+          Y = y - u * (0.2 + ((i / 3) | 0) * 0.14),
+          k = P[0]?.c || C.ink;
+        i % 4 === 1
+          ? el(X, Y, u * 0.045, u * 0.045, k)
+          : ln(k, line(0.035), [X - u * 0.05, Y + u * 0.03], [X + u * (i % 2 ? 0.02 : 0.06), Y - u * 0.04]);
+      }
+      return u * 0.64;
+    case 'balloon':
+      el(x, y - u * 1.1, u * 0.5, u * 0.56, d);
+      el(x - u * 0.06, y - u * 1.12, u * 0.42, u * 0.52, c);
+      el(x - u * 0.16, y - u * 1.3, u * 0.12, u * 0.16, l);
+      ln(C.wood2, line(0.03), [x - u * 0.24, y - u * 0.62], [x - u * 0.12, y - u * 0.2]);
+      ln(C.wood2, line(0.03), [x + u * 0.24, y - u * 0.62], [x + u * 0.12, y - u * 0.2]);
+      rr(x - u * 0.16, y - u * 0.22, u * 0.32, u * 0.22, u * 0.05, C.wood);
+      return u * 1.66;
+    case 'rocket':
+      pg(C.roof, [x - u * 0.14, y - u * 0.3], [x - u * 0.36, y], [x - u * 0.12, y - u * 0.06]);
+      pg(C.roof, [x + u * 0.14, y - u * 0.3], [x + u * 0.36, y], [x + u * 0.12, y - u * 0.06]);
+      rr(x - u * 0.17, y - u * 1.1, u * 0.34, u * 1.06, u * 0.1, d);
+      rr(x - u * 0.17, y - u * 1.1, u * 0.22, u * 1.06, u * 0.1, c);
+      pg(l, [x - u * 0.17, y - u * 1.04], [x + u * 0.17, y - u * 1.04], [x, y - u * 1.44]);
+      return u * 1.44;
+    case 'raft':
+      for (let i = 0; i < 4; i++)
+        rr(x - u * 0.6 + i * u * 0.3, y - u * 0.3 - i * 0.5, u * 0.28, u * 0.3, u * 0.08, i % 2 ? c : d);
+      for (let i = 0; i < 4; i++) el(x - u * 0.46 + i * u * 0.3, y - u * 0.3, u * 0.14, u * 0.07, l);
+      ln(C.wood2, line(0.05), [x - u * 0.58, y - u * 0.16], [x + u * 0.58, y - u * 0.16]);
+      return u * 0.36;
+    case 'sprout':
+      for (let j = 0; j < 2; j++)
+        for (let i = 0; i < 4; i++) {
+          const X = x - u * 0.45 + i * u * 0.28 + j * u * 0.08,
+            Y = y - j * u * 0.22;
+          el(X, Y, u * 0.12, u * 0.05, '#a97f5c');
+          ln('#8fae5c', line(0.05), [X, Y], [X, Y - u * 0.34]);
+          el(X - u * 0.06, Y - u * 0.24, u * 0.07, u * 0.04, '#9fc278');
+          el(X, Y - u * 0.38, u * 0.06, u * 0.08, P[0]?.c || '#e9c765');
+        }
+      return u * 0.7;
+    default: {
+      // tied: a handle, and what it is for at the end of it
+      const top = u * 0.86;
+      ln(d, line(0.13), [x + u * 0.03, y], [x + u * 0.03, y - top]);
+      ln(P[0]?.c || c, line(0.11), [x, y], [x, y - top]);
+      const h = q(1, x, y - top + u * 0.1, 0.6) || u * 0.4;
+      ln('#e9dcc0', line(0.05), [x - u * 0.11, y - top + u * 0.12], [x + u * 0.11, y - top + u * 0.04]);
+      ln('#e9dcc0', line(0.05), [x - u * 0.11, y - top + u * 0.04], [x + u * 0.11, y - top + u * 0.12]);
+      return top + h;
+    }
+  }
+}
+// in the village, on a low stone if it is small
+function shown(b, t) {
+  const { x, y, v } = b;
+  if (v.big) {
+    sh(x + 4, y, 46, 14);
+    const h = made(v.sk, x, y, 62 * Math.max(0.3, t));
+    if (t < 1) scaffold(x, y, 40, h + 14);
+    return;
+  }
+  sh(x + 3, y, 34, 11);
+  rr(x - 27, y - 15, 54, 16, 6, C.stone2);
+  el(x, y - 15, 27, 8, C.stone);
+  if (t >= 1) made(v.sk, x, y - 14, 44);
+  else scaffold(x, y, 28, 40);
+}
 // inventions: body, material, top and extras all come from their grammar
 function invention(b, t) {
+  if (b.v.sk) return shown(b, t);
   const { x, y } = b,
     v = b.v,
     c = v.col || '#cfc8bb',
@@ -2178,9 +2538,20 @@ export function inventionPortrait(v) {
   tk = 2;
   OX = OY = 0;
   Z = 1;
-  g.translate(110, 178);
-  g.scale(1.15, 1.15);
-  invention({ x: 0, y: 0, v }, 1);
+  if (v.sk) {
+    // measured first, then drawn as large as it fits
+    g.save();
+    g.translate(-999, -999);
+    const h = made(v.sk, 0, 0, 100);
+    g.restore();
+    g.translate(110, 172);
+    el(0, 0, 70, 12, 'rgba(75,74,107,.12)');
+    made(v.sk, 0, 0, Math.min(112, 15000 / h));
+  } else {
+    g.translate(110, 178);
+    g.scale(1.15, 1.15);
+    invention({ x: 0, y: 0, v }, 1);
+  }
   g = o;
   N = a;
   tk = b;

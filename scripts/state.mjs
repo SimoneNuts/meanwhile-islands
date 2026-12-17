@@ -54,3 +54,4 @@ if (odd.length)
   );
 console.log('\nEVERY PAGE SO FAR:');
 pages.forEach((c, i) => console.log(`  ${i + 1}. [${c.type}, island ${c.island}] ${c.title} — ${c.text}`));
+for (const { k, seen, m } of world.I) if (seen >= 0 && m.strange?.length) console.log(`\nSTRANGE MATERIALS on island ${k}: ${m.strange.map((t) => t.name).join(', ')}`);

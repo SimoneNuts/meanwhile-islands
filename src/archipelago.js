@@ -1,5 +1,5 @@
 // The archipelago: islands that live on their own, until someone takes to the sea.
-import { Island, DAY, The, the } from './island.js';
+import { Island, DAY, The, the, keyOf } from './island.js';
 import { island, position, rnd } from './shape.js';
 import { Lives } from './lives.js';
 import { Visits } from './visits.js';
@@ -16,6 +16,7 @@ export class Archipelago {
     this.n = 0;
     this.I = [];
     this.dice = byHour(dice);
+    this.salt = seed;
     this.quiet = 0; // rolls since the last page
     this.sights = []; // whales, lights, fog: everything that has been seen so far
     this.told = [];
@@ -32,6 +33,7 @@ export class Archipelago {
     const k = this.I.length,
       geo = island(k, this.seed),
       m = new Island(k ? (Math.imul(this.seed, 1009) + k * 433) | 0 : this.seed, geo);
+    m.salt = this.salt;
     const lives = new Lives(m, k, this.seed, this.recent);
     lives.step();
     while (m.n < this.n) {
@@ -108,6 +110,7 @@ export class Archipelago {
           const k = Object.keys(p.knows).find((k) => !q.knows[k] && k !== 'crossing' && k !== 'boats');
           if (k) {
             q.knows[k] = this.n;
+            b.m.taught(q, p, a.m.craft?.[keyOf(p)]);
             b.m.discover(q, k, 1);
             b.m.say(
               'meeting',
@@ -159,6 +162,7 @@ export class Archipelago {
       max: 7,
     };
     m.peoples.push(q);
+    m.heirs(q, a.m.craft?.[keyOf(p)]);
     p.pop -= 6;
     m.B.push(
       { k: 'fire', x: q.x, y: q.y, b: this.n, d: 1, p: q.lineage },
@@ -175,6 +179,12 @@ export class Archipelago {
   // No roll, no problem: everything goes on with the last one.
   roll(v) {
     this.quiet++;
+    // the first roll also decides which substances react with which, once and for all
+    if (!this.rolled) {
+      this.rolled = 1;
+      this.salt = v[0];
+      for (const { m } of this.I) m.salt = this.salt;
+    }
     this.r.stir(v[6]);
     this.visits.r.stir(v[7]);
     for (const { k, m, lives } of this.I) {
@@ -219,6 +229,9 @@ export class Archipelago {
       if (c.name && !m.names.includes(c.name)) l.name = c.name;
       l.ai = kind === 'mystery' ? 1 : 2;
       m.say(kind, c.title, c.text, l.id);
+    } else if (c.type === 'material') {
+      m.arrives(c.name.toLowerCase(), c.color, c.matter);
+      m.say(kind, c.title, c.text);
     } else if (c.type === 'invention') {
       const p = m.people;
       if (p) {

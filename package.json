@@ -8,7 +8,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/validate.mjs && node scripts/same-world.mjs",
-    "state": "node scripts/state.mjs"
+    "state": "node scripts/state.mjs",
+    "novelty": "node scripts/novelty.mjs"
   },
   "devDependencies": {
     "@fontsource/fredoka": "^5.3.1",

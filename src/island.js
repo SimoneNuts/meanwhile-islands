@@ -1,6 +1,8 @@
 // One island. Same seed + same hour = same world on every machine: that is why this file only uses + - * / and sqrt.
 import { BIOMES, rnd } from './shape.js';
 import { invent, custom } from './words.js';
+import { HANDS_FROM } from './config.js';
+import { attempt, described, inherit, learn, lightning, line, means, newCraft, strange, wonderWhy } from './matter.js';
 export const DAY = 24; // simulation steps per real day: one step is one real hour
 const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const the = (n) => 'the ' + n,
@@ -29,6 +31,8 @@ export const TECH = [
   ['flight', ['stars', 'festival'], 0.09],
   ['rocket', ['flight'], 0.035],
 ];
+export const keyOf = (p) => `${p.lineage}.${p.born}`;
+const HASTE = 2.5; // how often they try
 export class Island {
   constructor(seed, geo) {
     this.geo = geo;
@@ -445,7 +449,8 @@ export class Island {
       this.collapse(p);
       return;
     }
-    if (this.n % 6 === 0)
+    if (this.n >= HANDS_FROM) this.hands(p, l);
+    else if (this.n % 6 === 0)
       for (const [k, q, h, w] of TECH)
         if (
           !S[k] &&
@@ -484,6 +489,94 @@ export class Island {
         this.say('festival', 'There is a party tonight', `${The(p.name)} have hung up the bunting.`);
     }
   }
+  // what this people has tried, kept apart from the rest because it is a lot
+  craftOf(p) {
+    this.craft ??= {};
+    const k = keyOf(p);
+    if (!this.craft[k]) {
+      const c = (this.craft[k] = newCraft(() => this.q()));
+      // whoever was already here when this began keeps what they had
+      for (const s in p.knows) c.had[s] = 1;
+      if (p.knows.fire) lightning(c, this.n, p.lineage);
+    }
+    return this.craft[k];
+  }
+  // Hands that try things, a few times a day. Nothing here knows what they are going to find.
+  hands(p, l) {
+    const r = () => this.q(),
+      c = this.craftOf(p),
+      S = p.knows;
+    if (this.n % 6 === 0) {
+      for (let k = (2 + p.pop * 0.16) * (0.5 + l.g.brain) * HASTE; k > 0; k--) {
+        if (k < 1 && r() > k) break;
+        const o = attempt(this, p, c, r, this.strange);
+        if (o && o.o.word !== 'fire')
+          c.news = !c.news || o.first || o.wish || r() < 0.3 ? (o.o.need === 'matter' && r() < 0.8 ? c.news : o) : c.news;
+      }
+      // now and then lightning does it for them
+      if (this.n - this.storm < 6 && this.tree > 0.3 && !S.fire && r() < 0.35) lightning(c, this.n, p.lineage);
+    }
+    if (this.n % DAY) return;
+    wonderWhy(this, c, r);
+    for (const { k, t, why } of means(c, p.pop, S, this.geo)) {
+      if (r() > 0.4) continue;
+      const again = c.had[k]; // they know how it is done: no one is surprised the second time
+      c.had[k] = 1;
+      S[k] = this.n;
+      this.discover(
+        p,
+        k,
+        again,
+        t?.how || (t && k !== 'fire' ? `${described(t)}. ${t.accident ? 'Nobody was looking for it.' : why || line(t)}` : ''),
+      );
+      if (c.news && t && c.news.o.key === t.key) c.news = null;
+      break;
+    }
+    // one thing at a time is worth telling
+    if (c.news && this.n - c.last > DAY * 5 && r() < 0.2) {
+      const { o, wish } = c.news;
+      c.news = null;
+      c.last = this.n;
+      const v = {
+        t: [`They call it ${o.word}`, `The first ${o.word}`, `A new word: ${o.word}`, `Everyone wants a ${o.word}`][
+          o.need === 'matter' ? 0 : (r() * 4) | 0
+        ],
+        x: `${described(o)}. ${wish ? `Like the ${wish.word}, but ${wish.say}.` : line(o)}`,
+        ref: `the ${o.word}`,
+        c: 'made',
+        m: o.word,
+        sk: o.sk,
+        big: (o.p.big || 0) > 0.5 || (o.p.tall || 0) > 0.5 ? 1 : 0,
+        force: 0.5 + r() * 0.5,
+        comfort: 0.5 + r(),
+        hue: r(),
+      };
+      this.invented(p, v);
+    }
+  }
+  invented(p, v) {
+    p.inventions ??= [];
+    p.inventions.push(v);
+    p.power = (p.power || 0) + v.force;
+    p.comfort = (p.comfort || 0) + v.comfort;
+    this.say('invention', v.t, v.x, p.lineage);
+    const op = this.B.filter((b) => b.p === p.lineage && !b.r && b.k === 'invention');
+    if (op.length >= 6) Object.assign(op[0], { v, b: this.n, d: DAY * 3 });
+    else this.place(p, 'invention', DAY * 3, v);
+  }
+  // taught by someone, or worked out from what was left behind
+  taught(p, from, craft) {
+    if (this.n < HANDS_FROM || !craft) return null;
+    return learn(this.craftOf(p), craft, () => this.q());
+  }
+  heirs(p, craft) {
+    if (this.n >= HANDS_FROM && craft) (this.craft ??= {})[keyOf(p)] = inherit(craft, () => this.q());
+  }
+  // a material nobody here has ever seen
+  arrives(name, col, p) {
+    (this.strange ??= []).push(strange(name, col, p));
+    if (this.strange.length > 6) this.strange.shift();
+  }
   // beyond the list: combined inventions, relics, customs, and the price of growing
   beyond(p, l, home, dt) {
     const r = () => this.q(),
@@ -493,7 +586,7 @@ export class Island {
     p.comfort ??= 0;
     const age = (this.n - p.born) / DAY;
     this.cleared = cl(home.filter((b) => b.k === 'house').length * 0.028 + p.power * 0.006, 0, 0.75);
-    if ((S.mill || S.writing) && r() < (0.05 + Math.min(0.1, p.pop * 0.0011)) * dt) {
+    if (this.n < HANDS_FROM && (S.mill || S.writing) && r() < (0.05 + Math.min(0.1, p.pop * 0.0011)) * dt) {
       const v = invent(r, this, p);
       p.inventions.push(v);
       p.power += v.force;
@@ -528,6 +621,7 @@ export class Island {
             p.lineage,
           );
           this.discover(p, k, 1);
+          this.taught(p, o, this.craft?.[keyOf(o)]);
         } else if (e < 0.75) {
           this.say(
             'relic',
@@ -571,7 +665,7 @@ export class Island {
       this.collapse(p);
     }
   }
-  discover(p, k, silent) {
+  discover(p, k, silent, how) {
     const N = The(p.name),
       t = {
         fire: ['The first fire', 'For the first time, there is a light at night.'],
@@ -594,7 +688,7 @@ export class Island {
         flight: ['Someone is flying', 'A colourful balloon has left the ground.'],
         rocket: ['A rising fire', 'The island is not enough for them any more.'],
       }[k];
-    if (!silent) this.say('discovery', t[0], t[1], p.lineage);
+    if (!silent) this.say('discovery', t[0], how || t[1], p.lineage);
     const D = DAY;
     if (k === 'fire') this.B.push({ k: 'fire', x: p.x, y: p.y, b: this.n, d: 1, p: p.lineage });
     else if (k === 'crossing')

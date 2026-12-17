@@ -1,4 +1,5 @@
 import { Archipelago, DAY, byHour } from './archipelago.js';
+import { The, keyOf } from './island.js';
 import { rnd } from './shape.js';
 import {
   beginFrame,
@@ -83,7 +84,7 @@ let snapshots = [];
 const snap = (world = w, into = snapshots) => {
     for (const i of world.I)
       if (i.seen >= 0) {
-        const { history, dead, names, s, r2, geo, ...k } = i.m;
+        const { history, dead, names, s, r2, geo, craft, strange, ...k } = i.m;
         (into[i.k] ??= []).push({ ...structuredClone(k), era: i.m.era() });
       }
   },
@@ -660,7 +661,9 @@ function statusLine(i, n) {
   if (guest) return `The ${guest.name} are here.`;
   if (b)
     return b.k === 'invention'
-      ? `They are building ${b.v.t.toLowerCase()}.`
+      ? b.v.sk
+        ? `They are making ${b.v.ref}.`
+        : `They are building ${b.v.t.toLowerCase()}.`
       : {
           house: 'They are building a house.',
           field: 'They are digging a new field.',
@@ -1059,8 +1062,12 @@ function renderCards() {
     .slice(-6)
     .reverse();
   $('inventions-section').hidden = !V.length;
+  const made = P && m.craft?.[keyOf(P)]?.made;
+  $('made').textContent = made > 5 ? `${The(P.name)} have made ${made} different things so far. The names are theirs.` : '';
   $('inventions').replaceChildren(
-    ...V.map(({ v, p }) => fig(inventionPortrait(v), v.t, v.x + (p.alive ? '' : ' Made by the ' + p.name + ', who are gone.'))),
+    ...V.map(({ v, p }) =>
+      fig(inventionPortrait(v), v.sk ? v.m : v.t, v.x + (p.alive ? '' : ' Made by the ' + p.name + ', who are gone.')),
+    ),
   );
 }
 // First Island and the four latest discoveries: the others are one tap away, on the map of the whole world

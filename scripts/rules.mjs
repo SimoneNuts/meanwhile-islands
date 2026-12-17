@@ -19,7 +19,16 @@ const THINGS = [
   'nest',
   'beacon',
 ];
-const EXTRA = { phenomenon: ['shape', 'color', 'days'], creature: ['name', 'genes'], invention: ['look'], custom: [] };
+const MATTER = 'hard soft stick shine burn clear sound mark bend strong pull warm float grain melt glow heavy long flat sharp hold food metal'.split(
+  ' ',
+);
+const EXTRA = {
+  phenomenon: ['shape', 'color', 'days'],
+  creature: ['name', 'genes'],
+  invention: ['look'],
+  material: ['name', 'color', 'matter'],
+  custom: [],
+};
 const LOOK = { floors: [1, 3], top: [0, 5], extra: [0, 5], width: [0.7, 1.2], hue: [0, 1] };
 
 const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
@@ -58,6 +67,13 @@ export function readPage(source, file, i, previous) {
     for (const k of Object.keys(g)) ok(GENES.includes(k) && num(g[k], 0, 1), `gene "${k}" is not valid`);
     for (const k of ['size', 'land', 'diet', 'hue']) ok(num(g[k], 0, 1), `gene "${k}" is missing`);
     ok(!(g.diet > 0.6 && g.size > 0.7), 'too dangerous for the others');
+  }
+  if (c.type === 'material') {
+    const g = c.matter || {};
+    ok(/^[a-z]{3,10}( [a-z]{3,10})?$/.test(c.name || ''), '"name" must be one or two lowercase words');
+    ok(color(c.color), '"color" must be #rrggbb');
+    ok(Object.keys(g).length >= 2 && Object.keys(g).length <= 8, '"matter" needs 2-8 properties');
+    for (const k of Object.keys(g)) ok(MATTER.includes(k) && num(g[k], 0, k === 'melt' ? 2 : 1.2), `property "${k}" is not valid`);
   }
   if (c.type === 'invention') {
     const v = c.look || {};
