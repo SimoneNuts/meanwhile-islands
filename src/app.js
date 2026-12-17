@@ -639,7 +639,6 @@ function renderHeader(n) {
   $('day').textContent = `Day ${dayOf(n)}${live ? ', right now' : ''}`;
   $('line').textContent = live ? statusLine(i, n) : e ? e.t + '. ' + e.x : '';
   $('today').hidden = live;
-  $('replay').hidden = !!film || w.n < 2 * DAY;
   if (focused !== i.k) {
     focused = i.k;
     if (!film) renderCards();
@@ -674,12 +673,20 @@ function renderCards() {
     ...V.map(({ v, p }) => fig(inventionPortrait(v), v.t, v.x + (p.alive ? '' : ' Made by the ' + p.name + ', who are gone.'))),
   );
 }
+// First Island and the four latest discoveries: the others are one tap away, on the map of the whole world
+const shortcuts = () => {
+  const [first, ...others] = known(w.n).sort((a, b) => a.seen - b.seen);
+  return [first, ...others.slice(-4)];
+};
+const PAGE = 40;
+let shown = PAGE; // how far back the history goes before "Show older"
 function renderList() {
-  $('moments').innerHTML = E.slice(-70)
+  $('older').hidden = E.length <= shown;
+  $('moments').innerHTML = E.slice(-shown)
     .reverse()
     .map(
       (e) =>
-        `<li><button data-n="${e.n}" data-i="${e.i}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${e.i ? `<small>${esc(islandName(e.i))}</small>` : ''}</span><em>${dayOf(e.n)}</em></button></li>`,
+        `<li><button data-n="${e.n}" data-i="${e.i}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${e.i ? `<small>${esc(islandName(e.i))}</small>` : ''}</span><em>Day ${dayOf(e.n)}</em></button></li>`,
     )
     .join('');
   $('moments')
@@ -693,7 +700,7 @@ function renderList() {
         }),
     );
   $('islands').replaceChildren(
-    ...known(w.n).map((i) => {
+    ...shortcuts().map((i) => {
       const b = document.createElement('button');
       b.textContent = islandName(i.k);
       b.onclick = () => flyToIsland(i);
@@ -707,16 +714,12 @@ function renderList() {
     b.onclick = () => flyTo(fit(known(now)));
     $('islands').append(b);
   }
-  $('marks').innerHTML = E.filter((e) => ['meteor', 'people', 'voyage', 'mystery', 'end'].includes(e.k))
-    .map((e) => `<i style="left:${(e.n / w.n) * 100}%;background:${KIND_COLOR[e.k]}"></i>`)
-    .join('');
 }
 // ---------- time ----------
 const goTo = (n) => {
     film = null;
     browsing = n < w.n - 2;
     now = n;
-    $('timeline').value = (n / w.n) * 1000;
     ult = '';
     renderCards();
   },
@@ -725,12 +728,11 @@ const goTo = (n) => {
     browsing = false;
     ult = '';
   };
-$('timeline').oninput = (e) => goTo((e.target.value / 1000) * w.n);
-const filmSeconds = () => Math.min(80, 12 + w.n / DAY); // a young world has a short film
-$('replay').onclick = () => {
-  flyToIsland(w.I[0]);
-  playFrom(0, filmSeconds());
+$('older').onclick = () => {
+  shown += PAGE;
+  renderList();
 };
+const filmSeconds = () => Math.min(80, 12 + w.n / DAY); // a young world has a short film
 $('today').onclick = () => goTo(hoursNow());
 let lastSeen = 0;
 try {
@@ -793,14 +795,12 @@ function loop(t) {
     } else {
       now = film.from + (n - film.from) * u;
       n = now;
-      $('timeline').value = (n / w.n) * 1000;
       const s = w.I.filter((i) => i.k && i.seen >= 0 && i.seen <= n && n - i.seen < DAY * 4).pop();
       if (s) tx = fit([w.I[s.from], s]);
       else if ((!tx && nearest(n).k !== 0) || film.s) flyToIsland(w.I[0]);
       film.s = s;
     }
   } else if (browsing) n = now;
-  else $('timeline').value = 1000;
   if (tx) {
     const k = 1 - Math.pow(0.06, d);
     cx += (tx.x - cx) * k;

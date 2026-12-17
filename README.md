@@ -6,7 +6,7 @@
 
 ### [Look at the world right now](https://simonenuts.github.io/meanwhile-islands/)
 
-There is one sea, and it is the same for everyone. One of our hours is one of theirs. You can look around, zoom in and replay the past. You cannot touch anything.
+There is one sea, and it is the same for everyone. One of our hours is one of theirs. You can look around, zoom in and scroll back through the past. You cannot touch anything.
 
 It starts with a bare rock and something swimming. After that, nobody decides: creatures leave the water, giants come and go, someone sits down in a circle and lights a fire. They build boats, the fog lifts, and there are other islands, which have been living their own lives all along. Sometimes a whole people disappears, and whoever comes next finds the houses.
 
@@ -55,7 +55,7 @@ npm run state   # the world right now, in words
 | `src/words.js` | The grammar of inventions and customs |
 | `src/shape.js` | The shape of each island |
 | `src/draw.js` | All the drawing, on a 2D canvas, with no images |
-| `src/app.js` | Camera, fog, timeline, page |
+| `src/app.js` | Camera, fog, history, page |
 
 Changing the rules changes the past too, so rule changes never go into a world that is already running. Bug fixes in the drawing are always welcome.
 
