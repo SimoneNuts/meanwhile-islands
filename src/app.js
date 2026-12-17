@@ -1,7 +1,8 @@
 import { Archipelago, DAY } from './archipelago.js';
 import { rnd } from './shape.js';
 import { beginFrame, drawIsland, takeLights, ship, fish, beast, folk, coasts, hs, inventionPortrait } from './draw.js';
-import { SEED, EPOCH } from './config.js';
+import { SEED } from './config.js';
+import { hoursNow as worldNow } from './time.js';
 import CR from './chronicle.js';
 const $ = (i) => document.getElementById(i),
   cv = $('world'),
@@ -15,7 +16,7 @@ const $ = (i) => document.getElementById(i),
   },
   esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 const plural = (d) => (d === 1 ? '1 day' : d + ' days'),
-  hoursNow = () => Math.max(1, (Date.now() - EPOCH) / 36e5),
+  hoursNow = () => Math.max(1, worldNow()),
   w = new Archipelago(SEED, CR),
   total = Math.floor(hoursNow()),
   stride = Math.max(4, Math.ceil(total / 240)),
@@ -682,6 +683,7 @@ const PAGE = 40;
 let shown = PAGE; // how far back the history goes before "Show older"
 function renderList() {
   $('older').hidden = E.length <= shown;
+  $('hint').hidden = w.n < 2 * DAY; // there is no past to visit yet
   $('moments').innerHTML = E.slice(-shown)
     .reverse()
     .map(
@@ -734,9 +736,11 @@ $('older').onclick = () => {
 };
 const filmSeconds = () => Math.min(80, 12 + w.n / DAY); // a young world has a short film
 $('today').onclick = () => goTo(hoursNow());
-let lastSeen = 0;
+let lastSeen = 0, // in hours of the world
+  realAway = 0; // in our hours
 try {
   lastSeen = +localStorage.getItem('meanwhile-last-seen') || 0;
+  realAway = (Date.now() - (+localStorage.getItem('meanwhile-last-visit') || Date.now())) / 36e5;
 } catch {}
 const fresh = E.filter(
   (e) =>
@@ -746,10 +750,11 @@ const fresh = E.filter(
 const markSeen = () => {
   try {
     localStorage.setItem('meanwhile-last-seen', w.n);
+    localStorage.setItem('meanwhile-last-visit', Date.now());
   } catch {}
 };
-if (lastSeen && w.n - lastSeen >= 3 && fresh.length) {
-  const gg = Math.round((w.n - lastSeen) / DAY);
+if (lastSeen && realAway >= 3 && fresh.length) {
+  const gg = Math.round(realAway / 24);
   $('away').hidden = false;
   $('away-title').textContent = gg < 1 ? 'In the last few hours' : gg === 1 ? 'Since yesterday' : `In the last ${gg} days`;
   $('away-list').innerHTML = fresh

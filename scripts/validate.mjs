@@ -59,7 +59,7 @@ files.forEach((file, i) => {
     ok(color(v.color), '"look.color" must be #rrggbb');
     for (const k of Object.keys(v)) ok(k === 'thing' || k === 'color' || (LOOK[k] && num(v[k], ...LOOK[k])), `"look.${k}" is not valid`);
   }
-  if (isNew && i === files.length - 1) ok(c.hour >= now + 6 && c.hour <= now + 96, `"hour" must be between ${now + 6} and ${now + 96}`);
+  if (isNew && i === files.length - 1) ok(c.hour >= now + 12 && c.hour <= now + 240, `"hour" must be between ${now + 12} and ${now + 240}`);
   pages.push(c);
 });
 

@@ -9,7 +9,7 @@ const world = new Archipelago(SEED, pages);
 while (world.n < now) world.step();
 
 console.log(`CURRENT HOUR: ${now} (day ${Math.floor(now / DAY) + 1}).`);
-console.log(`The new page is ${fileName(files.length + 1)} and its "hour" must be between ${now + 6} and ${now + 96}.`);
+console.log(`The new page is ${fileName(files.length + 1)} and its "hour" must be between ${now + 12} and ${now + 240}.`);
 const last = pages.at(-1);
 console.log(last ? `LAST PAGE: hour ${last.hour}, ${last.type}, island ${last.island}, "${last.title}"` : 'LAST PAGE: none yet');
 

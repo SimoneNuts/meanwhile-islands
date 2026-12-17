@@ -1,5 +1,5 @@
 """Takes the cover and the README film from the real page. 
-The pictures in brand/ come from the rehearsal world (SEED 330, EPOCH 4 September 2026), not from the real one.
+The pictures in brand/ come from the rehearsal world (SEED 330, day 105), not from the real one.
 Needs: pip install playwright, and ffmpeg."""
 import base64, pathlib, shutil, subprocess, tempfile
 from playwright.sync_api import sync_playwright

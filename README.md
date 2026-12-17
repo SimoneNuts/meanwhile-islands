@@ -6,7 +6,7 @@
 
 ### [Look at the world right now](https://simonenuts.github.io/meanwhile-islands/)
 
-There is one sea, and it is the same for everyone. One of our hours is one of theirs. You can look around, zoom in and scroll back through the past. You cannot touch anything.
+There is one sea, and it is the same for everyone. You can look around, zoom in and scroll back through the past. You cannot touch anything.
 
 It starts with a bare rock and something swimming. After that, nobody decides: creatures leave the water, giants come and go, someone sits down in a circle and lights a fire. They build boats, the fog lifts, and there are other islands, which have been living their own lives all along. Sometimes a whole people disappears, and whoever comes next finds the houses.
 
@@ -19,6 +19,10 @@ It starts with a bare rock and something swimming. After that, nobody decides: c
 The world is a function of two numbers: a seed and the time. Your browser replays every hour since day one in a moment, and lands exactly where everybody else does.
 
 For this to work, the simulation only uses `+ - * /` and `sqrt`, with integer random numbers and a home-made sine, because `Math.sin` is allowed to differ between browsers. `npm run check` runs two worlds for 400 days and compares them.
+
+## Time
+
+Deep time runs fast, history runs slow. For the first 15 days, one of our days is six of theirs, because bare rock is not much to look at. Then their time slows down a little every day, and after two months their days are our days. The curve is in [`src/time.js`](src/time.js).
 
 ## The purple dots
 
@@ -50,6 +54,7 @@ npm run state   # the world right now, in words
 | --- | --- |
 | `src/island.js` | Climate, creatures, peoples, collapse |
 | `src/archipelago.js` | Boats, encounters, new islands, the pages of the chronicle |
+| `src/time.js` | How fast their time goes |
 | `src/words.js` | The grammar of inventions and customs |
 | `src/shape.js` | The shape of each island |
 | `src/draw.js` | All the drawing, on a 2D canvas, with no images |
