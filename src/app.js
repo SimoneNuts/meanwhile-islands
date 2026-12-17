@@ -291,7 +291,7 @@ function tags() {
   g.textAlign = 'center';
   for (const q of all) {
     const me = q.p === reading || !q.p.id;
-    if (!me && z < 0.7) continue;
+    if (!me && z < 0.7 && (z < 0.2 || spots.length > 3)) continue; // when there are few, they are always introduced
     const size = me ? 16 : 13.5;
     g.font = `600 ${size}px Fredoka,"Trebuchet MS",sans-serif`;
     const wd = g.measureText(q.p.name).width + 16,
@@ -402,7 +402,7 @@ function paint(n) {
         species?.i === i ||
         (z > 0.4 && !film) ||
         z > 0.5 ||
-        (vis.length < 2 && z > 0.3)
+        (z > 0.2 && i === nearest(n))
       ) {
         g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
         beginFrame(N, t);
@@ -658,7 +658,13 @@ function statusLine(i, n) {
         }[b.k] || 'They are at work.';
   if (m.dust > 0.35) return 'There is still dust in the sky.';
   if (m.snow > 0.3) return 'It is snowing.';
-  return m.people ? (N > 0.6 ? 'Everyone is by the fire.' : 'A quiet day.') : 'No people here, for now.';
+  return m.people
+    ? N > 0.6
+      ? 'Everyone is by the fire.'
+      : 'A quiet day.'
+    : m.L.every((l) => l.g.land < 0.5)
+      ? 'Only fish, for now.'
+      : 'Animals everywhere. No people yet.';
 }
 const portrait = (q, type) => {
     const c = document.createElement('canvas');
@@ -906,6 +912,7 @@ function renderHeader(n) {
   $('day').textContent = `Day ${dayOf(n)}${live ? ', right now' : ''}`;
   $('line').textContent = live ? statusLine(i, n) : e ? e.t + '. ' + e.x : '';
   $('today').hidden = live;
+  tip();
   if (focused !== i.k) {
     focused = i.k;
     old = 0;
@@ -1154,6 +1161,92 @@ function loop(t) {
   }
   requestAnimationFrame(loop);
 }
+// ---------- the first visit ----------
+const keep = (k, v) => {
+  try {
+    if (v === undefined) return localStorage.getItem(k);
+    localStorage.setItem(k, v);
+  } catch {}
+  return null;
+};
+// from a fish to someone with a lantern: what a world like this can become
+function promise() {
+  const c = $('promise'),
+    x = c.getContext('2d'),
+    g = {
+      size: 0.1,
+      land: 0,
+      diet: 0.05,
+      brain: 0.1,
+      hand: 0,
+      soc: 0.5,
+      fur: 0.1,
+      neck: 0.1,
+      tail: 0.6,
+      ears: 0.2,
+      armor: 0,
+      pat: 0.3,
+    },
+    put = (px, f) => {
+      x.save();
+      x.translate(px, 150);
+      f();
+      x.restore();
+    };
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.clearRect(0, 0, c.width, c.height);
+  beginFrame(0, 2);
+  x.fillStyle = '#a6d5cd';
+  x.beginPath();
+  x.roundRect(0, 118, 210, 52, 26);
+  x.fill();
+  x.fillStyle = '#b9d58e';
+  x.beginPath();
+  x.roundRect(176, 138, 704, 32, 16);
+  x.fill();
+  put(92, () => {
+    x.translate(0, -8);
+    fish(x, { ...g, hue: 0.35 }, 25, 1);
+  });
+  put(268, () => beast(x, { ...g, land: 1, size: 0.2, fur: 0.6, ears: 0.6, hue: 0.12 }, 25, 0, false));
+  put(450, () => beast(x, { ...g, land: 1, size: 0.8, neck: 0.8, tail: 0.9, hue: 0.42 }, 34, 0, false));
+  put(640, () => folk(x, { ...g, land: 1, ears: 0.7, hue: 0.95 }, 36, 0, false, { sc: '#d9775a', j: 'lantern' }));
+  put(786, () => {
+    x.translate(0, -4);
+    x.scale(0.82, 0.82);
+    x.drawImage(inventionPortrait({ c: 'tower', col: '#cfc8bb', h: 3, top: 2, extra: 1, wide: 1, hue: 0.1 }), -110, -176);
+  });
+}
+const welcome = (open) => {
+  $('welcome').hidden = !open;
+  document.body.classList.toggle('welcoming', open);
+  if (!open) {
+    keep('meanwhile-welcomed', '1');
+    tip();
+    return;
+  }
+  closeStory();
+  $('away').hidden = true;
+  $('began').hidden = w.n < 2 * DAY; // nothing to show yet
+  promise();
+  $('welcome').focus({ preventScroll: true });
+};
+// one small nudge, until the first creature is met
+const tip = () => ($('tip').hidden = !!keep('meanwhile-met') || !$('welcome').hidden || !$('today').hidden);
+const met = () => {
+  keep('meanwhile-met', '1');
+  tip();
+};
+$('look').onclick = () => welcome(false);
+$('began').onclick = () => {
+  welcome(false);
+  flyToIsland(w.I[0]);
+  playFrom(0, filmSeconds());
+};
+$('about').onclick = () => {
+  welcome(true);
+  cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+};
 const unfollow = () => {
   if (reading) reading.follow = false;
   if (species) species.follow = false;
@@ -1173,7 +1266,12 @@ cv.onpointerdown = (e) => {
 };
 cv.onpointermove = (e) => {
   const o = fingers.get(e.pointerId);
-  if (!o) return;
+  if (!o) {
+    const p = at(e),
+      over = (q) => Math.hypot(q.x - p.x, q.y - q.h / 2 - p.y) < Math.max(18, q.h * 0.6);
+    cv.style.cursor = spots.some(over) || crowd.some(over) ? 'pointer' : '';
+    return;
+  }
   const p = at(e);
   if (fingers.size === 1) {
     moved += Math.abs(p.x - o.x) + Math.abs(p.y - o.y);
@@ -1203,10 +1301,16 @@ cv.onpointerup = (e) => {
         .map((q) => ({ q, d: Math.hypot(q.x - p.x, q.y - q.h / 2 - p.y) }))
         .filter((o) => o.d < Math.max(least, o.q.h * 0.6))
         .sort((a, b) => a.d - b.d)[0]?.q;
-    const named = hit(spots, 22);
-    if (named) return read(named.p);
-    const other = z > 0.4 && hit(crowd, 18);
-    if (other) return study(other.i, other.id);
+    const named = hit(spots, 28);
+    if (named) {
+      met();
+      return read(named.p);
+    }
+    const other = z > 0.2 && hit(crowd, 26);
+    if (other) {
+      met();
+      return study(other.i, other.id);
+    }
   }
   if (moved <= 5 && z < 0.45) {
     const X = cx + (p.x - VW / 2) / z,
@@ -1255,7 +1359,8 @@ flyToIsland(w.I[0], true);
 N = nightAt(hour());
 renderList();
 renderCards();
-if (!lastSeen && !still && w.n >= 2 * DAY) playFrom(0, filmSeconds());
+if (!keep('meanwhile-welcomed')) welcome(true);
+else tip();
 markSeen();
 requestAnimationFrame(loop);
 globalThis.__a = {
