@@ -19,10 +19,18 @@ const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>
     house: svg('M4 11.5 12 5l8 6.500M6 10v10h12V10M12.5 20l-2-4 3-2-1.5-3'),
     book: svg('M12 6.500C9.5 5 7 4.5 3.5 4.800v13c3.5-.3 6 .2 8.5 1.7 2.5-1.5 5-2 8.5-1.700v-13C17 4.5 14.5 5 12 6.500zm0 0v13'),
     ship: svg('M12 11.500c5.5 0 9 1.2 9 3s-3.5 3-9 3-9-1.2-9-3 3.5-3 9-3zM7.5 11.800c0-7 9-7 9 0M7 20l-1 2M17 20l1 2'),
+    crown: svg('M4 18h16M5 18 3.500 8l5 4L12 5l3.500 7 5-4L19 18'),
+    knot: svg('M9 15a4 4 0 1 1 0-8M15 9a4 4 0 1 1 0 8M9 15h1M14 9h1'),
     spark: svg('M11 4c.8 5 2.2 6.5 7 7.5-4.8 1-6.2 2.5-7 7.5-.8-5-2.2-6.5-7-7.5 4.8-1 6.2-2.5 7-7.500zM19 3v4M17 5h4'),
   };
 // [picture, how much it matters]
 const KIND = {
+  empire: ['crown', 9],
+  war: ['flame', 8],
+  free: ['leaf', 7],
+  peace: ['leaf', 6],
+  ally: ['knot', 6],
+  apart: ['knot', 4],
   beginning: ['leaf', 9],
   people: ['folk', 10],
   end: ['house', 10],

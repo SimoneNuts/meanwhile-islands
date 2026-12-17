@@ -3,9 +3,10 @@ import { Island, DAY, The, the, keyOf } from './island.js';
 import { berth, island, position, rnd } from './shape.js';
 import { Lives } from './lives.js';
 import { Visits } from './visits.js';
-import { FIND_FROM, FORGET_FROM, LORE_FROM, OPEN_FROM } from './config.js';
+import { FIND_FROM, FORGET_FROM, LORE_FROM, OPEN_FROM, TIES_FROM } from './config.js';
 import { KNOWN, MOST, forget } from './forget.js';
 import { find } from './found.js';
+import { nudge, ties } from './ties.js';
 import { wonder } from './wonders.js';
 import { loreOf, lore, carry } from './legends.js';
 export { DAY };
@@ -149,6 +150,7 @@ export class Archipelago {
             b.m.taught(q, p, a.m.craft?.[keyOf(p)]);
             b.m.discover(q, k, 1);
             b.m.did(q, 'strangers');
+            if (this.n >= TIES_FROM) nudge(this, a, b, 0.06);
             b.m.say(
               'meeting',
               'A lesson from across the sea',
@@ -164,6 +166,7 @@ export class Archipelago {
             );
             b.m.damage(0.35);
             a.m.damage(0.25);
+            if (this.n >= TIES_FROM) nudge(this, a, b, -0.4);
           }
         }
       }
@@ -172,6 +175,7 @@ export class Archipelago {
     for (const i of this.I) alive(() => i.lives.step());
     alive(() => this.visits.step());
     if (this.n >= LORE_FROM) for (const i of this.I) alive(() => lore(this, i));
+    if (this.n >= TIES_FROM && this.n % DAY === 12) alive(() => ties(this));
     if (this.n >= FORGET_FROM && this.n % DAY === 0) {
       this.fog();
       forget(this);

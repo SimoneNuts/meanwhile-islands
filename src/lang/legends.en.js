@@ -54,6 +54,16 @@ export default {
       'It was found {on}, already made.',
       '{Who} left it {on}, for whoever woke up first.',
     ],
+    raid: [
+      'Boats came at night and took the harvest.',
+      'They came {n} times, and every time the fires went out.',
+      '{Who} sent the boats, and laughed from the other shore.',
+    ],
+    crown: [
+      'Others came to rule {on}.',
+      'Since then, part of every harvest goes across the sea.',
+      '{Who} wears what we grow, {on}, for {n} years now.',
+    ],
     gone: [
       'Another people is gone.',
       'They went away in one night, and left {n} fires lit.',
@@ -61,6 +71,8 @@ export default {
     ],
   },
   title: {
+    raid: 'The boats in the night',
+    crown: 'The ones who came to stay',
     fell: 'The night the sky fell',
     hill: 'The angry hill',
     cold: 'The long winter',
@@ -139,6 +151,7 @@ export default {
     at: 'The rule is not for always any more, or not only for sometimes.',
     mix: 'Two stories became one.',
     sea: 'It crossed the sea, to {is}.',
+    rule: 'Those who rule brought it to {is}.',
     ruins: 'Someone put it together from what was left in the ruins.',
   },
 };

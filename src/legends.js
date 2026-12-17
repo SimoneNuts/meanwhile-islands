@@ -24,6 +24,9 @@ const FACTS = {
   meeting: ['boat', 1, 0.4],
   lost: ['gone', -1, 0.6],
   hunger: ['hunger', -1, 0.9],
+  war: ['raid', -1, 0.8],
+  ally: ['boat', 1, 0.45],
+  empire: ['crown', 0, 0.7],
 };
 const WHERE = ['hill', 'shore', 'river', 'woods', 'village', 'fog', 'ruins'],
   WHO = ['child', 'giant', 'moon', 'stranger', 'old', 'fish'],

@@ -56,6 +56,16 @@ export default {
       'Lo hanno trovato {on}, già fatto.',
       '{Who} lo ha lasciato {on}, per chi si svegliava prima.',
     ],
+    raid: [
+      'Di notte vennero le barche e presero il raccolto.',
+      'Vennero {n} volte, e ogni volta i fuochi si spensero.',
+      '{Who} mandò le barche, e rideva dall’altra riva.',
+    ],
+    crown: [
+      'Altri vennero a comandare {on}.',
+      'Da allora, una parte di ogni raccolto va oltre il mare.',
+      '{Who} indossa quello che coltiviamo, {on}, da {n} anni.',
+    ],
     gone: [
       'Un altro popolo non c’è più.',
       'Sono andati via in una notte, lasciando {n} fuochi accesi.',
@@ -63,6 +73,8 @@ export default {
     ],
   },
   title: {
+    raid: 'Le barche nella notte',
+    crown: 'Quelli che vennero per restare',
     fell: 'La notte in cui cadde il cielo',
     hill: 'La collina arrabbiata',
     cold: 'Il lungo inverno',
@@ -140,6 +152,7 @@ export default {
     sense: 'Era un avvertimento e ora è una cosa bella, o il contrario.',
     at: 'La regola non vale più sempre, o non più solo ogni tanto.',
     mix: 'Due storie sono diventate una.',
+    rule: 'L’hanno portata a {is} quelli che comandano.',
     sea: 'Ha attraversato il mare, fino a {is}.',
     ruins: 'Qualcuno l’ha ricostruita da ciò che restava tra le rovine.',
   },

@@ -3585,6 +3585,145 @@ assi con dentro vecchi chiodi
 an animal that nobody there had ever seen
 un animale che nessuno lì aveva mai visto
 
+# Friends and enemies
+A net cut in the night
+Una rete tagliata nella notte
+
+Someone cut the nets of {1}. {2} say it was not them.
+Qualcuno ha tagliato le reti @di {1}. {2} dicono che non sono stati loro.
+
+A boat that did not come back
+Una barca che non è tornata
+
+A boat of {1} went out towards {2} and did not come back. Nobody knows what happened.
+Una barca @di {1} è partita verso {2} e non è tornata. Nessuno sa cosa sia successo.
+
+The same fish
+Gli stessi pesci
+
+The boats of {1} and {2} met where the fish are. Neither of them moved.
+Le barche @di {1} e @di {2} si sono incontrate dove ci sono i pesci. Nessuna si è spostata.
+
+A word said wrong
+Una parola di troppo
+
+One of {1} said something about {2}. It was meant as a joke.
+Uno @di {1} ha detto qualcosa sui {2-}. Voleva essere uno scherzo.
+
+A gift that was too small
+Un regalo troppo piccolo
+
+{1} sent a gift to {2}. {3} expected more.
+{1} hanno mandato un regalo @a {2}. {3} si aspettavano di più.
+
+Tied boats
+Barche legate
+
+{1} and {2} have tied their boats together. What happens to one happens to both.
+{1} e {2} hanno legato le loro barche. Quello che succede agli uni succede anche agli altri.
+
+The promise is over
+La promessa è finita
+
+{1} and {2} untied their boats. Nobody says why.
+{1} e {2} hanno slegato le barche. Nessuno dice perché.
+
+Boats full of food
+Barche piene di cibo
+
+{1} heard about the hard days, and came with full boats.
+{1} hanno saputo dei giorni difficili, e sono arrivati con le barche piene.
+
+A wedding across the sea
+Un matrimonio oltre il mare
+
+Someone of {1} married someone of {2}. Both islands came to dance.
+Qualcuno @di {1} ha sposato qualcuno @di {2}. Sono venute a ballare tutte e due le isole.
+
+Boats in the night
+Barche nella notte
+
+{1} have come to take what {2} have. They were hungry.
+{1} sono venuti a prendere quello che hanno {2}. Avevano fame.
+
+{1} have come to take what {2} have. Their stories say that strangers bring bad luck.
+{1} sono venuti a prendere quello che hanno {2}. Le loro storie dicono che gli stranieri portano sfortuna.
+
+{1} have come to take what {2} have. Nobody remembers who started it.
+{1} sono venuti a prendere quello che hanno {2}. Nessuno ricorda chi ha cominciato.
+
+The raid failed
+La razzia è fallita
+
+{1} saw the boats coming and lit every fire on the shore.
+{1} hanno visto arrivare le barche e hanno acceso tutti i fuochi sulla riva.
+
+A raid
+Una razzia
+
+{1} burned what was in the fields, and left before morning.
+{1} hanno bruciato quello che c’era nei campi, e sono andati via prima dell’alba.
+
+Under {1}
+Sotto {1}
+
+{1} now give {2} part of every harvest.
+{1} adesso danno @a {2} una parte di ogni raccolto.
+
+The empire of {1}
+L’impero @di {1}
+
+{1} rule {n} islands now. Their stories are told wherever they rule.
+{1} comandano su {n} isole, adesso. Le loro storie si raccontano ovunque comandino.
+
+Peace
+Pace
+
+{1} and {2} sat down on the beach. Nobody remembers who spoke first.
+{1} e {2} si sono seduti sulla spiaggia. Nessuno ricorda chi ha parlato per primo.
+
+Free again
+Di nuovo liberi
+
+There is nobody left to pay. {1} keep the whole harvest, and do not know what to do with it.
+Non c’è più nessuno da pagare. {1} si tengono tutto il raccolto, e non sanno cosa farsene.
+
+They do not pay any more
+Non pagano più
+
+{1} sent the boats of {2} back empty.
+{1} hanno rimandato indietro vuote le barche @di {2}.
+
+Ruled by {1}
+Sotto il dominio @di {1}
+
+Rules {1}
+Comanda su {1}
+
+Rules {n} islands
+Comanda su {n} isole
+
+At war with {1}
+In guerra con {1}
+
+Allied with {1}
+Alleati con {1}
+
+Saw the boats too late. Carried what could be carried.
+Ha visto le barche troppo tardi. Ha portato via quello che poteva.
+
+Kept a fire going on the shore all night. It worked.
+Ha tenuto acceso un fuoco sulla riva tutta la notte. Ha funzionato.
+
+Looked at the sea for a long time, and did not say anything.
+Ha guardato il mare a lungo, e non ha detto niente.
+
+Danced with someone from across the sea. Wants to learn their words.
+Ha ballato con qualcuno venuto dall’altra parte del mare. Vuole imparare le sue parole.
+
+Was on the beach when peace was made. Will tell it for years.
+Era sulla spiaggia quando si è fatta la pace. Lo racconterà per anni.
+
 # Story and Life
 Founded by {1}.
 Fondata da {1}.

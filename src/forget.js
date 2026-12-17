@@ -2,7 +2,7 @@
 // the last weeks are clear, of the years before only what mattered is left, and the names of those who are missed.
 // What falls out of here is still told in history/, written once a day.
 const DAY = 24;
-export const GREAT = ['people', 'ruins', 'end', 'voyage', 'meteor', 'mystery', 'visit', 'beginning'];
+export const GREAT = ['people', 'ruins', 'end', 'voyage', 'meteor', 'mystery', 'visit', 'beginning', 'empire'];
 export const MOST = 14, // islands in this sea. When one is lost for long enough, what comes out of the fog is another one
   KNOWN = 9; // and how many can be known at the same time
 

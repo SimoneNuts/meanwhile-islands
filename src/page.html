@@ -26,6 +26,10 @@
 #glance{background:var(--sand);border-radius:20px;overflow:hidden;margin:2px 0 14px}
 #glance-who{font:600 21px/1.25 var(--t);padding:11px 16px 0}
 #glance-more{font-size:16px;line-height:1.35;padding:3px 16px 13px}
+#glance-tie{font:600 16px/1.35 var(--t);color:var(--clay);padding:0 16px 13px;margin-top:-8px}
+#glance-tie:empty{display:none}
+#isles .tie{grid-column:2;display:block;font:600 14.5px/1.35 var(--t);color:var(--clay)}
+#glance-tie .tie{display:block}
 #meet{padding:0}
 #known{list-style:none;display:flex;flex-wrap:wrap;gap:7px}
 #known li{background:var(--sand);border-radius:99px;padding:5px 14px;font:600 16px/1.4 var(--t);color:var(--teal)}
@@ -66,7 +70,7 @@ dd .kin canvas{width:46px;flex:none;margin:-8px 0}#moments i{width:38px;height:3
 <section id="past" hidden><div class="tabs"><button id="here"></button><button id="everywhere">Everywhere</button></div><p id="hint" class="hint" hidden>Tap a moment to see it again.</p><div id="moments"></div><button id="older" hidden>Show older</button></section>
 <section id="life" hidden>
 <div id="kept" hidden><p id="kept-text"></p></div>
-<div id="glance"><div id="glance-scene"></div><p id="glance-who"></p><p id="glance-more"></p></div>
+<div id="glance"><div id="glance-scene"></div><p id="glance-who"></p><p id="glance-more"></p><p id="glance-tie"></p></div>
 <div class="tabs" id="tabs"><button data-tab="folk">People</button><button data-tab="beasts">Animals</button><button data-tab="ideas">Ideas</button></div>
 <div id="life-folk"><button id="meet" class="quiet" hidden></button><div id="cast-section"><h3>The ones to know</h3><div id="cast"></div><p id="gone"></p></div></div>
 <div id="life-beasts" hidden><h3 id="hunters-title">Hunters</h3><div class="cards" id="hunters"></div><h3 id="grazers-title">On the grass</h3><div class="cards" id="grazers"></div><h3 id="swimmers-title">In the sea</h3><div class="cards" id="swimmers"></div><button id="more-extinct" class="quiet" hidden></button><div class="cards" id="extinct"></div></div>

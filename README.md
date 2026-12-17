@@ -113,6 +113,10 @@ Those commits are written by an AI, and they are part of the world. Each page go
 - **Endings.** They cut the last tree, argue, try one experiment too many, or just leave one night with the bread still on the table.
 - **More sea.** There are always islands nobody has seen, and the fog does not show them. Where they are, what shape they have and who lives there came from the dice, not from the seed. Nine can be known at the same time: when one is lost, there is room for another.
 
+## Friends and enemies
+
+Peoples who meet start to mean something to each other, and nobody decides what. A lesson, a wedding, boats full of food in the hard days bring them closer. A cut net, a boat that did not come back, hunger, an old story about strangers push them apart. Close enough for long enough, they tie their boats together and help each other. Far enough, the boats come at night. Whoever wins enough raids makes the others pay part of every harvest, and its stories spread where it rules, until one day the tax boats come back empty. Islands founded by people on GitHub are part of it like any other.
+
 ## Languages
 
 The world speaks English, because its words are part of what everybody shares. The page translates them a moment before showing them, with the sentences in [`lang/`](lang). To add a language, copy [`lang/it.txt`](lang/it.txt), change the second line of each pair, do the same with [`src/lang/legends.it.js`](src/lang/legends.it.js), and add its name in [`src/i18n.js`](src/i18n.js). `node scripts/words.mjs it` lives a few worlds and lists what is still missing.

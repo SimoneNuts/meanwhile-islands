@@ -568,6 +568,24 @@ export class Lives {
     } else if (e.k === 'custom') {
       p = one();
       if (p) this.note(p, 'Started something without meaning to. ' + e.x);
+    } else if (e.k === 'war') {
+      p = one();
+      if (p)
+        this.note(
+          p,
+          e.t === 'A raid'
+            ? 'Saw the boats too late. Carried what could be carried.'
+            : e.t === 'The raid failed'
+              ? 'Kept a fire going on the shore all night. It worked.'
+              : 'Looked at the sea for a long time, and did not say anything.',
+          e.t !== 'A raid' ? 1 : 0,
+        );
+    } else if (e.k === 'ally' && e.t === 'A wedding across the sea') {
+      p = one();
+      if (p) this.note(p, 'Danced with someone from across the sea. Wants to learn their words.');
+    } else if (e.k === 'peace') {
+      p = one();
+      if (p) this.note(p, 'Was on the beach when peace was made. Will tell it for years.', 1);
     } else if (e.k === 'meeting') {
       p = one();
       if (p) this.note(p, 'Spent the evening with the people from the boats. Nobody understood a word. It went well.');

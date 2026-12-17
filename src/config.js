@@ -20,3 +20,5 @@ export const KEEPERS = 'yes';
 export const LORE_FROM = 1680;
 // From this hour on an island in the fog is found in any way the world makes possible, not only by a boat (src/found.js).
 export const FIND_FROM = 1800;
+// From this hour on peoples become friends, enemies, allies and rulers of each other (src/ties.js).
+export const TIES_FROM = 2040;

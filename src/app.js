@@ -1,5 +1,5 @@
 import { Archipelago, DAY, byHour } from './archipelago.js';
-import { The, keyOf } from './island.js';
+import { The, keyOf, the } from './island.js';
 import {
   beginFrame,
   drawIsland,
@@ -20,6 +20,7 @@ import {
 import { SEED, KEEPERS } from './config.js';
 import { hoursNow as worldNow, minutesAgo, paceNow, setClock, wall } from './time.js';
 import { KNOWN, chapters, icon, knows, weight } from './chapters.js';
+import { standing, who as whoOf } from './ties.js';
 import { open } from './save.js';
 import { islandNames } from './names.js';
 import { LANGS, choose, keep as untouched, lang, legends as W, translate } from './i18n.js';
@@ -398,9 +399,13 @@ function paint(n) {
   for (const [r, W] of ways) {
     if (!W) continue;
     const u = (t * 0.006 + r.b * 0.37) % 2,
-      e = ease(u < 1 ? u : 2 - u);
+      e = ease(u < 1 ? u : 2 - u),
+      // between friends the way is golden, between enemies red. Only now: nobody wrote down what they were to each other
+      A = whoOf(w.I[r.a]),
+      B = whoOf(w.I[r.b]),
+      T = n > w.n - 2 && A && B && w.ties?.[A < B ? `${A}|${B}` : `${B}|${A}`];
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.strokeStyle = '#f1fbf4';
+    g.strokeStyle = T?.war ? '#e0705a' : T?.ally ? '#f6d27a' : '#f1fbf4';
     g.globalAlpha = 0.6;
     g.lineWidth = Math.max(1.5, 3 * z);
     g.setLineDash([Math.max(3, 10 * z), Math.max(6, 22 * z)]);
@@ -605,6 +610,12 @@ const hour = () => {
   nightAt = (h) => (h < 6 ? 1 : h < 8 ? (8 - h) / 2 : h < 16.5 ? 0 : h < 19 ? (h - 16.5) / 2.5 : 1),
   dayOf = (n) => Math.floor(n / DAY) + 1;
 const KIND_COLOR = {
+  ally: '#f6d27a',
+  apart: '#c9b18a',
+  war: '#e0705a',
+  peace: '#a9d6a0',
+  empire: '#c58bb0',
+  free: '#9cc5a1',
   leap: '#e8a3b4',
   people: '#f5bd8a',
   discovery: '#f6d27a',
@@ -636,6 +647,14 @@ const events = () => {
     .filter((e) => e.k !== 'farewell' && (e.i === 0 || e.n >= since(w.I[e.i])))
     // a legend is told in the language of whoever is listening
     .map((e) => (e.lg ? { ...e, t: e.lt ? e.t : titleOf(e.lg, W), x: telling(e.lg, W) } : e));
+  // what happens between two islands is told on both: everywhere, once is enough
+  const last = new Map();
+  for (const e of E) {
+    const k = e.t + e.x,
+      o = last.get(k);
+    if (o && o.i !== e.i && e.n - o.n <= 2) e.twin = 1;
+    else last.set(k, e);
+  }
 };
 events();
 const nearest = (n) => {
@@ -1114,6 +1133,25 @@ addEventListener('keydown', (e) => {
   };
 }
 // every island anyone has found, for those who would rather read than look for it on the map
+// what an island is to the others, in one line
+const relation = (i, long) => {
+  const S = standing(w, i),
+    t = [];
+  for (const [k, o] of S)
+    t.push(
+      k === 'under'
+        ? `Ruled by ${the(o.m.people.name)}`
+        : k === 'rules'
+          ? `Rules ${o.length === 1 ? islandName(o[0].k) : `${o.length} islands`}`
+          : k === 'war'
+            ? `At war with ${the(o.m.people.name)}`
+            : `Allied with ${the(o.m.people.name)}`,
+    );
+  return t
+    .slice(0, long ? 9 : 2)
+    .map((x) => `<span class="tie">${esc(x)}</span>`)
+    .join('');
+};
 const keptBy = (i) => `Founded by ${esc(i.keeper.name)}`;
 function renderIslands() {
   $('isles').replaceChildren(
@@ -1123,7 +1161,7 @@ function renderIslands() {
         const l = document.createElement('li'),
           b = document.createElement('button'),
           P = i.m.people;
-        b.innerHTML = `<b>${esc(islandName(i.k))}</b><span class="line">${i.keeper ? `<span>${keptBy(i)}.</span> ` : ''}<span>${esc(i.m.era())}</span>${P ? `, ${Math.round(P.pop)} ${esc(P.name)}` : ''}</span>`;
+        b.innerHTML = `<b>${esc(islandName(i.k))}</b><span class="line">${i.keeper ? `<span>${keptBy(i)}.</span> ` : ''}<span>${esc(i.m.era())}</span>${P ? `, ${Math.round(P.pop)} ${esc(P.name)}` : ''}</span>${relation(i)}`;
         const top =
           (P && i.m.L.find((l) => l.id === P.lineage)) ||
           [...i.m.L].sort((x, y) => (y.g.land > 0.5) - (x.g.land > 0.5) || y.pop - x.pop)[0];
@@ -1151,6 +1189,11 @@ $('map').onclick = () => {
 let told = null, // what is being said: { key, until }
   heard = w.n; // everything up to this hour has been told
 const LOUD = [
+  'war',
+  'empire',
+  'free',
+  'peace',
+  'ally',
   'people',
   'voyage',
   'end',
@@ -1313,7 +1356,7 @@ function legend(l, i) {
     goTo(R.n + 4);
     flyToIsland(from);
   };
-  const is = (c, v) => (c === 'sea' ? islandName(v) : c === 'on' ? W.on[v] : c === 'who' ? W.who[v] || v : v);
+  const is = (c, v) => (c === 'sea' || c === 'rule' ? islandName(v) : c === 'on' ? W.on[v] : c === 'who' ? W.who[v] || v : v);
   $('legend-path').innerHTML =
     l.path
       .map(
@@ -1357,6 +1400,7 @@ function renderCards() {
     before = was && was.born === P.born ? was.pop : n;
   $('glance-scene').replaceChildren(scene(i, c));
   $('glance-who').textContent = P ? `${n} ${P.name} live here` : c.after ? 'Nobody lives here any more' : 'Only animals, for now';
+  $('glance-tie').innerHTML = relation(i, true);
   $('glance-more').textContent = P
     ? `${n > before * 1.08 ? 'There are more of them every day.' : n < before * 0.92 ? 'There are fewer of them than there were.' : 'There are about as many as a few days ago.'} Here since day ${dayOf(P.born)}.`
     : `${alive.length === 1 ? 'One kind of animal' : `${alive.length} kinds of animals`}, from the sea to the grass.`.replace(
@@ -1442,7 +1486,6 @@ const ago = (n) => {
             ? 'yesterday'
             : `${d} days ago`;
 };
-const the = (n) => The(n).replace('The', 'the');
 const PAGE = 30,
   FEW = 6; // how many moments of a chapter are told before someone asks for all of them
 let shown = PAGE, // how far back the whole world goes before "Show older"
@@ -1489,7 +1532,7 @@ function renderList() {
   $('hint').hidden = w.n < 2 * DAY; // there is no past to visit yet
   let html = '';
   if (everywhere) {
-    const big = E.filter((e) => weight(e) > 4);
+    const big = E.filter((e) => weight(e) > 4 && !e.twin);
     $('older').hidden = big.length <= shown;
     let was = '';
     for (const e of big.slice(-shown).reverse()) {
