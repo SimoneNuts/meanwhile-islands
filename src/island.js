@@ -1,7 +1,7 @@
 // One island. Same seed + same hour = same world on every machine: that is why this file only uses + - * / and sqrt.
 import { BIOMES, rnd } from './shape.js';
 import { invent, custom } from './words.js';
-import { HANDS_FROM, SKY_FROM } from './config.js';
+import { HANDS_FROM, ROOM_FROM, SKY_FROM } from './config.js';
 import { attempt, described, inherit, learn, lightning, line, means, newCraft, strange, wonderWhy } from './matter.js';
 export const DAY = 24; // simulation steps per real day: one step is one real hour
 const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
@@ -244,9 +244,15 @@ export class Island {
       lib = 1 / (1 + gi * 0.07);
     for (const l of [...L]) {
       if (this.people && this.people.lineage === l.id) continue;
+      // from here on, whoever died a moment ago does not count any more, and there is room for eight species and no more
+      const now = this.n >= ROOM_FROM;
+      if (now && !this.L.includes(l)) continue;
       if (l.pop > 6 && r() < (0.1 + 0.1 * this.dust + (L.length < 4 ? 0.1 : 0)) * dt) {
-        if (L.length >= (d < 8 ? 4 : 8)) {
-          const q = L.filter((o) => o !== l && !(this.people && this.people.lineage === o.id)).sort((a, b) => a.pop - b.pop)[0];
+        for (let k = 0; (now ? this.L : L).length >= (d < 8 ? 4 : 8) && (now || !k); k++) {
+          const q = (now ? this.L : L)
+            .filter((o) => o !== l && !(this.people && this.people.lineage === o.id))
+            .sort((a, b) => a.pop - b.pop)[0];
+          if (!q) break;
           this.dieOut(q);
         }
         const g = { ...l.g },

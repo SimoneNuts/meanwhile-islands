@@ -10,3 +10,5 @@ export const SKY_FROM = 408;
 export const FORGET_FROM = 482;
 // From the first roll after this hour the islands nobody has seen yet come from the dice, not from the seed.
 export const OPEN_FROM = 482;
+// From this hour on an island really has room for eight species only. Before, two births in the same hour let one more in.
+export const ROOM_FROM = 560;
