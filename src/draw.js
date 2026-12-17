@@ -58,6 +58,7 @@ let g,
   N = 0,
   tk = 0,
   lights = [],
+  spots = [],
   snow = 0,
   OX = 0,
   OY = 0,
@@ -518,6 +519,15 @@ export function folk(ctx, q, s, ph, walk, o = {}) {
   el(-s * 0.14, -s * 1.04, s * 0.12, s * 0.08, '#e0705f');
   el(s * 0.58, -s * 1.04, s * 0.09, s * 0.08, '#e0705f');
   g.globalAlpha /= 0.55;
+  if (o.flower) {
+    for (let i = 0; i < 5; i++)
+      el(-s * 0.36 + Math.cos(i * 1.257) * s * 0.13, -s * 1.62 + Math.sin(i * 1.257) * s * 0.13, s * 0.1, s * 0.1, '#fff4dc');
+    el(-s * 0.36, -s * 1.62, s * 0.08, s * 0.08, '#f0b44c');
+  }
+  if (o.old) {
+    ln(C.wood2, s * 0.13, [s * 0.86, 0], [s * 0.8, -s * 1.05], [s * 0.62, -s * 1.12]);
+    el(s * 0.22, -s * 0.98, s * 0.26, s * 0.13, '#fffaf0');
+  }
   if (o.hat) {
     el(0, -s * 1.68, s * 0.72, s * 0.15, '#e6c176');
     el(0, -s * 1.8, s * 0.38, s * 0.24, '#efd08d');
@@ -1205,12 +1215,38 @@ const vicini = new Map(),
 const bugs = [...Array(38)].map((_, i) => [180 + hs(i, 1) * 1000, 260 + hs(i, 2) * 540, hs(i, 3) * 9]);
 // ---------- one frame ----------
 export const takeLights = () => lights;
+// where the ones with a name are, on the screen: {p, x, y, h}
+export const takeSpots = () => spots;
+// where each role spends the day
+const WORK = {
+  'lighthouse keeper': ['lighthouse'],
+  miller: ['mill'],
+  gardener: ['field', 'orchard'],
+  'clock keeper': ['tower'],
+  stargazer: ['stars'],
+  trader: ['market'],
+  scribe: ['stones'],
+  inventor: ['invention'],
+};
+const age = (p, now) => (now - p.born) / DAY;
+const scarves = ['#d9775a', '#6f93a8', '#e6a157', '#8fae72', '#b58bc2', '#e58fa2'];
+// the look of someone with a name, small at first, with a stick at the end
+export const lookOf = (p, now) => {
+  const a = age(p, now),
+    child = a < 13;
+  return {
+    child,
+    size: child ? 0.58 + (Math.max(0, a) / 13) * 0.34 : 1,
+    o: { sc: child && a < 5 ? 0 : scarves[p.look.sc], hat: p.look.hat && !child, flower: p.look.flower, old: a > p.life - 14 },
+  };
+};
 export function beginFrame(night, time) {
   N = night;
   tk = time;
   lights = [];
+  spots = [];
 }
-export function drawIsland(ctx, w, geo, now, ox, oy, z) {
+export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
   OX = ox;
   OY = oy;
   Z = z;
@@ -1248,7 +1284,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z) {
   for (const l of w.L) {
     const q = l.g;
     if (q.land >= 0.5) continue;
-    const n = Math.min(q.size > 0.5 ? 3 : 8, Math.sqrt(l.pop) * 1.1),
+    const who = cast.find((p) => p.kind === 'wild' && p.line === l.id),
+      n = Math.max(who ? 1 : 0, Math.min(q.size > 0.5 ? 3 : 8, Math.sqrt(l.pop) * 1.1)),
       s = 9 + q.size * 34;
     for (let k = 0; k < n; k++) {
       const h = hs(l.id, k),
@@ -1268,6 +1305,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z) {
       g.scale((vx > 0 ? 1 : -1) * z, z);
       fish(g, q, s, tk * 4 + k * 2);
       g.restore();
+      if (who && !k) spots.push({ p: who, x: OX + x * Z, y: OY + y * Z, h: s * 0.9 * Z });
     }
   }
   for (const b of w.B)
@@ -1351,10 +1389,12 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z) {
     for (const l of w.L) {
       const q = l.g;
       if (q.land < 0.5 || (P && P.lineage === l.id)) continue;
-      const bg_ = q.size > 0.55,
-        n =
+      const who = cast.find((p) => p.kind === 'wild' && p.line === l.id),
+        bg_ = q.size > 0.55,
+        crowd =
           Math.min(bg_ ? 3.2 : 6, Math.sqrt(l.pop) * (bg_ ? 0.8 : 0.95)) *
           (P ? cl(1 - act.length * (bg_ ? 0.07 : 0.035), bg_ ? 0 : 0.25, 1) : 1),
+        n = Math.max(who ? 1 : 0, crowd),
         s = 11 + q.size * (bg_ ? 46 : 26),
         up = q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5;
       for (let k = 0; k < n; k++) {
@@ -1363,6 +1403,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z) {
           m = pace(SP[i], SP[j ?? 0] || SP[i], hs(l.id, k + 60) * 40, (bg_ ? 0.012 : 0.024) + hs(l.id, k + 7) * 0.012, 30);
         if (act.some((b) => b.k !== 'crossing' && Math.abs(b.x - m.x) < 46 && Math.abs(b.y - m.y) < 20)) m.y += 34;
         const z = out(Math.min(1, n - k));
+        if (who && !k) spots.push({ p: who, x: OX + m.x * Z, y: OY + m.y * Z, h: s * (up ? 2.3 : 1.7) * Z });
         A(m.y, () => {
           sh(m.x, m.y, s * 1.05, s * 0.3);
           g.save();
@@ -1380,7 +1421,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z) {
       const q = l.g,
         hm = act.filter((b) => b.side != null && prog(b) >= 1),
         wk = act.filter((b) => b.k !== 'fire' && prog(b) < 1 && b.x < 1100),
-        n = Math.min(28, 2 + P.pop * 0.5) * (1 - N * 0.45 * (party ? 0 : 1)),
+        named = cast.filter((p) => p.kind === 'folk' && p.line === P.lineage),
+        n = Math.max(named.length, Math.min(28, 2 + P.pop * 0.5) * (1 - N * 0.45 * (party ? 0 : 1))),
         sp = [
           [P.x - 60, P.y + 26, P.side],
           [P.x + 62, P.y + 22, P.side],
@@ -1390,14 +1432,22 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z) {
         job = ['', 'basket', 'logs', '', 'basket', 'logs', '', 'lantern'],
         SC = [0, '#d9775a', '#6f93a8', '#e6a157', '#8fae72'];
       for (let k = 0; k < n; k++) {
-        const r = (i) => hs(P.lineage * 31 + k, i),
-          child = k % 6 === 4,
-          s = (child ? 13 : 20) * (0.94 + r(1) * 0.14);
+        const who = named[k],
+          look = who && lookOf(who, now),
+          r = (i) => hs(who ? who.id * 97 + 13 : P.lineage * 31 + k, i),
+          child = who ? look.child : k % 6 === 4,
+          s = who ? 21 * look.size : (child ? 13 : 20) * (0.94 + r(1) * 0.14),
+          work = who && WORK[who.role] && hm.find((b) => WORK[who.role].includes(b.k));
         let m,
-          j = P.knows.tools ? job[k % 8] : '',
+          j =
+            !P.knows.tools || child
+              ? ''
+              : who
+                ? { gardener: 'basket', lamplighter: 'lantern', builder: 'logs', mason: 'logs', trader: 'basket' }[who.role] || ''
+                : job[k % 8],
           dance = 0;
         if ((j === 'lantern' && !P.knows.lanterns) || (j === 'basket' && !P.knows.field)) j = '';
-        if (wk.length && k > 0 && k < 4) {
+        if (wk.length && k > 0 && k < 4 && !child) {
           const b = wk[0];
           m = { x: b.x + [-64, 66, -20][k - 1], y: b.y + [8, 12, 24][k - 1], d: k === 2 ? -1 : 1, w: 0 };
           j = k < 3 ? 'hammer' : 'logs';
@@ -1411,6 +1461,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z) {
           const [X, Y] = geo.br;
           m = pace([X - 65, Y + 7], [X + 105, Y + 10], r(3) * 40, 0.035);
           if (m.x > X - 8 && m.x < X + 100) m.y = Y - Math.sin(((m.x - X) / 92) * Math.PI) * 15;
+        } else if (work && k % 2 === 0) {
+          m = pace([work.x - 46, work.y + 24], [work.x + 50, work.y + 30], r(3) * 40, 0.03, 34);
         } else {
           const a = sp[(r(4) * sp.length) | 0],
             pool = sp.filter((p) => p[2] === a[2] && p !== a),
@@ -1425,6 +1477,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z) {
         }
         const z = out(Math.min(1, n - k)),
           hop = dance ? Math.abs(Math.sin(tk * 4 + k)) * 9 : m.w ? Math.abs(Math.sin(tk * 8 + k)) * 3 : 0;
+        if (who) spots.push({ p: who, x: OX + m.x * Z, y: OY + (m.y - hop) * Z, h: s * 2.4 * Z });
         A(m.y, () => {
           sh(m.x, m.y, s * 0.75, s * 0.24);
           g.save();
@@ -1434,6 +1487,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z) {
             j,
             sc: P.knows.tent && !child ? SC[(r(12) * 5) | 0] : 0,
             hat: P.knows.field && k % 5 === 1,
+            ...look?.o,
           });
           g.restore();
           if (j === 'lantern') lamp(m.x + m.d * s * 0.82, m.y - s * 2.2, 64);

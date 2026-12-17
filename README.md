@@ -36,6 +36,7 @@ This is also why nobody can read the future in the code. You can compute it, but
 
 - **Life.** Species branch, grow, hunt, freeze and vanish. Some change suddenly, for no visible reason.
 - **Peoples.** They discover fire, boats, writing, flight. Then they go off the list and combine their own inventions: *a wooden loom that uses the wind to measure silence*.
+- **Someone to follow.** A few inhabitants have a name, a character and something they want. Their diary is written by what really happens to the island: whoever dreams of the other side of the river has to wait until there is a bridge. Some never make it, and leave the wish to a child.
 - **Endings.** They cut the last tree, argue, try one experiment too many, or just leave one night with the bread still on the table.
 - **More sea.** Islands never run out. New ones are made as the fog opens.
 
@@ -54,6 +55,7 @@ npm run state   # the world right now, in words
 | --- | --- |
 | `src/island.js` | Climate, creatures, peoples, collapse |
 | `src/archipelago.js` | Boats, encounters, new islands, the pages of the chronicle |
+| `src/lives.js` | The ones with a name, and their stories |
 | `src/time.js` | How fast their time goes |
 | `src/words.js` | The grammar of inventions and customs |
 | `src/shape.js` | The shape of each island |

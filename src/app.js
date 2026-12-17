@@ -1,6 +1,19 @@
 import { Archipelago, DAY } from './archipelago.js';
 import { rnd } from './shape.js';
-import { beginFrame, drawIsland, takeLights, ship, fish, beast, folk, coasts, hs, inventionPortrait } from './draw.js';
+import {
+  beginFrame,
+  drawIsland,
+  takeLights,
+  takeSpots,
+  lookOf,
+  ship,
+  fish,
+  beast,
+  folk,
+  coasts,
+  hs,
+  inventionPortrait,
+} from './draw.js';
 import { SEED } from './config.js';
 import { hoursNow as worldNow } from './time.js';
 import CR from './chronicle.js';
@@ -111,7 +124,9 @@ let VW = 0,
   N = 0,
   bn = -1,
   ult = '',
-  focused = 0;
+  focused = 0,
+  spots = [], // named ones on screen, refreshed at every frame
+  reading = null; // the one whose story is open
 const centreOf = (i) => [i.x + 680, i.y + 500],
   known = (n) => w.I.filter((i) => i.seen >= 0 && i.seen <= n);
 const resize = () => {
@@ -262,7 +277,34 @@ function whale(f, i, n) {
   g.globalAlpha = 1;
   g.restore();
 }
+// small name tags, near enough to read them; the one being followed always has one
+function tags() {
+  const placed = [];
+  const all = [...spots].sort((a, b) => (b.p === reading) - (a.p === reading) || b.y - a.y);
+  g.textAlign = 'center';
+  for (const q of all) {
+    const me = q.p === reading;
+    if (!me && z < 0.7) continue;
+    const size = me ? 16 : 13.5;
+    g.font = `600 ${size}px Fredoka,"Trebuchet MS",sans-serif`;
+    const wd = g.measureText(q.p.name).width + 16,
+      x = q.x,
+      y = q.y - q.h - 10;
+    if (!me && placed.some((o) => Math.abs(o.x - x) < (o.wd + wd) / 2 + 2 && Math.abs(o.y - y) < 22)) continue;
+    placed.push({ x, y, wd });
+    g.globalAlpha = me ? 1 : 0.86;
+    g.fillStyle = me ? '#d9775a' : '#fdf6e6';
+    g.beginPath();
+    g.roundRect(x - wd / 2, y - size / 2 - 4, wd, size + 8, 12);
+    g.fill();
+    g.fillStyle = me ? '#fffaf0' : '#1f4443';
+    g.fillText(q.p.name, x, y + size * 0.35);
+  }
+  g.globalAlpha = 1;
+  g.textAlign = 'left';
+}
 function paint(n) {
+  spots = [];
   const t = still ? 1000 : (Date.now() / 1000) % 864000,
     L = [],
     W2 = VW / 2,
@@ -347,11 +389,12 @@ function paint(n) {
       const [x, y] = tr(i.x, i.y);
       if (i.seen < 0 || i.seen > n) return;
       const v = stateAt(i, n);
-      if ((z > 0.4 && !film) || z > 0.5 || (vis.length < 2 && z > 0.3)) {
+      if ((reading && islandOf(reading) === i) || (z > 0.4 && !film) || z > 0.5 || (vis.length < 2 && z > 0.3)) {
         g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
         beginFrame(N, t);
-        drawIsland(g, v, i.geo, n, x, y, z);
+        drawIsland(g, v, i.geo, n, x, y, z, i.lives.cast(n));
         L.push(...takeLights());
+        spots.push(...takeSpots());
       } else {
         let p = thumbs.get(i.k);
         if (!p) {
@@ -366,7 +409,7 @@ function paint(n) {
           q.clearRect(0, 0, 720, 560);
           q.setTransform(0.5, 0, 0, 0.5, 20, 40);
           beginFrame(N, t);
-          drawIsland(q, v, i.geo, n, 0, 0, 1);
+          drawIsland(q, v, i.geo, n, 0, 0, 1, i.lives.cast(n));
           p.l = takeLights();
           p.t = 1;
         }
@@ -511,6 +554,7 @@ function paint(n) {
     }
     g.globalCompositeOperation = 'source-over';
   }
+  tags();
   // names
   if (z < 0.5 && N_.length > 1) {
     g.textAlign = 'center';
@@ -556,6 +600,7 @@ const KIND_COLOR = {
   relic: '#c9b18a',
   custom: '#d8c3e6',
   mystery: '#a78bd0',
+  life: '#e58fa2',
 };
 let E = [];
 const events = () => {
@@ -626,6 +671,144 @@ const portrait = (q, type) => {
     f.append(c, k);
     return f;
   };
+// ---------- the ones to know ----------
+const islandOf = (p) => w.I[Math.floor(p.id / 10000)],
+  daysOld = (p, n) => Math.max(0, Math.floor((n - p.born) / DAY)),
+  about = (e) => {
+    const p = e.who && w.I[e.i].lives.get(e.who),
+      t = [p && e.k !== 'life' ? `${p.name} was there` : '', e.i ? islandName(e.i) : ''].filter(Boolean).join(', ');
+    return t ? `<small>${esc(t)}</small>` : '';
+  };
+function face(p, n = w.n) {
+  const at = p.end || n;
+  if (p.kind === 'wild') return portrait(p.g, p.g.land < 0.5 ? 'sea' : 'land');
+  const c = document.createElement('canvas'),
+    l = lookOf(p, at);
+  c.width = 220;
+  c.height = 190;
+  const x = c.getContext('2d');
+  x.translate(108, 176);
+  folk(x, p.g, 62 * (0.4 + l.size * 0.6), 0, false, l.o);
+  return c;
+}
+const what = (p) => {
+  const i = islandOf(p),
+    P = i.m.peoples.find((q) => q.lineage === p.line),
+    kind =
+      p.kind === 'wild'
+        ? `one of the ${p.species}`
+        : `${p.role || (daysOld(p, p.end || w.n) < 13 ? 'a little one' : 'one')} of the ${P?.name || 'others'}`;
+  return kind[0].toUpperCase() + kind.slice(1);
+};
+const link = (p) => `<button class="kin" data-p="${p.id}">${esc(p.name)}</button>`;
+let drawnStory = '';
+function read(p, follow = true) {
+  reading = p;
+  reading.follow = follow && !still;
+  drawnStory = '';
+  story();
+  $('story').scrollTop = 0;
+}
+function closeStory() {
+  reading = null;
+  $('story').hidden = true;
+  document.body.classList.remove('reading');
+}
+function story() {
+  const p = reading;
+  if (!p) return;
+  const i = islandOf(p),
+    L = i.lives,
+    key = [p.id, p.diary.length, p.end, daysOld(p, w.n)].join();
+  if (key === drawnStory) return;
+  drawnStory = key;
+  const kin = (ids) => ids.map((id) => L.get(id)).filter(Boolean),
+    par = kin(p.kin.parents),
+    kids = kin(p.kin.kids),
+    mate = p.kin.partner && L.get(p.kin.partner),
+    family = [
+      par.length && `Child of ${par.map(link).join(' and ')}`,
+      mate && `With ${link(mate)}`,
+      kids.length && `${kids.length > 1 ? 'Children' : 'Child'}: ${kids.map(link).join(', ')}`,
+    ]
+      .filter(Boolean)
+      .map((t) => `<p>${t}</p>`)
+      .join('');
+  $('story-face').replaceChildren(face(p));
+  $('story-name').textContent = p.name;
+  $('story-what').textContent = `${what(p)}, ${islandName(i.k)}`;
+  $('story-age').textContent = p.end
+    ? `${p.how === 'left' ? 'Left' : 'Here until'} day ${dayOf(p.end)}${p.how === 'old' ? `, ${plural(daysOld(p, p.end))} old` : ''}`
+    : `${plural(Math.max(1, daysOld(p, w.n)))} old`;
+  $('story-trait').textContent = p.trait;
+  const W = p.want;
+  $('story-want').hidden = !W;
+  if (W)
+    $('story-want').textContent = W.done
+      ? `${W.line.replace('Wants', 'Wanted').replace(/^Is /, 'Was ')} It happened on day ${dayOf(W.done)}.`
+      : W.line.replace('Wants', p.end ? 'Wanted' : 'Wants').replace(/^Is /, p.end ? 'Was ' : 'Is ') +
+        (W.from ? ` ${W.from} wanted it first.` : '');
+  $('story-kin').innerHTML = family;
+  $('story-diary').innerHTML = [...p.diary]
+    .reverse()
+    .map(
+      (d) =>
+        `<li${d.big ? ' class="big"' : ''}><button data-n="${d.n}"><em>Day ${dayOf(d.n)}</em><span>${esc(d.t)}</span></button></li>`,
+    )
+    .join('');
+  $('story-kin')
+    .querySelectorAll('button')
+    .forEach((b) => (b.onclick = () => read(L.get(+b.dataset.p))));
+  $('story-diary')
+    .querySelectorAll('button')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          goTo(+b.dataset.n + 1);
+          p.follow = !still;
+        }),
+    );
+  $('story').hidden = false;
+  document.body.classList.add('reading');
+}
+$('story-close').onclick = closeStory;
+function renderCast() {
+  const i = w.I[focused],
+    now = i.lives.cast(w.n),
+    gone = i.lives.all
+      .filter((p) => p.end && (p.kind === 'folk' || p.diary.length > 2))
+      .slice(-8)
+      .reverse();
+  $('cast-section').hidden = !now.length && !gone.length;
+  $('cast').replaceChildren(
+    ...now.map((p) => {
+      const b = document.createElement('button'),
+        W = p.want && !p.want.done ? p.want.line : p.trait;
+      b.className = 'person';
+      b.append(face(p));
+      b.insertAdjacentHTML('beforeend', `<span><b>${esc(p.name)}</b>${esc(W)}</span>`);
+      b.onclick = () => {
+        if (browsing || film) goTo(hoursNow());
+        read(p);
+        cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+      };
+      return b;
+    }),
+  );
+  $('gone').hidden = !gone.length;
+  $('gone').innerHTML = 'Remembered: ' + gone.map(link).join(', ');
+  $('gone')
+    .querySelectorAll('button')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          const p = i.lives.get(+b.dataset.p);
+          goTo(Math.max(p.came + 2, p.end - DAY)); // the last day they were here
+          read(p);
+          cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+        }),
+    );
+}
 function renderHeader(n) {
   const i = nearest(n),
     live = !film && !browsing,
@@ -649,6 +832,7 @@ function renderCards() {
   const i = w.I[focused],
     m = i.m,
     P = m.people;
+  renderCast();
   $('living-title').textContent = `Who lives on ${islandName(i.k)}`;
   $('living').replaceChildren(
     ...m.L.filter((l) => l.pop > 2)
@@ -688,7 +872,7 @@ function renderList() {
     .reverse()
     .map(
       (e) =>
-        `<li><button data-n="${e.n}" data-i="${e.i}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${e.i ? `<small>${esc(islandName(e.i))}</small>` : ''}</span><em>Day ${dayOf(e.n)}</em></button></li>`,
+        `<li><button data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${about(e)}</span><em>Day ${dayOf(e.n)}</em></button></li>`,
     )
     .join('');
   $('moments')
@@ -698,6 +882,8 @@ function renderList() {
         (b.onclick = () => {
           goTo(+b.dataset.n + 4);
           flyToIsland(w.I[+b.dataset.i]);
+          const p = +b.dataset.w && w.I[+b.dataset.i].lives.get(+b.dataset.w);
+          p ? read(p) : closeStory();
           cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
         }),
     );
@@ -705,7 +891,10 @@ function renderList() {
     ...shortcuts().map((i) => {
       const b = document.createElement('button');
       b.textContent = islandName(i.k);
-      b.onclick = () => flyToIsland(i);
+      b.onclick = () => {
+        closeStory();
+        flyToIsland(i);
+      };
       return b;
     }),
   );
@@ -713,7 +902,10 @@ function renderList() {
     const b = document.createElement('button');
     b.textContent = 'The whole world';
     b.className = 'all';
-    b.onclick = () => flyTo(fit(known(now)));
+    b.onclick = () => {
+      closeStory();
+      flyTo(fit(known(now)));
+    };
     $('islands').append(b);
   }
 }
@@ -806,6 +998,22 @@ function loop(t) {
       film.s = s;
     }
   } else if (browsing) n = now;
+  if (reading) story();
+  if (reading?.follow) {
+    const q = spots.find((q) => q.p === reading);
+    if (q) {
+      const side = VW > 640 && !$('story').hidden ? 170 : 0;
+      tx = {
+        x: cx + (q.x - VW / 2 + side) / z,
+        y: cy + (q.y - q.h / 2 - VH / 2) / z,
+        z: Math.max(reading.kind === 'wild' && reading.g.size > 0.5 ? 0.95 : 1.25, 0),
+      };
+    } else {
+      const i = islandOf(reading),
+        here = reading.came <= n && (!reading.end || reading.end > n);
+      if (here && (Math.abs(cx - i.x - 680) > 900 || Math.abs(cy - i.y - 500) > 700 || z < 0.4)) flyToIsland(i);
+    }
+  }
   if (tx) {
     const k = 1 - Math.pow(0.06, d);
     cx += (tx.x - cx) * k;
@@ -850,6 +1058,7 @@ cv.onpointermove = (e) => {
       cx -= (p.x - o.x) / z;
       cy -= (p.y - o.y) / z;
       tx = null;
+      if (reading) reading.follow = false;
     }
   }
   fingers.set(e.pointerId, p);
@@ -865,6 +1074,16 @@ cv.onpointerup = (e) => {
   const p = at(e);
   fingers.delete(e.pointerId);
   pd = 0;
+  if (moved <= 5) {
+    const near = spots
+      .map((q) => ({ q, d: Math.hypot(q.x - p.x, q.y - q.h / 2 - p.y) }))
+      .filter((o) => o.d < Math.max(24, o.q.h * 0.6))
+      .sort((a, b) => a.d - b.d)[0];
+    if (near && (z >= 0.25 || near.d < 16)) {
+      read(near.q.p);
+      return;
+    }
+  }
   if (moved <= 5 && z < 0.45) {
     const X = cx + (p.x - VW / 2) / z,
       Y = cy + (p.y - VH / 2) / z,
@@ -899,8 +1118,11 @@ cv.onkeydown = (e) => {
     m();
   }
 };
-$('zoom-in').onclick = () => flyTo({ x: cx, y: cy, z: Math.min(2.2, (tx?.z || z) * 1.6) });
-$('zoom-out').onclick = () => flyTo({ x: cx, y: cy, z: Math.max(0.07, (tx?.z || z) / 1.6) });
+const unfollow = () => {
+  if (reading) reading.follow = false;
+};
+$('zoom-in').onclick = () => unfollow() || flyTo({ x: cx, y: cy, z: Math.min(2.2, (tx?.z || z) * 1.6) });
+$('zoom-out').onclick = () => unfollow() || flyTo({ x: cx, y: cy, z: Math.max(0.07, (tx?.z || z) / 1.6) });
 resize();
 const oss = new ResizeObserver(() => {
   const a = z / zI(1);
@@ -922,6 +1144,10 @@ globalThis.__a = {
   flyToIsland,
   fit,
   known,
+  read,
+  get spots() {
+    return spots;
+  },
   stop() {
     film = null;
   },

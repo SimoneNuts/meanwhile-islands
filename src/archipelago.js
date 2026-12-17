@@ -1,6 +1,7 @@
 // The archipelago: islands that live on their own, until someone takes to the sea.
 import { Island, DAY, The, the } from './island.js';
 import { island, position, rnd } from './shape.js';
+import { Lives } from './lives.js';
 export { DAY };
 const LOOK = { thing: 'c', color: 'col', floors: 'h', top: 'top', extra: 'extra', width: 'wide', hue: 'hue' },
   pick = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [LOOK[k], v]));
@@ -12,6 +13,7 @@ export class Archipelago {
     this.routes = [];
     this.phenomena = [];
     this.r = rnd((seed * 977) | 0);
+    this.recent = []; // names in use
     this.cr = [...chronicle].sort((a, b) => a.hour - b.hour);
     for (let k = 0; k < 4; k++) this.addIsland();
     this.I[0].seen = 0;
@@ -20,9 +22,14 @@ export class Archipelago {
     const k = this.I.length,
       geo = island(k, this.seed),
       m = new Island(k ? (Math.imul(this.seed, 1009) + k * 433) | 0 : this.seed, geo);
-    while (m.n < this.n) m.step();
+    const lives = new Lives(m, k, this.seed, this.recent);
+    lives.step();
+    while (m.n < this.n) {
+      m.step();
+      lives.step();
+    }
     const [x, y] = position(k, this.seed);
-    this.I.push({ k, geo, m, x, y, seen: -1 });
+    this.I.push({ k, geo, m, lives, x, y, seen: -1 });
   }
   step() {
     this.n++;
@@ -43,6 +50,7 @@ export class Archipelago {
           b.seen = this.n;
           b.from = a.k;
           this.routes.push({ a: a.k, b: b.k, n: this.n });
+          a.lives.sail();
           const q = b.m.people,
             g = b.m.L.some((l) => l.g.land > 0.5 && l.g.size > 0.6);
           b.m.say(
@@ -96,10 +104,12 @@ export class Archipelago {
         }
       }
     }
+    for (const i of this.I) i.lives.step();
   }
   settle(a, b, p) {
     const l = a.m.L.find((o) => o.id === p.lineage);
     if (!l) return;
+    b.lives.guest = a.lives.leave();
     const m = b.m,
       g = { ...l.g, hue: (l.g.hue + 0.1 + this.r() * 0.15) % 1, ears: Math.min(1, l.g.ears * (0.8 + this.r() * 0.5)) },
       n = m.lineage(g, 9, -1),
@@ -140,6 +150,7 @@ export class Archipelago {
   apply(c) {
     const i = this.I[c.island] || this.I[0],
       m = i.m;
+    i.lives.about = c.about || null;
     if (c.type === 'phenomenon') {
       this.phenomena.push({ ...c, from: this.n, a: this.n + c.days * DAY });
       m.say('mystery', c.title, c.text);
@@ -166,7 +177,11 @@ export class Archipelago {
   }
   events() {
     const o = [];
-    for (const i of this.I) if (i.seen >= 0) for (const e of i.m.history) o.push({ ...e, i: i.k });
+    for (const i of this.I)
+      if (i.seen >= 0) {
+        for (const e of i.m.history) o.push({ ...e, i: i.k, who: i.lives.who.get(e) });
+        for (const e of i.lives.tales) o.push({ ...e, i: i.k });
+      }
     return o.sort((a, b) => a.n - b.n);
   }
 }

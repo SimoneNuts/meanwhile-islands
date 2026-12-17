@@ -4,7 +4,7 @@ import { Archipelago } from '../src/archipelago.js';
 import { SEED } from '../src/config.js';
 import { readAll } from './pages.mjs';
 
-const print = (w) => createHash('sha1').update(JSON.stringify(w.I.map((i) => [i.seen, i.m.L, i.m.B, i.m.history]))).digest('hex');
+const print = (w) => createHash('sha1').update(JSON.stringify(w.I.map((i) => [i.seen, i.m.L, i.m.B, i.m.history, i.lives.all, i.lives.tales]))).digest('hex');
 const a = new Archipelago(SEED, readAll());
 const b = new Archipelago(SEED, readAll());
 while (a.n < 9600) a.step();

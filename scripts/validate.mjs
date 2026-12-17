@@ -38,8 +38,10 @@ files.forEach((file, i) => {
   ok(Object.hasOwn(EXTRA, c.type), '"type" is not valid');
   ok(text(c.title, 3, 48), '"title" must be 3-48 plain characters');
   ok(text(c.text, 10, 190), '"text" must be 10-190 plain characters');
-  const allowed = ['hour', 'island', 'type', 'title', 'text', ...(EXTRA[c.type] || [])];
+  const allowed = ['hour', 'island', 'type', 'title', 'text', 'about', ...(EXTRA[c.type] || [])];
   for (const k of Object.keys(c)) ok(allowed.includes(k), `unknown field "${k}"`);
+
+  ok(c.about === undefined || /^[A-Z][a-z]{1,11}$/.test(c.about), '"about" must be the name of one inhabitant');
 
   if (c.type === 'phenomenon') {
     ok(SHAPES.includes(c.shape), '"shape" is not valid');
@@ -71,6 +73,12 @@ if (!errors.length && pages.length) {
   while (withPage.n < end) {
     withPage.step();
     without.step();
+  }
+  const last = pages.at(-1);
+  if (isNew && last.about) {
+    const today = new Archipelago(SEED, pages.slice(0, -1));
+    while (today.n < now) today.step();
+    if (!today.I[last.island]?.lives.cast().some((p) => p.name === last.about)) errors.push(`${last.about} does not live on that island now`);
   }
   if (isNew && !(pages.at(-1).island in withPage.I && withPage.I[pages.at(-1).island].seen >= 0)) errors.push('that island has not been discovered yet');
   for (const { m } of withPage.I)

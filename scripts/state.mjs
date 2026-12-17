@@ -13,7 +13,7 @@ console.log(`The new page is ${fileName(files.length + 1)} and its "hour" must b
 const last = pages.at(-1);
 console.log(last ? `LAST PAGE: hour ${last.hour}, ${last.type}, island ${last.island}, "${last.title}"` : 'LAST PAGE: none yet');
 
-for (const { k, geo, m, seen } of world.I) {
+for (const { k, geo, m, seen, lives } of world.I) {
   if (seen < 0) continue;
   const p = m.people;
   console.log(`\nISLAND ${k} (${geo.b}), era: ${m.era()}`);
@@ -25,6 +25,10 @@ for (const { k, geo, m, seen } of world.I) {
   if (gone.length) console.log(`  vanished peoples: ${gone.join(', ')}`);
   const tag = (g) => (g.land < 0.5 ? ' (sea)' : g.size > 0.55 ? ' (giants)' : '');
   console.log(`  creatures: ${m.L.map((l) => l.name + tag(l.g)).join(', ')}`);
+  for (const q of lives.cast()) {
+    const want = q.want && !q.want.done ? q.want.line : '';
+    console.log(`  - ${q.name} (${q.kind === 'wild' ? 'animal' : q.role || 'inhabitant'}, ${Math.floor((m.n - q.born) / DAY)} days old). ${q.trait} ${want} Lately: ${q.diary.slice(-3).map((d) => d.t).join(' ')}`);
+  }
   console.log(`  latest: ${m.history.filter((e) => e.k !== 'farewell').slice(-5).map((e) => e.t).join(' / ')}`);
 }
 console.log('\nEVERY PAGE SO FAR:');
