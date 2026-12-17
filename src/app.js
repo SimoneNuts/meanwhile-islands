@@ -907,7 +907,11 @@ function page() {
   const m = i.m,
     P = m.peoples.find((p) => p.lineage === id),
     n = Math.round(P?.alive ? P.pop : l.pop || 0),
-    key = [i.k, id, n, l.died, dayOf(w.n)].join();
+    sight = [
+      ...spots.filter((q) => q.p.line === id && !q.p.end && i.lives.get(q.p.id) === q.p),
+      ...crowd.filter((q) => q.id === id && q.one !== undefined && q.i === i),
+    ].length,
+    key = [i.k, id, n, l.died, dayOf(w.n), sight].join();
   if (key === drawnStory) return;
   drawnStory = key;
   const G = guide(l, m.L, P),
@@ -944,7 +948,7 @@ function page() {
     `<span class="diet ${G.diet.toLowerCase()}">${G.diet}</span> ${esc(P?.alive ? 'the people' : place(l.g))}`;
   $('story-age').textContent = l.died
     ? `Day ${dayOf(l.born)} to day ${dayOf(l.died)}. Gone now.`
-    : `${n} of them${trend}. Here since day ${dayOf(l.born)}.`;
+    : `${n} of them${trend}.${sight && sight < n ? ` ${sight} in sight.` : ''} Here since day ${dayOf(l.born)}.`;
   $('story-trait').textContent = G.note;
   $('story-want').hidden = true;
   $('story-diary').innerHTML = '';

@@ -58,7 +58,8 @@ export function paths(geo, spots, reach) {
           D[i][j] = D[i][k] + D[k][j];
           next[i][j] = next[i][k];
         }
-  const m = { spots, D, next, near: new Map() };
+  const west = spots.map((_, i) => i).sort((p, q) => spots[p][0] - spots[q][0]),
+    m = { spots, D, next, west, near: new Map() };
   maps.set(key, m);
   if (maps.size > 60) maps.delete(maps.keys().next().value);
   return m;
@@ -105,7 +106,8 @@ export function slot(t, every, speed, from, to, way) {
 // an animal: it has a home, and wanders around it
 export function wander(map, id, k, t, every, speed, range) {
   const { spots, D, next } = map,
-    home = (hs(id, k) * spots.length) | 0,
+    // homes are spread from one end of the island to the other, however many they are
+    home = map.west[(((hs(id, 1) + k * 0.618034) % 1) * spots.length) | 0],
     key = home * 10000 + range;
   let pool = map.near.get(key);
   if (!pool) {
