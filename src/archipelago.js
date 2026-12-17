@@ -3,8 +3,9 @@ import { Island, DAY, The, the, keyOf } from './island.js';
 import { berth, island, position, rnd } from './shape.js';
 import { Lives } from './lives.js';
 import { Visits } from './visits.js';
-import { FORGET_FROM, LORE_FROM, OPEN_FROM } from './config.js';
+import { FIND_FROM, FORGET_FROM, LORE_FROM, OPEN_FROM } from './config.js';
 import { KNOWN, MOST, forget } from './forget.js';
+import { find } from './found.js';
 import { wonder } from './wonders.js';
 import { loreOf, lore, carry } from './legends.js';
 export { DAY };
@@ -94,6 +95,7 @@ export class Archipelago {
       const e = (this.n - p.knows.boats) / DAY,
         d = (b) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
       if (
+        this.n < FIND_FROM &&
         e > 3 &&
         (this.n < FORGET_FROM || wild < KNOWN || vis < this.I.length) &&
         this.r() <
@@ -166,6 +168,7 @@ export class Archipelago {
         }
       }
     }
+    if (this.n >= FIND_FROM) alive(() => find(this));
     for (const i of this.I) alive(() => i.lives.step());
     alive(() => this.visits.step());
     if (this.n >= LORE_FROM) for (const i of this.I) alive(() => lore(this, i));

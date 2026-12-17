@@ -51,9 +51,8 @@ const naming = islandNames(SEED),
 untouched(w.I.map((i) => islandName(i.k)));
 w.heard = pages;
 w.asked = asks;
-// Whose island is it? There is no way to sign in, and the link that a keeper gets is on a public page: anyone can open it.
-// So the page asks, once, and this browser remembers the answer. Without a yes it is the link for friends: it shows an island
-// that may still be hidden in the fog, and says whose it is.
+// An island that someone keeps can be shown by a link: ?keeper=name. The link only says where to look. Nobody signs in, and
+// nothing is remembered: whoever opens the page, from anywhere, starts from Meanwhile, the heart of it all.
 const ask = new URLSearchParams(location.search),
   asked = /^[a-z\d-]{1,39}$/i.test(ask.get('keeper') || '') ? ask.get('keeper').toLowerCase() : '',
   store = (k, v) => {
@@ -63,15 +62,14 @@ const ask = new URLSearchParams(location.search),
       return null;
     }
   };
-let keeper = (store('meanwhile-mine') || '').toLowerCase();
 const of = (i, name) => !!name && i.keeper?.name.toLowerCase() === name,
-  own = (i) => of(i, keeper) || of(i, asked),
-  // since when can it be seen from here? For everyone, since a boat found it. For its keeper, since it rose from the sea
-  since = (i) => (own(i) ? i.keeper.from : i.seen),
-  myIsland = () => w.I.find((i) => of(i, keeper)),
+  own = (i) => of(i, asked),
+  // since when can it be seen from here? An island that someone keeps, since it rose from the sea: whoever watches sees it,
+  // even if nobody in the world knows it is there yet. The others, the ones the world makes by itself, once they are found
+  since = (i) => (i.keeper ? i.keeper.from : i.seen),
   friend = () => w.I.find((i) => of(i, asked));
 // how much of the fog around an island is gone. A keeper does not have to wait for it
-const clear = (i, n) => ease((own(i) ? 0.62 : 0) + (n - since(i)) / (DAY * 1.2));
+const clear = (i, n) => ease((i.keeper ? 0.62 : 0) + (n - since(i)) / (DAY * 1.2));
 let snapshots = [],
   opened = start; // the first hour this page has seen with its own eyes: what came before has to be lived again
 const snap = (world = w, into = snapshots) => {
@@ -586,7 +584,7 @@ function paint(n) {
     g.textAlign = 'center';
     g.font = '600 15px Fredoka,"Trebuchet MS",sans-serif';
     for (const i of N_) {
-      if (!own(i) && since(i) + DAY * 0.6 > n) continue;
+      if (!i.keeper && since(i) + DAY * 0.6 > n) continue;
       const [x, y] = tr(i.x + 680, i.y + 500 + 400 * i.geo.s + 70);
       g.fillStyle = N > 0.5 ? '#fff3dc' : '#1f4443';
       g.fillText(islandName(i.k), x, y + 6);
@@ -634,7 +632,7 @@ const KIND_COLOR = {
 let E = [];
 const events = () => {
   E = w
-    .events(w.I.filter((i) => i.seen < 0 && own(i)))
+    .events(w.I.filter((i) => i.seen < 0 && i.keeper))
     .filter((e) => e.k !== 'farewell' && (e.i === 0 || e.n >= since(w.I[e.i])))
     // a legend is told in the language of whoever is listening
     .map((e) => (e.lg ? { ...e, t: e.lt ? e.t : titleOf(e.lg, W), x: telling(e.lg, W) } : e));
@@ -1080,9 +1078,7 @@ $('close').onclick = closePanel;
 $('back-to').onclick = () => openPanel(before);
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!$('claim').hidden) location.replace(location.pathname);
-  else if (!$('how').hidden) founding(false);
-  else if (!$('born').hidden) born(false);
+  if (!$('how').hidden) founding(false);
   else if (!$('soon').hidden) soon(false);
   else if (!$('welcome').hidden) welcome(false);
   else closePanel();
@@ -1118,7 +1114,7 @@ addEventListener('keydown', (e) => {
   };
 }
 // every island anyone has found, for those who would rather read than look for it on the map
-const keptBy = (i) => `Kept by ${esc(i.keeper.name)}${of(i, keeper) ? ', that is you' : ''}`;
+const keptBy = (i) => `Founded by ${esc(i.keeper.name)}`;
 function renderIslands() {
   $('isles').replaceChildren(
     ...known(w.n)
@@ -1217,7 +1213,7 @@ function voice(n, i, e, live) {
     ? rises()
     : onMap()
       ? 'Tap an island to go there.'
-      : own(i) && !i.m.L.some((l) => l.g.land > 0.5)
+      : i.keeper && !i.m.L.some((l) => l.g.land > 0.5)
         ? 'Only a rock and a few fish, for now.'
         : !keep('meanwhile-met')
           ? 'Tap anyone to meet them.'
@@ -1962,8 +1958,7 @@ oss.observe(cv);
 // An island with a keeper says so. Whoever keeps it also reads whether anyone knows about it
 function renderKept() {
   const i = w.I[focused],
-    k = i.keeper,
-    m = of(i, keeper);
+    k = i.keeper;
   $('kept').hidden = !k;
   if (!k) return;
   const t = [
@@ -1974,172 +1969,71 @@ function renderKept() {
       ? k.first
         ? `Nobody found it: on day ${dayOf(i.seen)} its people sailed out of the fog by themselves.`
         : `It was found on day ${dayOf(i.seen)}.`
-      : m
-        ? 'Nobody else knows it is here. Nobody has found it yet.'
-        : 'Nobody has found it yet. You can see it because someone told you where to look.',
+      : 'Everyone can see it, but nobody on the other islands knows it is there yet.',
   ];
   $('kept-text').innerHTML = t.filter(Boolean).join(' ');
-  $('let-go').hidden = !m || KEEPERS === 'no';
-  $('not-me').hidden = !m || KEEPERS !== 'yes';
-  $('let-go').textContent = k.gone ? 'Keep it after all' : 'Let it go';
 }
 const ISSUES = 'https://github.com/SimoneNuts/meanwhile-islands/issues';
-// in a world of its own, for trying, everything happens here, and at once
-const pretend = (what) => {
-  const l = JSON.parse(store('meanwhile-asks') || '[]');
-  l.push({ hour: w.n + 2, id: -1, name: 'you', do: what });
-  store('meanwhile-asks', JSON.stringify(l));
-  w.asks.push(l.at(-1));
-  w.asked = [...w.asked, l.at(-1)];
-  asks.push(l.at(-1));
-};
-$('let-go').onclick = () => {
-  const i = myIsland();
-  if (KEEPERS === 'try') pretend(i.keeper.gone ? 'stay' : 'leave');
-  else open_(`${ISSUES}/new?template=${i.keeper.gone ? 'island' : 'goodbye'}.yml`);
-};
 const open_ = (u) => globalThis.open(u, '_blank', 'noopener');
-$('found-island').onclick = () => {
-  if (myIsland()) return (closePanel(), flyToIsland(myIsland()));
-  if (KEEPERS !== 'try' || ask.has('how')) return (closePanel(), founding(true));
-  pretend('found');
-  risen = false;
-  keeper = 'you';
-  store('meanwhile-mine', keeper);
-  closePanel();
-};
-$('my-island').onclick = () => {
-  unfollow();
-  closePanel();
-  if (myIsland()) flyToIsland(myIsland());
-};
-// a request that was never sent is forgotten
-if (
-  keeper &&
-  !myIsland() &&
-  !w.asked.some((a) => a.name.toLowerCase() === keeper) &&
-  !(Date.now() - store('meanwhile-asking') < 36e5)
-)
-  keeper = '';
-let risen = !keeper || !!myIsland(),
-  came = !asked || !!friend();
-const keepers = () => {
-  const i = myIsland();
-  $('my-island').hidden = !i;
-  $('founding').hidden = KEEPERS === 'no';
-  $('found-island').textContent = i ? 'Go to my island' : 'Found an island';
-  if (!$('soon').hidden && $('soon-when').textContent !== translate(rises())) $('soon-when').textContent = rises();
-  if (!came && friend()) {
-    // the island of a friend, just risen
-    came = true;
-    if (!of(friend(), keeper)) {
-      snap();
-      if (!$('soon').hidden) soon(false);
-      flyToIsland(friend());
-    }
-  }
-  if (risen || !i) return;
-  if (!$('soon').hidden) soon(false);
-  // it was not there a moment ago
-  risen = true;
-  snap();
-  flyToIsland(i);
-  born(true);
-};
-const born = (open) => {
-  $('born').hidden = !open;
-  document.body.classList.toggle('welcoming', open);
-  if (open) $('born').focus({ preventScroll: true });
-  else store('meanwhile-born', keeper);
-};
-// The link arrives before the island does: it has to say so, or it looks like a mistake
-const whose = () => (keeper && !myIsland() ? keeper : asked && !friend() ? asked : ''),
-  pending = () => w.asked.filter((a) => a.name.toLowerCase() === whose()).at(-1),
-  waiting = () => !!whose() && pending()?.do !== 'leave' && (pending()?.hour ?? Infinity) > w.n,
-  rises = () => {
-    const m = Math.ceil((((pending()?.hour ?? Infinity) - worldNow()) / paceNow()) * 60);
-    return !Number.isFinite(m)
-      ? Date.now() - store('meanwhile-asking') < 5 * 6e4
-        ? 'Send the request on GitHub and come back here. It rises about three minutes later.'
-        : 'Nothing has arrived from GitHub yet. The request has to be sent, from an account that is at least a week old.'
-      : m > 1
-        ? `It rises from the sea in about ${m} minutes.`
-        : 'It rises from the sea in less than a minute.';
-  };
-const soon = (open) => {
-  $('soon').hidden = !open;
-  $('soon-title').textContent = whose() === keeper ? 'Your island is on its way' : `The island of ${whose()} is on its way`;
-  document.body.classList.toggle('welcoming', open);
-  if (open) $('soon').focus({ preventScroll: true });
-};
-// What happens, and how long it takes, before leaving for GitHub. With a name the page can do the rest by itself
+// What happens, and how long it takes, before leaving for GitHub
 const founding = (open) => {
   $('how').hidden = !open;
   document.body.classList.toggle('welcoming', open);
-  if (open) $('how-name').focus({ preventScroll: true });
+  if (open) $('how-go').focus({ preventScroll: true });
 };
+$('found-island').onclick = () => (closePanel(), founding(true));
 $('how-back').onclick = () => founding(false);
-$('how').onsubmit = (e) => {
-  e.preventDefault();
-  const name = $('how-name').value.trim().replace(/^@/, '').toLowerCase();
-  if (!/^[a-z\d-]{1,39}$/.test(name)) return $('how-name').focus();
-  open_(`${ISSUES}/new?template=island.yml`);
-  store('meanwhile-mine', (keeper = name));
-  store('meanwhile-asking', Date.now());
-  risen = !!myIsland();
+$('how-go').onclick = () => {
   founding(false);
-  greet();
+  if (KEEPERS !== 'try') return open_(`${ISSUES}/new?template=island.yml`);
+  // in a world of its own, for trying, everything happens here, and at once
+  const l = JSON.parse(store('meanwhile-asks') || '[]');
+  l.push({ hour: Math.floor(worldNow()) + 8, id: -1 - l.length, name: 'you', do: 'found' });
+  store('meanwhile-asks', JSON.stringify(l));
+  location.replace('?keeper=you');
 };
-// is it you?
-const claim = (open) => {
-  $('claim').hidden = !open;
+// The link can arrive before the island does: it has to say so, or it looks like a mistake
+const pending = () => w.asked.filter((a) => a.name.toLowerCase() === asked).at(-1),
+  waiting = () => !!asked && !friend() && pending()?.do === 'found' && pending().hour > w.n,
+  rises = () => {
+    const m = Math.ceil(((pending().hour - worldNow()) / paceNow()) * 60);
+    return m > 1 ? `It rises from the sea in about ${m} minutes.` : 'It rises from the sea in less than a minute.';
+  };
+const soon = (open) => {
+  $('soon').hidden = !open;
+  if (open) $('soon-title').textContent = `The island of ${asked} is on its way`;
   document.body.classList.toggle('welcoming', open);
-  if (!open) return greet();
-  $('claim-title').textContent = `Are you ${asked}?`;
-  $('claim').focus({ preventScroll: true });
-};
-$('claim-yes').onclick = () => {
-  store('meanwhile-mine', asked);
-  keeper = asked;
-  risen = !!myIsland();
-  keepers();
-  refill();
-  claim(false);
-};
-$('claim-no').onclick = () => location.replace(location.pathname); // the world, then, from its heart
-$('not-me').onclick = () => {
-  store('meanwhile-mine', '');
-  location.reload();
-};
-const greet = () => {
-  if (myIsland() && store('meanwhile-born') !== keeper) born(true);
-  else if (waiting()) soon(true);
-  else if (!keep('meanwhile-welcomed')) welcome(true);
+  if (open) $('soon').focus({ preventScroll: true });
 };
 $('soon-look').onclick = () => soon(false);
-$('born-look').onclick = () => {
-  born(false);
+let came = !asked || !!friend();
+const keepers = () => {
+  $('founding').hidden = KEEPERS === 'no';
+  if (!$('soon').hidden && pending() && $('soon-when').textContent !== translate(rises())) $('soon-when').textContent = rises();
+  if (came || !friend()) return;
+  // it was not there a moment ago
+  came = true;
+  snap();
+  if (!$('soon').hidden) soon(false);
+  flyToIsland(friend());
   told = null;
-  flyToIsland(myIsland());
 };
-// the link can arrive before the island does: look again now and then
+// the island of a link that has not risen yet: look again now and then
 setInterval(async () => {
-  if ((keeper && !myIsland()) || (asked && !friend())) {
-    if (KEEPERS === 'yes') {
-      await listen();
-      if (!tell(w, byHour, start)) location.reload();
-    }
+  if (asked && !friend() && KEEPERS === 'yes') {
+    await listen();
+    if (!tell(w, byHour, start)) location.reload();
   }
 }, 15000);
 setInterval(keepers, 500);
-flyToIsland(friend() || myIsland() || w.I[0], true);
+flyToIsland(friend() || w.I[0], true);
 N = nightAt(hour());
 keepers();
-if (asked && ask.has('mine') && keeper !== asked) claim(true);
-else greet();
+if (waiting()) soon(true);
+else if (!keep('meanwhile-welcomed')) welcome(true);
 if (ask.has('mine'))
   try {
-    history.replaceState(null, '', `?keeper=${asked}`); // what gets copied from the address bar is the link for friends
+    history.replaceState(null, '', `?keeper=${asked}`); // older links said "mine": the link is the same for everyone
   } catch {}
 markSeen();
 requestAnimationFrame(loop);

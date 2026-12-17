@@ -18,3 +18,5 @@ export const ROLLS_FROM = 11;
 export const KEEPERS = 'yes';
 // From this hour on peoples tell each other what happened, and believe it (src/legends.js).
 export const LORE_FROM = 1680;
+// From this hour on an island in the fog is found in any way the world makes possible, not only by a boat (src/found.js).
+export const FIND_FROM = 1800;

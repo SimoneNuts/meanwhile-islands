@@ -3472,7 +3472,132 @@ nel passato
 {1}, {n} days
 {1}, {n} giorni
 
+# How an island is found
+
+{1} followed {2}.
+{1} hanno seguito {2}.
+
+A storm carried {1} a long way off, towards {2}.
+Una tempesta ha portato {1} lontano, verso {2}.
+
+{1} went looking for a place in an old story, “{2}”, and found {3}.
+{1} sono andati a cercare un posto di una vecchia storia, «{2}», e hanno trovato {3}.
+
+{w} had always wondered about the fog. One day {w} noticed {1}.
+{w} si chiedeva da sempre cosa ci fosse nella nebbia. Un giorno {w} ha notato {1}.
+
+From the balloon, {1} saw {2}.
+Dalla mongolfiera, {1} hanno visto {2}.
+
+Whoever was awake in the lighthouse saw {1}.
+Chi era sveglio nel faro ha visto {1}.
+
+{1} were looking at the stars, and lower down they saw {2}.
+{1} guardavano le stelle, e più in basso hanno visto {2}.
+
+On the beach, one morning, {1} found {2}.
+Una mattina, sulla spiaggia, {1} hanno trovato {2}.
+
+One evening the wind carried {1} as far as {2}.
+Una sera il vento ha portato {1} fino @a {2}.
+
+{1} had seen it from above: {2}.
+{1} l’avevano vista dall’alto: {2}.
+
+Some of {1} swam towards {2}.
+Alcuni @di {1} hanno nuotato verso {2}.
+
+They landed. {1} watched them from the shore.
+Sono sbarcati. {1} li guardavano dalla riva.
+
+They stayed in the boat and watched.
+Sono rimasti sulla barca a guardare.
+
+They walk between open doors. Who was here before?
+Camminano tra porte aperte. Chi c’era prima?
+
+They pulled the boat ashore. No one was waiting for them.
+Hanno tirato la barca a riva. Non li aspettava nessuno.
+
+Someone lives there.
+Lì ci vive qualcuno.
+
+Something very big was walking on it.
+Ci camminava sopra qualcosa di molto grande.
+
+There were houses, and no smoke.
+C’erano delle case, e nessun fumo.
+
+It was an island, and nobody was on it.
+Era un’isola, e non c’era nessuno.
+
+They stayed.
+Sono rimasti.
+
+There was nothing to eat, and they came back wet. But now everyone knows.
+Non c’era niente da mangiare, e sono tornati bagnati. Però adesso lo sanno tutti.
+
+The first boat
+La prima barca
+
+waves breaking where there was nothing
+onde che si rompevano dove non c’era niente
+
+a cloud that never moved
+una nuvola che non si muoveva mai
+
+a column of smoke
+una colonna di fumo
+
+a glow where something had fallen
+un bagliore dove era caduto qualcosa
+
+leaves that nobody could name
+foglie che nessuno sapeva nominare
+
+a branch of a tree that grows nowhere else
+un ramo di un albero che non cresce da nessun’altra parte
+
+birds going home where there was no land
+uccelli che tornavano a casa dove non c’era terra
+
+a smell of flowers, out at sea
+un profumo di fiori, in mare aperto
+
+a light that came back every evening
+una luce che tornava ogni sera
+
+music from the wrong side of the sea
+una musica dalla parte sbagliata del mare
+
+a net that nobody there had made
+una rete che nessuno lì aveva fatto
+
+a bottle with marks inside
+una bottiglia con dei segni dentro
+
+a balloon with nobody in it
+una mongolfiera senza nessuno dentro
+
+planks with old nails in them
+assi con dentro vecchi chiodi
+
+an animal that nobody there had ever seen
+un animale che nessuno lì aveva mai visto
+
 # Story and Life
+Founded by {1}.
+Fondata da {1}.
+
+It is mine
+È mia
+
+Everyone can see it, but nobody on the other islands knows it is there yet.
+Tutti possono vederla, ma sulle altre isole nessuno sa ancora che c’è.
+
+Everyone can see it. Nobody on the other islands knows it is there, until someone finds it.
+Tutti possono vederla. Sulle altre isole nessuno sa che c’è, finché qualcuno non la trova.
+
 Kept by {1}, that is you.
 Custodita da {1}, cioè tu.
 
@@ -3512,17 +3637,23 @@ Da GitHub non è ancora arrivato niente. La richiesta va inviata, da un account 
 Send the request on GitHub: one button, nothing to write.
 Invia la richiesta su GitHub: un bottone, niente da scrivere.
 
-Come back here. The page counts the minutes: about three.
-Torna qui. La pagina conta i minuti: circa tre.
+In about a minute GitHub answers you with the link to your island.
+In circa un minuto GitHub ti risponde con il link alla tua isola.
 
-A bare rock rises from the sea, and the page takes you there.
-Una roccia nuda sorge dal mare, e la pagina ti ci porta.
+A couple of minutes later a bare rock rises from the sea, with your name on it. Everyone can see it.
+Un paio di minuti dopo sorge dal mare una roccia nuda, con il tuo nome. Tutti possono vederla.
 
-Your GitHub name
-Il tuo nome su GitHub
+You need a GitHub account at least a week old.
+Serve un account GitHub che abbia almeno una settimana.
 
-The account has to be at least a week old.
-L’account deve avere almeno una settimana.
+Which one is you?
+Quale sei tu?
+
+Someone has just asked for an island. If it was you, this browser will remember.
+Qualcuno ha appena chiesto un’isola. Se sei stato tu, questo browser se lo ricorderà.
+
+Some people have just asked for an island, at the same time as you. This browser will remember.
+Alcune persone hanno chiesto un’isola nello stesso momento in cui l’hai chiesta tu. Questo browser se lo ricorderà.
 
 Continue on GitHub
 Continua su GitHub

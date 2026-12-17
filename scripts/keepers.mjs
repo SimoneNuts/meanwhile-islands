@@ -53,7 +53,7 @@ export async function listen(keep, gh, now = Date.now()) {
     ask(user.id, 'found');
     say(
       number,
-      `**Something is rising from the sea.** It comes up in about two minutes.\n\n### [Go to your island](${SITE}?keeper=${user.login}&mine)\n\nYou can open it now: the page counts the minutes and takes you there.\n\nIt is only a rock, for now, and you are its Keeper. You cannot tell it what to become. You can watch. Nobody else knows it is here, until someone finds it: you will read about it in this issue, which is closed because there is nothing left to do. The island stays.`,
+      `**Something is rising from the sea.** It comes up in about two minutes.\n\n### [Go to your island](${SITE}?keeper=${user.login})\n\nYou can open it now: the page counts the minutes and takes you there. The link is also the one to give to friends.\n\nIt is only a rock, for now, and you are its Keeper. You cannot tell it what to become. You can watch. Everyone watching can see it, but nobody on the other islands knows it is there, until someone finds it: you will read about it in this issue, which is closed because there is nothing left to do. The island stays. If one day you want to let it go, [say goodbye](https://github.com/SimoneNuts/meanwhile-islands/issues/new?template=goodbye.yml).`,
     );
   }
   for (const { number, user } of await open('goodbye')) {
@@ -111,7 +111,7 @@ export function tell(keep, world, name) {
         k.found = 1;
         after.push({
           issue: k.issue,
-          text: `**${i.keeper.first ? 'Its people sailed out of the fog by themselves' : 'Your island has been found'}**, on day ${Math.floor(i.seen / 24) + 1}. It is on the map of everyone now, and it is called ${name(i)}.\n\n[See ${name(i)}](${SITE}?keeper=${k.name}&mine)`,
+          text: `**${i.keeper.first ? 'Its people sailed out of the fog by themselves' : 'Your island has been found'}**, on day ${Math.floor(i.seen / 24) + 1}. It is on the map of everyone now, and it is called ${name(i)}.\n\n[See ${name(i)}](${SITE}?keeper=${k.name})`,
         });
       }
     } else if (k.there) {
