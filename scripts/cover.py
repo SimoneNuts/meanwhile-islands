@@ -18,7 +18,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     g = b.new_page(viewport={'width': 1280, 'height': 640})
     # wait for no one: shift the clock by a few minutes, so that nothing large swims under the title
-    g.add_init_script('{ const now = Date.now.bind(Date), a = (((now() / 1000) % 864000) * 0.017) % 6.283, d = ((0.9 - a + 6.283) % 6.283) / 0.017 * 1000; Date.now = () => now() + d; }')
+    g.add_init_script('{ const now = Date.now.bind(Date), a = (((now() / 1000) % 864000) * 0.017) % 6.283, d = ((2.1 - a + 6.283) % 6.283) / 0.017 * 1000; Date.now = () => now() + d; }')
     g.goto(PAGE)
     g.add_style_tag(content=HIDE + FONT)
     g.wait_for_timeout(1200)

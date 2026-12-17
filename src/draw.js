@@ -1460,11 +1460,11 @@ function scenes(A, w, geo, P, act, SP, taken) {
 function swim(geo, l, u, h) {
   const a0 = h(2) * T,
     s = 9 + l.g.size * 34,
+    kind = h(3),
     R = (a, k) => {
-      const r = Math.max(geo.s * k * 1.03, rim(geo, a) + (s + 34) / 345);
+      const r = Math.max(geo.s * k * 1.03, rim(geo, a) + (s + 34 + (kind < 0.45 ? Math.max(0, Math.sin(a)) * 74 : 0)) / 345);
       return [680 + Math.cos(a) * 585 * r, 516 + Math.sin(a) * 345 * r];
     },
-    kind = h(3),
     put = (x, y, d, r, f = 1, a = 0.95) => {
       g.save();
       g.translate(x, y);
