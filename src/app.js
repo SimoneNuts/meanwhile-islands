@@ -1,0 +1,931 @@
+import { Archipelago, DAY } from './archipelago.js';
+import { rnd } from './shape.js';
+import { beginFrame, drawIsland, takeLights, ship, fish, beast, folk, coasts, hs, inventionPortrait } from './draw.js';
+import { SEED, EPOCH } from './config.js';
+import CR from './chronicle.js';
+const $ = (i) => document.getElementById(i),
+  cv = $('world'),
+  g = cv.getContext('2d'),
+  still = matchMedia('(prefers-reduced-motion: reduce)').matches,
+  T = Math.PI * 2,
+  cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),
+  ease = (t) => {
+    t = cl(t);
+    return t * t * (3 - 2 * t);
+  },
+  esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
+const plural = (d) => (d === 1 ? '1 day' : d + ' days'),
+  hoursNow = () => Math.max(1, (Date.now() - EPOCH) / 36e5),
+  w = new Archipelago(SEED, CR),
+  total = Math.floor(hoursNow()),
+  stride = Math.max(4, Math.ceil(total / 240)),
+  snapshots = [],
+  phenomena = [];
+const islandName = (() => {
+  const a = [
+      'Saltmere',
+      'Thistledown',
+      'Halfmoon',
+      'Lantern Rock',
+      'Fennick',
+      'Cockleshore',
+      'Old Myrtle',
+      'Windrest',
+      'Cricket Bay',
+      'Undertow',
+      'Cloudberry',
+      'Sandpiper',
+      'Pearlwater',
+      'Coral End',
+      'Evensong',
+      'Wild Thyme',
+      'Dewfall',
+      'Amberley',
+      'Southwind',
+      'Quince',
+      'Nightjar',
+      'Brinehollow',
+      'Daybreak',
+      'Pumice',
+      'Marjoram',
+      'Eel Point',
+    ],
+    r = rnd(SEED * 7);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = (r() * (i + 1)) | 0;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return (k) =>
+    k === 0 ? 'First Island' : a[(k - 1) % a.length] + (k > a.length ? ' ' + (1 + Math.floor((k - 1) / a.length)) : '');
+})();
+const snap = () => {
+  for (const i of w.I)
+    if (i.seen >= 0) {
+      const { history, dead, names, s, r2, geo, ...k } = i.m;
+      (snapshots[i.k] ??= []).push({ ...structuredClone(k), era: i.m.era() });
+    }
+};
+snap();
+while (w.n < total) {
+  w.step();
+  if (w.n % stride === 0 || w.I.some((i) => i.seen === w.n)) snap();
+}
+const SMOOTH = ['T', 'dust', 'snow', 'moss', 'fern', 'tree', 'flow'];
+function stateAt(i, n) {
+  const F = snapshots[i.k];
+  if (!F || n >= w.n - 1) return i.m;
+  let a = 0,
+    b = F.length - 1;
+  while (a < b) {
+    const m = (a + b + 1) >> 1;
+    F[m].n <= n ? (a = m) : (b = m - 1);
+  }
+  const A = F[a],
+    Z = F[a + 1];
+  if (!Z) return i.m;
+  const u = cl((n - A.n) / (Z.n - A.n)),
+    o = { ...Z };
+  for (const k of SMOOTH) o[k] = A[k] + (Z[k] - A[k]) * u;
+  if (Z.meteor > n) o.meteor = A.meteor;
+  if (Z.eru > n) o.eru = A.eru;
+  o.B = Z.B.filter((q) => q.b <= n).map((q) => (q.r && q.r > n ? { ...q, r: 0 } : q));
+  for (const q of A.B) if (u < 0.5 && !o.B.some((z) => z.b === q.b && z.x === q.x)) o.B.push(q);
+  const pa = new Map(A.L.map((l) => [l.id, l.pop]));
+  o.L = Z.L.map((l) => ({ ...l, pop: (pa.get(l.id) ?? 0) * (1 - u) + l.pop * u }));
+  for (const l of A.L) if (!Z.L.some((z) => z.id === l.id)) o.L.push({ ...l, pop: l.pop * (1 - u) });
+  o.peoples = Z.peoples.filter((p) => p.born <= n);
+  return o;
+}
+// ---------- camera ----------
+let VW = 0,
+  VH = 0,
+  dpr = 1,
+  cx = 680,
+  cy = 500,
+  z = 0.6,
+  tx = null,
+  now = w.n,
+  film = null,
+  browsing = false,
+  N = 0,
+  bn = -1,
+  ult = '',
+  focused = 0;
+const centreOf = (i) => [i.x + 680, i.y + 500],
+  known = (n) => w.I.filter((i) => i.seen >= 0 && i.seen <= n);
+const resize = () => {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(2, devicePixelRatio || 1);
+  VW = r.width;
+  VH = r.height;
+  cv.width = VW * dpr;
+  cv.height = VH * dpr;
+};
+const zI = (s) => Math.min(VW / (1330 * s + 60), VH / (900 * s + 70));
+const fit = (I) => {
+  let a = 1e9,
+    b = -1e9,
+    c = 1e9,
+    d = -1e9;
+  for (const i of I) {
+    const [x, y] = centreOf(i),
+      s = i.geo.s;
+    a = Math.min(a, x - 680 * s);
+    b = Math.max(b, x + 680 * s);
+    c = Math.min(c, y - 470 * s);
+    d = Math.max(d, y + 540 * s);
+  }
+  return { x: (a + b) / 2, y: (c + d) / 2, z: Math.min(VW / (b - a + 120), VH / (d - c + 120), 1.4) };
+};
+const flyTo = (t, instantly) => {
+    if (instantly) {
+      cx = t.x;
+      cy = t.y;
+      z = t.z;
+      tx = null;
+    } else tx = t;
+  },
+  flyToIsland = (i, s) => {
+    const [x, y] = centreOf(i);
+    flyTo({ x, y: y + 8, z: zI(i.geo.s) }, s);
+  };
+const zoomA = (x, y, k) => {
+  const nz = cl(z * k, 0.07, 2.2),
+    wx = cx + (x - VW / 2) / z,
+    wy = cy + (y - VH / 2) / z;
+  z = nz;
+  cx = wx - (x - VW / 2) / z;
+  cy = wy - (y - VH / 2) / z;
+  tx = null;
+};
+// ---------- painting ----------
+const fogCanvas = document.createElement('canvas'),
+  ng = fogCanvas.getContext('2d'),
+  thumbs = new Map();
+let turn = 0;
+const SEA = [142, 199, 195];
+function drawPhenomenon(f, i, n) {
+  const u = cl((n - f.from) / (DAY * 1.5)) * cl((f.a - n) / (DAY * 1.5)),
+    t = still ? 0 : (Date.now() / 1000) % 864000,
+    c = f.color,
+    s = i.geo.s;
+  g.globalAlpha = u;
+  if (f.shape === 'stones')
+    for (let k = 0; k < 3; k++) {
+      const b = i.geo.br || [600, 560],
+        x = b[0] + [-30, 22, 70][k],
+        y = b[1] + [95, 130, 82][k] - 58 - Math.sin(t * 0.7 + k * 2) * 7,
+        r = [15, 11, 13][k];
+      g.globalAlpha = u * 0.18;
+      g.fillStyle = '#4b4a6b';
+      g.beginPath();
+      g.ellipse(x, y + 66, r * 1.1, r * 0.35, 0, 0, T);
+      g.fill();
+      g.globalAlpha = u;
+      g.fillStyle = '#a59c90';
+      g.beginPath();
+      g.ellipse(x, y, r * 1.35, r, 0.2, 0, T);
+      g.fill();
+      g.fillStyle = c;
+      g.beginPath();
+      g.ellipse(x - 3, y - 3, r, r * 0.65, 0.2, 0, T);
+      g.fill();
+    }
+  else if (f.shape === 'lights')
+    for (let k = 0; k < 3; k++) {
+      g.globalAlpha = u * (0.12 + 0.3 * N);
+      g.strokeStyle = c;
+      g.lineWidth = 46;
+      g.lineCap = 'round';
+      g.beginPath();
+      for (let q = 0; q <= 20; q++) {
+        const x = 180 + q * 50,
+          y = 90 + k * 46 + Math.sin(q * 0.5 + t * 0.3 + k) * 30;
+        q ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+  else if (f.shape === 'ring') {
+    g.strokeStyle = c;
+    g.lineWidth = 12;
+    g.globalAlpha = u * 0.7;
+    g.beginPath();
+    g.ellipse(680, 500, 650 * s + Math.sin(t * 0.4) * 14, 395 * s + Math.sin(t * 0.4) * 9, 0, 0, T);
+    g.stroke();
+  } else if (f.shape === 'lanterns')
+    for (let k = 0; k < 16; k++) {
+      const x = 230 + hs(k, 3) * 900,
+        q = (t * 0.012 + hs(k, 4)) % 1;
+      g.globalAlpha = u * Math.sin(q * Math.PI);
+      g.fillStyle = c;
+      g.beginPath();
+      g.ellipse(x + Math.sin(t * 0.4 + k) * 18, 720 - q * 560, 8, 10, 0, 0, T);
+      g.fill();
+    }
+  else if (f.shape === 'fog')
+    for (let k = 0; k < 7; k++) {
+      g.globalAlpha = u * 0.3;
+      g.fillStyle = c;
+      g.beginPath();
+      g.ellipse(200 + k * 160 + Math.sin(t * 0.1 + k) * 60, 520 + Math.sin(k * 2) * 130, 170, 52, 0, 0, T);
+      g.fill();
+    }
+  g.globalAlpha = 1;
+}
+function whale(f, i, n) {
+  const u = cl((n - f.from) / (DAY * 2)) * cl((f.a - n) / (DAY * 2)),
+    t = still ? 0 : (Date.now() / 1000) % 864000,
+    a = t * 0.017,
+    s = i.geo.s,
+    x = 680 + Math.cos(a) * 930 * s,
+    y = 520 + Math.sin(a) * 610 * s,
+    d = -Math.sin(a) > 0 ? 1 : -1;
+  g.save();
+  g.translate(x, y);
+  g.scale(d, 1);
+  g.globalAlpha = u * 0.42;
+  g.fillStyle = f.color;
+  g.beginPath();
+  g.ellipse(0, 0, 210, 66, 0, 0, T);
+  g.fill();
+  const k = Math.sin(t * 0.8) * 20;
+  g.beginPath();
+  g.moveTo(-180, 0);
+  g.quadraticCurveTo(-270, k, -330, -62 + k);
+  g.quadraticCurveTo(-300, k, -330, 62 + k);
+  g.quadraticCurveTo(-270, k, -180, 10);
+  g.fill();
+  g.beginPath();
+  g.ellipse(10, 66, 62, 20, 0.6, 0, T);
+  g.fill();
+  g.globalAlpha = 1;
+  g.restore();
+}
+function paint(n) {
+  const t = still ? 1000 : (Date.now() / 1000) % 864000,
+    L = [],
+    W2 = VW / 2,
+    H2 = VH / 2,
+    tr = (x, y) => [(x - cx) * z + W2, (y - cy) * z + H2],
+    base = () => g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  base();
+  g.globalAlpha = 1;
+  g.fillStyle = `rgb(${SEA})`;
+  g.fillRect(0, 0, VW, VH);
+  // waves, anchored to the world
+  const pa = Math.max(150, 150 * Math.pow(2, Math.round(Math.log2(0.62 / z)))),
+    wa = Math.ceil((cx - W2 / z) / pa) - 1,
+    wb = (cx + W2 / z) / pa,
+    ha = Math.ceil((cy - H2 / z) / pa) - 1,
+    hb = (cy + H2 / z) / pa;
+  g.strokeStyle = '#dff0e4';
+  g.lineWidth = Math.max(1.4, 3.4 * Math.min(1, z * 1.5));
+  g.lineCap = 'round';
+  g.globalAlpha = 0.55;
+  g.beginPath();
+  for (let j = ha; j < hb; j++)
+    for (let i = wa; i < wb; i++) {
+      const h = hs(i * 7 + j * 131, j);
+      if (h > 0.34) continue;
+      const [x, y] = tr((i + hs(i, j) * 0.8) * pa + Math.sin(t * 0.3 + h * 40) * 12, (j + hs(j, i + 9) * 0.8) * pa),
+        q = Math.max(6, 13 * Math.min(1.2, z * 1.6)),
+        b = Math.sin(t + h * 50) * q * 0.2;
+      g.moveTo(x - q, y);
+      g.quadraticCurveTo(x - q / 2, y - q * 0.45 + b, x, y);
+      g.quadraticCurveTo(x + q / 2, y + q * 0.45 + b, x + q, y);
+    }
+  g.stroke();
+  g.globalAlpha = 1;
+  const vis = w.I.filter((i) => {
+    const [x, y] = tr(i.x + 680, i.y + 500),
+      s = i.geo.s;
+    return Math.abs(x - W2) < W2 + 760 * s * z && Math.abs(y - H2) < H2 + 600 * s * z;
+  });
+  for (const i of vis)
+    if (i.seen >= 0 && i.seen <= n) {
+      const [x, y] = tr(i.x, i.y);
+      g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
+      coasts(g, i.geo, { sea2: '#a6d5cd', foam: '#dff0e4' });
+      for (const f of w.I[i.k] === i ? allPhenomena : [])
+        if (f.island === i.k && f.shape === 'whale' && n >= f.from && n < f.a) whale(f, i, n);
+    }
+  // sea routes
+  for (const r of w.routes) {
+    if (r.n > n) continue;
+    const A = w.I[r.a],
+      B = w.I[r.b],
+      a = [A.x + A.geo.dock[0] + 90, A.y + A.geo.dock[1] + 70],
+      b = [B.x + B.geo.dock[0] + 90, B.y + B.geo.dock[1] + 70],
+      u = (t * 0.006 + r.b * 0.37) % 2,
+      e = ease(u < 1 ? u : 2 - u),
+      [x0, y0] = tr(...a),
+      [x1, y1] = tr(...b);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.strokeStyle = '#f1fbf4';
+    g.globalAlpha = 0.6;
+    g.lineWidth = Math.max(1.5, 3 * z);
+    g.setLineDash([Math.max(3, 10 * z), Math.max(6, 22 * z)]);
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 60 * z, x1, y1);
+    g.stroke();
+    g.setLineDash([]);
+    g.globalAlpha = 1;
+    const X = a[0] + (b[0] - a[0]) * e,
+      Y = a[1] + (b[1] - a[1]) * e + 120 * e * (1 - e),
+      q = Math.max(z, 0.2),
+      [sx, sy] = tr(X, Y);
+    g.setTransform(dpr * q, 0, 0, dpr * q, dpr * sx, dpr * sy);
+    ship(g, 0, 0, ['#d9775a', '#e6a157', '#6f93a8'][r.b % 3], b[0] > a[0] === u < 1 ? 1 : -1);
+  }
+  // islands
+  let refreshed = 0;
+  vis
+    .sort((a, b) => a.y - b.y)
+    .forEach((i, ix) => {
+      const [x, y] = tr(i.x, i.y);
+      if (i.seen < 0 || i.seen > n) return;
+      const v = stateAt(i, n);
+      if ((z > 0.4 && !film) || z > 0.5 || (vis.length < 2 && z > 0.3)) {
+        g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
+        beginFrame(N, t);
+        drawIsland(g, v, i.geo, n, x, y, z);
+        L.push(...takeLights());
+      } else {
+        let p = thumbs.get(i.k);
+        if (!p) {
+          p = { c: document.createElement('canvas'), l: [], t: 0 };
+          p.c.width = 1440 * 0.5;
+          p.c.height = 1120 * 0.5;
+          thumbs.set(i.k, p);
+        }
+        if (!p.t || ((turn + ix) % Math.max(2, vis.length) === 0 && refreshed++ < 2)) {
+          const q = p.c.getContext('2d');
+          q.setTransform(1, 0, 0, 1, 0, 0);
+          q.clearRect(0, 0, 720, 560);
+          q.setTransform(0.5, 0, 0, 0.5, 20, 40);
+          beginFrame(N, t);
+          drawIsland(q, v, i.geo, n, 0, 0, 1);
+          p.l = takeLights();
+          p.t = 1;
+        }
+        base();
+        g.drawImage(p.c, x - 40 * z, y - 80 * z, 1440 * z, 1120 * z);
+        for (const l of p.l) L.push([x + l[0] * z, y + l[1] * z, l[2] * z, l[3]]);
+      }
+      g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
+      for (const f of allPhenomena)
+        if (f.island === i.k && f.shape !== 'whale' && n >= f.from && n < f.a) drawPhenomenon(f, i, n);
+      if (v.dust > 0.02) {
+        const q = g.createRadialGradient(680, 500, 200 * i.geo.s, 680, 500, 760 * i.geo.s);
+        q.addColorStop(0, `rgba(105,90,102,${v.dust * 0.5})`);
+        q.addColorStop(0.6, `rgba(105,90,102,${v.dust * 0.42})`);
+        q.addColorStop(1, 'rgba(105,90,102,0)');
+        g.fillStyle = q;
+        g.fillRect(-200, -200, 1760, 1400);
+      }
+      const me = (n - v.meteor) / DAY;
+      if (me >= -0.2 && me < 1.3) {
+        const u = cl((me + 0.2) / 0.35);
+        if (u < 1)
+          for (let q = 0; q < 14; q++) {
+            g.globalAlpha = (1 - q / 14) * 0.8;
+            g.fillStyle = q < 3 ? '#fff3cf' : '#f2a65f';
+            g.beginPath();
+            g.arc(1250 - u * 560 + q * 26, -60 + u * 520 - q * 24, 26 - q * 1.5, 0, T);
+            g.fill();
+          }
+        else {
+          base();
+          g.globalAlpha = cl(1.2 - (me - 0.15) * 1.3);
+          g.fillStyle = '#fff1d6';
+          g.fillRect(0, 0, VW, VH);
+        }
+        g.globalAlpha = 1;
+      }
+    });
+  turn++;
+  // fog: it opens only where someone has arrived
+  base();
+  const k = 7,
+    fw = Math.ceil(VW / k) + 2,
+    fh = Math.ceil(VH / k) + 2;
+  if (fogCanvas.width !== fw || fogCanvas.height !== fh) {
+    fogCanvas.width = fw;
+    fogCanvas.height = fh;
+  }
+  ng.globalCompositeOperation = 'source-over';
+  ng.globalAlpha = 1;
+  ng.clearRect(0, 0, fw, fh);
+  ng.fillStyle = '#e6efec';
+  ng.fillRect(0, 0, fw, fh);
+  ng.globalCompositeOperation = 'destination-out';
+  const hole = (X, Y, R) => {
+    const [x, y] = tr(X, Y),
+      r = (R * z) / k;
+    if (r < 1) return;
+    const q = ng.createRadialGradient(x / k, y / k, r * 0.62, x / k, y / k, r);
+    q.addColorStop(0, '#000');
+    q.addColorStop(1, '#0000');
+    ng.fillStyle = q;
+    ng.fillRect(x / k - r, y / k - r, r * 2, r * 2);
+  };
+  const N_ = known(n);
+  for (const i of N_) hole(i.x + 680, i.y + 500, (1010 * i.geo.s + 150) * (i.k ? ease((n - i.seen) / (DAY * 1.2)) : 1));
+  for (const r of w.routes)
+    if (r.n <= n)
+      for (let q = 1; q < 9; q++) {
+        const A = w.I[r.a],
+          B = w.I[r.b];
+        if ((n - r.n) / (DAY * 1) < q / 9 - 0.3) continue;
+        hole(A.x + 680 + ((B.x - A.x) * q) / 9, A.y + 560 + ((B.y - A.y) * q) / 9, 430);
+      }
+  g.globalAlpha = 0.97;
+  g.drawImage(fogCanvas, 0, 0, fw, fh, 0, 0, fw * k, fh * k);
+  g.globalAlpha = 1;
+  const dn = (X, Y) => {
+      let m = 1e9;
+      for (const i of N_) {
+        const s = i.geo.s,
+          q = Math.hypot(X - i.x - 680, (Y - i.y - 500) * 1.05) - (960 * s + 90) * (i.k ? ease((n - i.seen) / (DAY * 1.2)) : 1);
+        m = Math.min(m, q);
+      }
+      return m;
+    },
+    pc = Math.max(330, 330 * Math.pow(2, Math.round(Math.log2(0.3 / z))));
+  for (let j = Math.floor((cy - H2 / z) / pc) - 1; j < (cy + H2 / z) / pc + 1; j++)
+    for (let i = Math.floor((cx - W2 / z) / pc) - 1; i < (cx + W2 / z) / pc + 1; i++) {
+      const h = hs(i + 500, j + 500),
+        X = (i + hs(i + 9, j + 3)) * pc + Math.sin(t * 0.03 + h * 9) * 70,
+        Y = (j + hs(j + 5, i + 8)) * pc,
+        q = dn(X, Y);
+      if (q < 0 || (q > pc * 2.6 && h > 0.5)) continue;
+      const [x, y] = tr(X, Y),
+        s = (0.6 + h * 0.7) * pc * z * 0.42;
+      g.globalAlpha = cl(q / 160) * 0.8;
+      for (const [a, b, r, c] of [
+        [0, 0.16, 1, '#cfdfdd'],
+        [-0.55, 0.06, 0.62, '#dde9e6'],
+        [0.5, 0.1, 0.7, '#dde9e6'],
+        [0, -0.1, 0.82, '#f3f8f5'],
+        [-0.3, -0.2, 0.5, '#fbfdfb'],
+      ]) {
+        g.fillStyle = c;
+        g.beginPath();
+        g.ellipse(x + a * s, y + b * s, r * s * 0.7, r * s * 0.36, 0, 0, T);
+        g.fill();
+      }
+    }
+  g.globalAlpha = 1;
+  // shapes glimpsed through the fog
+  for (const i of vis)
+    if (i.seen < 0 || i.seen > n) {
+      const q = dn(i.x + 680, i.y + 500);
+      if (q > 1500) continue;
+      const [x, y] = tr(i.x, i.y);
+      g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
+      g.globalAlpha = 0.16;
+      g.fillStyle = '#4f7f82';
+      g.beginPath();
+      i.geo.P.forEach((p, a) => (a ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+      g.fill();
+      g.globalAlpha = 1;
+    }
+  base();
+  if (N > 0) {
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = N;
+    g.fillStyle = '#7f86c6';
+    g.fillRect(0, 0, VW, VH);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'screen';
+    for (const [x, y, r, q] of L) {
+      if (x < -r || y < -r || x > VW + r || y > VH + r || r < 1.5) continue;
+      const a = g.createRadialGradient(x, y, 0, x, y, r);
+      a.addColorStop(0, `rgba(255,190,96,${0.62 * N * q})`);
+      a.addColorStop(0.35, `rgba(240,140,70,${0.24 * N * q})`);
+      a.addColorStop(1, 'rgba(220,110,60,0)');
+      g.fillStyle = a;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  // names
+  if (z < 0.5 && N_.length > 1) {
+    g.textAlign = 'center';
+    g.font = '600 15px Fredoka,"Trebuchet MS",sans-serif';
+    for (const i of N_) {
+      if (i.seen + DAY * 0.6 > n) continue;
+      const [x, y] = tr(i.x + 680, i.y + 500 + 400 * i.geo.s + 70);
+      g.fillStyle = N > 0.5 ? '#fff3dc' : '#1f4443';
+      g.fillText(islandName(i.k), x, y + 6);
+    }
+    g.textAlign = 'left';
+  }
+}
+// ---------- words on the page ----------
+const allPhenomena = CR.filter((c) => c.type === 'phenomenon').map((c) => ({ ...c, from: c.hour, a: c.hour + c.days * DAY }));
+const hour = () => {
+    const p = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Rome',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(new Date());
+    return +p.find((x) => x.type === 'hour').value + p.find((x) => x.type === 'minute').value / 60;
+  },
+  nightAt = (h) => (h < 6 ? 1 : h < 8 ? (8 - h) / 2 : h < 16.5 ? 0 : h < 19 ? (h - 16.5) / 2.5 : 1),
+  dayOf = (n) => Math.floor(n / DAY) + 1;
+const KIND_COLOR = {
+  leap: '#e8a3b4',
+  people: '#f5bd8a',
+  discovery: '#f6d27a',
+  invention: '#f0a86b',
+  nature: '#9cc5a1',
+  meteor: '#b58a9c',
+  frost: '#b9d3e6',
+  volcano: '#e8835a',
+  festival: '#f0a08f',
+  damage: '#b0a89c',
+  ruins: '#b0a89c',
+  end: '#8d7d86',
+  beginning: '#8ec7c3',
+  voyage: '#6fb0b4',
+  meeting: '#8fc3c9',
+  relic: '#c9b18a',
+  custom: '#d8c3e6',
+  mystery: '#a78bd0',
+};
+let E = [];
+const events = () => {
+  E = w.events().filter((e) => e.k !== 'farewell' && (e.i === 0 || e.n >= w.I[e.i].seen));
+};
+events();
+const nearest = (n) => {
+  let b = w.I[0],
+    d = 1e9;
+  for (const i of known(n)) {
+    const [x, y] = centreOf(i),
+      q = Math.hypot(x - cx, y - cy) / i.geo.s;
+    if (q < d) {
+      d = q;
+      b = i;
+    }
+  }
+  return b;
+};
+function statusLine(i, n) {
+  const m = i.m,
+    b = m.B.find((b) => !b.r && n < b.b + b.d && n >= b.b);
+  if (b)
+    return b.k === 'invention'
+      ? `They are building ${b.v.t.toLowerCase()}.`
+      : {
+          house: 'They are building a house.',
+          field: 'They are digging a new field.',
+          crossing: 'They are finishing the bridge.',
+          dock: 'They are nailing down the dock.',
+          mill: 'The mill is not finished yet.',
+          lighthouse: 'The lighthouse grows a little every day.',
+          tower: 'The tower is not finished yet.',
+          stars: 'They are putting up a dome.',
+          rocket: 'There is something under the scaffolding.',
+          orchard: 'They are planting an orchard.',
+          market: 'They are setting up the market stalls.',
+          tent: 'They are pitching a tent.',
+          stones: 'They are raising great stones.',
+        }[b.k] || 'They are at work.';
+  if (m.dust > 0.35) return 'There is still dust in the sky.';
+  if (m.snow > 0.3) return 'It is snowing.';
+  return m.people ? (N > 0.6 ? 'Everyone is by the fire.' : 'A quiet day.') : 'No people here, for now.';
+}
+const portrait = (q, type) => {
+    const c = document.createElement('canvas');
+    c.width = 220;
+    c.height = 150;
+    const x = c.getContext('2d');
+    if (type === 'sea') {
+      x.translate(118, 78);
+      fish(x, q, 34, 1);
+    } else if (type === 'people') {
+      x.translate(104, 134);
+      folk(x, q, 44, 0, false, { sc: '#d9775a' });
+    } else {
+      const b = q.size > 0.55,
+        up = q.hand > 0.42 && q.brain > 0.4 && !b;
+      x.translate(b ? 92 : 104, 136);
+      up ? folk(x, q, 42, 0, false) : beast(x, q, b ? (q.neck > 0.3 ? 30 : 36) : 34, 0, false);
+    }
+    return c;
+  },
+  fig = (c, b, t) => {
+    const f = document.createElement('figure'),
+      k = document.createElement('figcaption');
+    k.innerHTML = `<b>${esc(b)}</b>${esc(t)}`;
+    f.append(c, k);
+    return f;
+  };
+function renderHeader(n) {
+  const i = nearest(n),
+    live = !film && !browsing,
+    v = stateAt(i, n),
+    e = E.filter((e) => e.n <= n && e.i === i.k).pop(),
+    k = [i.k, v.era || i.m.era(), dayOf(n), e?.t, live, N > 0.6].join();
+  if (k === ult) return;
+  ult = k;
+  $('place').textContent = islandName(i.k);
+  $('era').textContent = live ? i.m.era() : v.era;
+  $('day').textContent = `Day ${dayOf(n)}${live ? ', right now' : ''}`;
+  $('line').textContent = live ? statusLine(i, n) : e ? e.t + '. ' + e.x : '';
+  $('today').hidden = live;
+  $('replay').hidden = !!film;
+  if (focused !== i.k) {
+    focused = i.k;
+    if (!film) renderCards();
+  }
+}
+function renderCards() {
+  const i = w.I[focused],
+    m = i.m,
+    P = m.people;
+  $('living-title').textContent = `Who lives on ${islandName(i.k)}`;
+  $('living').replaceChildren(
+    ...m.L.filter((l) => l.pop > 2)
+      .sort((a, b) => (P?.lineage === b.id) - (P?.lineage === a.id) || b.pop - a.pop)
+      .slice(0, 9)
+      .map((l) => {
+        const p = P && P.lineage === l.id;
+        return fig(
+          portrait(l.g, p ? 'people' : l.g.land < 0.5 ? 'sea' : 'land'),
+          l.name,
+          p
+            ? `the people, ${Math.round(P.pop)} of them`
+            : `${l.g.land < 0.5 ? 'in the sea' : l.g.size > 0.55 ? 'giants' : l.g.diet > 0.5 ? 'hunters' : 'in the grass'}, ${plural(Math.max(1, Math.round((w.n - l.born) / DAY)))}`,
+        );
+      }),
+  );
+  const V = m.peoples
+    .flatMap((p) => (p.inventions || []).map((v) => ({ v, p })))
+    .slice(-6)
+    .reverse();
+  $('inventions-section').hidden = !V.length;
+  $('inventions').replaceChildren(
+    ...V.map(({ v, p }) => fig(inventionPortrait(v), v.t, v.x + (p.alive ? '' : ' Made by the ' + p.name + ', who are gone.'))),
+  );
+}
+function renderList() {
+  $('moments').innerHTML = E.slice(-70)
+    .reverse()
+    .map(
+      (e) =>
+        `<li><button data-n="${e.n}" data-i="${e.i}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${e.i ? `<small>${esc(islandName(e.i))}</small>` : ''}</span><em>${dayOf(e.n)}</em></button></li>`,
+    )
+    .join('');
+  $('moments')
+    .querySelectorAll('button')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          goTo(+b.dataset.n + 4);
+          flyToIsland(w.I[+b.dataset.i]);
+          cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+        }),
+    );
+  $('islands').replaceChildren(
+    ...known(w.n).map((i) => {
+      const b = document.createElement('button');
+      b.textContent = islandName(i.k);
+      b.onclick = () => flyToIsland(i);
+      return b;
+    }),
+  );
+  if (known(w.n).length > 1) {
+    const b = document.createElement('button');
+    b.textContent = 'The whole world';
+    b.className = 'all';
+    b.onclick = () => flyTo(fit(known(now)));
+    $('islands').append(b);
+  }
+  $('marks').innerHTML = E.filter((e) => ['meteor', 'people', 'voyage', 'mystery', 'end'].includes(e.k))
+    .map((e) => `<i style="left:${(e.n / w.n) * 100}%;background:${KIND_COLOR[e.k]}"></i>`)
+    .join('');
+}
+// ---------- time ----------
+const goTo = (n) => {
+    film = null;
+    browsing = n < w.n - 2;
+    now = n;
+    $('timeline').value = (n / w.n) * 1000;
+    ult = '';
+    renderCards();
+  },
+  playFrom = (from, sec) => {
+    film = { from, t0: performance.now(), sec };
+    browsing = false;
+    ult = '';
+  };
+$('timeline').oninput = (e) => goTo((e.target.value / 1000) * w.n);
+$('replay').onclick = () => {
+  flyToIsland(w.I[0]);
+  playFrom(0, 80);
+};
+$('today').onclick = () => goTo(hoursNow());
+let lastSeen = 0;
+try {
+  lastSeen = +localStorage.getItem('meanwhile-last-seen') || 0;
+} catch {}
+const fresh = E.filter(
+  (e) =>
+    e.n > lastSeen &&
+    ['discovery', 'invention', 'people', 'voyage', 'mystery', 'meteor', 'end', 'meeting', 'relic', 'leap'].includes(e.k),
+);
+const markSeen = () => {
+  try {
+    localStorage.setItem('meanwhile-last-seen', w.n);
+  } catch {}
+};
+if (lastSeen && w.n - lastSeen >= 3 && fresh.length) {
+  const gg = Math.round((w.n - lastSeen) / DAY);
+  $('away').hidden = false;
+  $('away-title').textContent = gg < 1 ? 'In the last few hours' : gg === 1 ? 'Since yesterday' : `In the last ${gg} days`;
+  $('away-list').innerHTML = fresh
+    .slice(-3)
+    .map((e) => `<li>${esc(e.t)}</li>`)
+    .join('');
+  $('away-show').onclick = () => {
+    $('away').hidden = true;
+    playFrom(lastSeen, Math.min(40, 8 + gg * 2));
+  };
+  $('away-later').onclick = () => ($('away').hidden = true);
+}
+let last = 0;
+function loop(t) {
+  if (t - last < 31) {
+    requestAnimationFrame(loop);
+    return;
+  }
+  const d = Math.min(0.1, (t - last) / 1000);
+  last = t;
+  let n = hoursNow(),
+    ticked = 0;
+  while (w.n < Math.floor(n)) {
+    w.step();
+    ticked = 1;
+    if (w.n % stride === 0 || w.I.some((i) => i.seen === w.n)) snap();
+  }
+  if (ticked) {
+    events();
+    renderList();
+    renderCards();
+    markSeen();
+    ult = '';
+  }
+  if (film) {
+    const u = Math.max(0, (performance.now() - film.t0) / 1000 / film.sec);
+    if (u >= 1) {
+      film = null;
+      now = n;
+      ult = '';
+      markSeen();
+      renderCards();
+    } else {
+      now = film.from + (n - film.from) * u;
+      n = now;
+      $('timeline').value = (n / w.n) * 1000;
+      const s = w.I.filter((i) => i.k && i.seen >= 0 && i.seen <= n && n - i.seen < DAY * 4).pop();
+      if (s) tx = fit([w.I[s.from], s]);
+      else if ((!tx && nearest(n).k !== 0) || film.s) flyToIsland(w.I[0]);
+      film.s = s;
+    }
+  } else if (browsing) n = now;
+  else $('timeline').value = 1000;
+  if (tx) {
+    const k = 1 - Math.pow(0.06, d);
+    cx += (tx.x - cx) * k;
+    cy += (tx.y - cy) * k;
+    z *= Math.pow(tx.z / z, k);
+    if (Math.abs(tx.x - cx) * z < 0.6 && Math.abs(tx.y - cy) * z < 0.6 && Math.abs(tx.z / z - 1) < 0.004) tx = null;
+  }
+  const tn = film || browsing ? 0 : nightAt(hour());
+  N += (tn - N) * Math.min(1, d * 1.2);
+  if (Math.abs(tn - N) < 0.004) N = tn;
+  paint(n);
+  renderHeader(n);
+  const bu = Math.round(N * 40) / 40;
+  if (bu !== bn) {
+    bn = bu;
+    const q = (a, b) => Math.round(a + (b - a) * bu);
+    document.documentElement.style.setProperty('--sea', `rgb(${q(142, 71)},${q(199, 105)},${q(195, 151)})`);
+    document.body.classList.toggle('night', bu > 0.45);
+  }
+  requestAnimationFrame(loop);
+}
+const fingers = new Map();
+let moved = 0,
+  pd = 0;
+const at = (e) => {
+  const r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+};
+cv.onpointerdown = (e) => {
+  cv.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId, at(e));
+  moved = 0;
+  pd = 0;
+};
+cv.onpointermove = (e) => {
+  const o = fingers.get(e.pointerId);
+  if (!o) return;
+  const p = at(e);
+  if (fingers.size === 1) {
+    moved += Math.abs(p.x - o.x) + Math.abs(p.y - o.y);
+    if (moved > 5) {
+      cx -= (p.x - o.x) / z;
+      cy -= (p.y - o.y) / z;
+      tx = null;
+    }
+  }
+  fingers.set(e.pointerId, p);
+  if (fingers.size === 2) {
+    const [a, b] = [...fingers.values()],
+      d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pd) zoomA((a.x + b.x) / 2, (a.y + b.y) / 2, d / pd);
+    pd = d;
+    moved = 99;
+  }
+};
+cv.onpointerup = (e) => {
+  const p = at(e);
+  fingers.delete(e.pointerId);
+  pd = 0;
+  if (moved <= 5 && z < 0.45) {
+    const X = cx + (p.x - VW / 2) / z,
+      Y = cy + (p.y - VH / 2) / z,
+      i = known(now).find((i) => Math.hypot(X - i.x - 680, Y - i.y - 500) < 620 * i.geo.s);
+    if (i) flyToIsland(i);
+  }
+};
+cv.onpointercancel = (e) => fingers.delete(e.pointerId);
+cv.addEventListener(
+  'wheel',
+  (e) => {
+    if (!e.ctrlKey && !e.metaKey && document.activeElement !== cv) return;
+    e.preventDefault();
+    const p = at(e);
+    zoomA(p.x, p.y, Math.exp(-e.deltaY * 0.0016));
+  },
+  { passive: false },
+);
+cv.onkeydown = (e) => {
+  const k = 60 / z,
+    m = {
+      ArrowLeft: () => (cx -= k),
+      ArrowRight: () => (cx += k),
+      ArrowUp: () => (cy -= k),
+      ArrowDown: () => (cy += k),
+      '+': () => zoomA(VW / 2, VH / 2, 1.25),
+      '-': () => zoomA(VW / 2, VH / 2, 0.8),
+    }[e.key];
+  if (m) {
+    e.preventDefault();
+    tx = null;
+    m();
+  }
+};
+$('zoom-in').onclick = () => flyTo({ x: cx, y: cy, z: Math.min(2.2, (tx?.z || z) * 1.6) });
+$('zoom-out').onclick = () => flyTo({ x: cx, y: cy, z: Math.max(0.07, (tx?.z || z) / 1.6) });
+resize();
+const oss = new ResizeObserver(() => {
+  const a = z / zI(1);
+  resize();
+  if (a > 0.9 && a < 1.1) z = zI(1) * a;
+});
+oss.observe(cv);
+flyToIsland(w.I[0], true);
+N = nightAt(hour());
+renderList();
+renderCards();
+if (!lastSeen && !still) playFrom(0, 80);
+markSeen();
+requestAnimationFrame(loop);
+globalThis.__a = {
+  w,
+  goTo,
+  flyTo,
+  flyToIsland,
+  fit,
+  known,
+  stop() {
+    film = null;
+  },
+  nightAt(v) {
+    N = v;
+  },
+  paint: (n, nt) => {
+    N = nt;
+    paint(n);
+  },
+  get z() {
+    return z;
+  },
+};

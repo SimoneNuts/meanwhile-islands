@@ -1,0 +1,31 @@
+// The world in a few lines, for whoever has to write the next page.
+import { Archipelago, DAY } from '../src/archipelago.js';
+import { SEED } from '../src/config.js';
+import { files, fileName, nowHour, readAll } from './pages.mjs';
+
+const pages = readAll();
+const now = nowHour();
+const world = new Archipelago(SEED, pages);
+while (world.n < now) world.step();
+
+console.log(`CURRENT HOUR: ${now} (day ${Math.floor(now / DAY) + 1}).`);
+console.log(`The new page is ${fileName(files.length + 1)} and its "hour" must be between ${now + 6} and ${now + 96}.`);
+const last = pages.at(-1);
+console.log(last ? `LAST PAGE: hour ${last.hour}, ${last.type}, island ${last.island}, "${last.title}"` : 'LAST PAGE: none yet');
+
+for (const { k, geo, m, seen } of world.I) {
+  if (seen < 0) continue;
+  const p = m.people;
+  console.log(`\nISLAND ${k} (${geo.b}), era: ${m.era()}`);
+  if (p) {
+    const made = (p.inventions || []).map((v) => v.t).slice(-5).join(', ') || 'none';
+    console.log(`  people: ${p.name}, ${Math.round(p.pop)} of them; they know: ${Object.keys(p.knows).join(', ')}; inventions: ${made}`);
+  } else console.log('  no people');
+  const gone = m.peoples.filter((q) => !q.alive).map((q) => q.name);
+  if (gone.length) console.log(`  vanished peoples: ${gone.join(', ')}`);
+  const tag = (g) => (g.land < 0.5 ? ' (sea)' : g.size > 0.55 ? ' (giants)' : '');
+  console.log(`  creatures: ${m.L.map((l) => l.name + tag(l.g)).join(', ')}`);
+  console.log(`  latest: ${m.history.filter((e) => e.k !== 'farewell').slice(-5).map((e) => e.t).join(' / ')}`);
+}
+console.log('\nEVERY PAGE SO FAR:');
+pages.forEach((c, i) => console.log(`  ${i + 1}. [${c.type}, island ${c.island}] ${c.title} — ${c.text}`));
