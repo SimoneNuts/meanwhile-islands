@@ -101,6 +101,21 @@ const el = (x, y, a, b, c, r = 0) => {
   lamp = (x, y, r, k = 1) => {
     if (N > 0.02) lights.push([OX + x * Z, OY + y * Z, r * Z, k]);
   };
+// everything that stands on an island is drawn a little smaller than its place, so there is air around it
+const BUILT = 0.76,
+  ALIVE = 0.86,
+  mini = (x, y, k, f) => {
+    const o = [OX, OY, Z];
+    OX += x * (1 - k) * Z;
+    OY += y * (1 - k) * Z;
+    Z *= k;
+    g.save();
+    g.translate(x * (1 - k), y * (1 - k));
+    g.scale(k, k);
+    f();
+    g.restore();
+    [OX, OY, Z] = o;
+  };
 const PAL = {
   meadow: ['#a8c97f', '#97bb70', '#b9d58e', '#f0dcae', '#dcbf8c', '#c69a74'],
   snowfield: ['#e3ecec', '#d2dfe2', '#f3f7f6', '#e6dccb', '#cbbfae', '#a7a3ad'],
@@ -1162,12 +1177,12 @@ const bunt = (x, y, X, Y) => {
 function way(b, p, now, wear, br) {
   const a = b.side === p.side || !br ? [p.x, p.y + 8] : p.side ? [br[0] - 65, br[1] + 7] : [br[0] + 105, br[1] + 10],
     t = ease(b.r ? 1 : (now - b.b) / (DAY * 2)),
-    z = [b.x - 2, b.y + 10],
+    z = [b.x - 2, b.y + 6],
     m = [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2 + 42],
     n = Math.ceil(20 * t);
   for (const [w, c, o] of [
-    [30, C.sand2, 0.35],
-    [24, C.path, 1],
+    [22, C.sand2, 0.22],
+    [17, C.path, 0.75],
   ]) {
     g.strokeStyle = sc(c);
     g.lineWidth = w * wear;
@@ -1221,7 +1236,7 @@ const bubble = (x, y, k, a = 1) => {
 };
 const body = (q) => {
   const b = q.size > 0.55;
-  return { b, s: 11 + q.size * (b ? 46 : 26), up: q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5 };
+  return { b, s: (11 + q.size * (b ? 46 : 26)) * ALIVE, up: q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5 };
 };
 const stand = (l, x, y, d, walk, z = 1, flat) => {
   const { b, s, up } = body(l.g);
@@ -1237,11 +1252,14 @@ const stand = (l, x, y, d, walk, z = 1, flat) => {
 };
 // Every 26 seconds, the same for everyone: someone is doing something with someone else.
 const SLOT = 26;
-function scenes(A, w, geo, P, act, SP) {
+function scenes(A, w, geo, P, act, SP, taken) {
   const land = w.L.filter((l) => l.g.land > 0.5 && l.pop > 3 && l.id !== P?.lineage),
     sea = w.L.filter((l) => l.g.land < 0.5 && l.pop > 4),
     free = SP.filter(
-      ([x, y]) => !act.some((b) => Math.hypot(b.x - x, (b.y - y) * 1.3) < 95) && (!P || Math.hypot(P.x - x, P.y - y) > 130),
+      ([x, y]) =>
+        !act.some((b) => Math.hypot(b.x - x, (b.y - y) * 1.3) < 150) &&
+        (!P || Math.hypot(P.x - x, P.y - y) > 170) &&
+        !taken.some((o) => Math.abs(o[0] - x) < 190 && Math.abs(o[1] - y) < 84),
     );
   for (let s = 0; s < 3; s++) {
     const t = tk / SLOT + s * 0.37,
@@ -1254,20 +1272,28 @@ function scenes(A, w, geo, P, act, SP) {
       if (sea.length) swim(geo, sea[(h(1) * sea.length) | 0], u, h);
       continue;
     }
-    if (!land.length || !free.length) continue;
-    const [x, y] = free[(h(2) * free.length) | 0],
+    // giants only play where there is room for two of them
+    const large = land.filter((l) => l.g.size > 0.55),
+      wide =
+        large.length && h(9) < 0.5
+          ? roomy(geo, w, 120).filter(([x, y]) => !taken.some((o) => Math.abs(o[0] - x) < 260 && Math.abs(o[1] - y) < 90))
+          : [],
+      who = wide.length ? land : land.filter((l) => l.g.size <= 0.55),
+      where = wide.length ? wide : free;
+    if (!who.length || !where.length) continue;
+    const [x, y] = where[(h(2) * where.length) | 0],
       pick = (a, i) => a[(h(i) * a.length) | 0],
-      hunter = land.find((l) => l.g.diet > 0.5),
-      prey = hunter && land.filter((l) => l.g.diet < 0.5 && l.g.size < hunter.g.size + 0.3),
-      giants = land.filter((l) => l.g.size > 0.55),
+      hunter = who.find((l) => l.g.diet > 0.5),
+      prey = hunter && who.filter((l) => l.g.diet < 0.5 && l.g.size < hunter.g.size + 0.3),
+      giants = wide.length ? large : [],
       small = land.filter((l) => l.g.size < 0.35),
       can = ['nuzzle', 'nuzzle', 'sleep', 'play'];
     if (prey?.length) can.push('chase', 'chase', 'chase');
     if (giants.length && small.length) can.push('carry', 'carry');
-    if (land.length > 1) can.push('meet', 'meet');
+    if (who.length > 1) can.push('meet', 'meet');
     const k = pick(can, 3),
-      a = pick(land, 4),
-      b = pick(land.filter((l) => l !== a).concat(land.length < 2 ? [a] : []), 5);
+      a = pick(who, 4),
+      b = pick(who.filter((l) => l !== a).concat(who.length < 2 ? [a] : []), 5);
     A(y + 1, () => {
       if (k === 'nuzzle') {
         const d = body(a.g).s * 1.45,
@@ -1565,14 +1591,14 @@ function orbiter(geo) {
   g.restore();
   lamp(x, y, 60);
 }
+const shipAt = (geo) => [geo.P[60][0] + 10, geo.P[60][1]];
 function welcomeGuests(A, v, w, geo, P, SP, now) {
   const gone = v.to < now,
     up = gone ? ease((now - v.to) / 8) : 1 - ease((now - v.from) / 8),
     n = v.stay && v.stay <= now ? 2 : v.count,
     home = P ? [P.x, P.y] : SP[(v.hue * SP.length) | 0] || [680, 500];
   // the ship stands on the shore; if some of them stay, only their shelter is left
-  const X = 680 - 480 * geo.s,
-    Y = 470;
+  const [X, Y] = shipAt(geo);
   if (!v.stay || v.stay > now) A(up > 0.05 ? 2000 : Y + 30, () => vessel(v, X, Y, up));
   else
     A(Y + 20, () => {
@@ -1587,12 +1613,12 @@ function welcomeGuests(A, v, w, geo, P, SP, now) {
     });
   if (up > 0.3) return;
   const open = ([x, y]) =>
-      !w.B.some((b) => !b.r && b.k !== 'fire' && Math.abs(b.x - x) < 62 && b.y - y > -26 && b.y - y < 78) &&
+      !w.B.some((b) => !b.r && b.k !== 'fire' && Math.abs(b.x - x) < 58 && b.y - y > -20 && b.y - y < 74) &&
       !(geo.riv && Math.abs(x - (geo.br?.[0] ?? x + 999) - 46) < 40),
     spot = (r, i) => {
       for (let t = 0; t < 14; t++) {
         const a = r(i + t * 3) * T,
-          R = 80 + r(i + t * 3 + 1) * 130,
+          R = 70 + r(i + t * 3 + 1) * 150,
           p = [home[0] + Math.cos(a) * R, home[1] + 22 + Math.sin(a) * R * 0.62];
         if (open(p)) return p;
       }
@@ -1603,7 +1629,7 @@ function welcomeGuests(A, v, w, geo, P, SP, now) {
       a = spot(r, 20),
       to = [a[0] + (r(3) - 0.5) * 60, a[1] + (r(4) - 0.5) * 16],
       m = pace(a, to, r(6) * 40, 0.02 + r(7) * 0.012, 0),
-      s = (v.shape === 'human' ? 18 : v.shape === 'tall' ? 17 : 23) + r(8) * 4;
+      s = ((v.shape === 'human' ? 18 : v.shape === 'tall' ? 17 : 23) + r(8) * 4) * ALIVE;
     A(m.y, () => {
       sh(m.x, m.y, s, s * 0.3);
       g.save();
@@ -1611,11 +1637,40 @@ function welcomeGuests(A, v, w, geo, P, SP, now) {
       g.scale(m.d, 1);
       const h = alien(g, v, s, tk * 6 + k * 2, m.w);
       g.restore();
-      crowd.push({ v, x: OX + m.x * Z, y: OY + m.y * Z, h: h * Z });
+      crowd.push({ v, one: k, x: OX + m.x * Z, y: OY + m.y * Z, h: h * Z });
       const talk = (tk / 9 + r(9) * 4) % 4;
       if (talk < 0.5) bubble(m.x, m.y - h - 12, v.war ? '!' : v.ally ? 'heart' : ['?', '!', '♪', '?'][(r(10) * 4) | 0]);
     });
   }
+}
+// where animals can walk without bumping into a village; giants need more room than the others
+const rooms = new Map();
+function roomy(geo, w, wide = 0) {
+  const up = w.B.filter((b) => !b.r && b.k !== 'crossing' && b.k !== 'dock'),
+    key = up.length + ':' + up.reduce((a, b) => a + b.x * 3 + b.y, 0),
+    slot = geo.SP.length * 1000 + geo.k + wide * 1e6,
+    o = rooms.get(slot);
+  if (o?.key === key && o.geo === geo) return o.a;
+  let a = geo.SP.filter(
+    ([x, y]) =>
+      !up.some((b) => {
+        const f = b.k === 'fire' ? 26 : 0;
+        return Math.abs(b.x - x) < 78 + f + wide && b.y - y < 66 + f && y - b.y < 38 + f + wide * 1.5;
+      }),
+  );
+  if (wide) {
+    // one giant, one place: none of them close to another, to the bridge or to the river
+    const own = [];
+    for (const p of a) {
+      if (p[3] < 46 + wide) continue;
+      const h = geo.hill;
+      if (h && ((p[0] - h.x) / (h.rx + wide + 24)) ** 2 + ((p[1] - h.y - 30) / (h.ry + 84)) ** 2 < 1) continue;
+      if (!own.some((o) => Math.abs(o[0] - p[0]) < 170 && Math.abs(o[1] - p[1]) < 84)) own.push(p);
+    }
+    a = own;
+  }
+  rooms.set(slot, { key, geo, a });
+  return a;
 }
 const vicini = new Map(),
   near = (SP) => {
@@ -1677,7 +1732,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   snow = w.snow;
   BIOME = geo.b;
   const TR = geo.TR,
-    SP = geo.SP,
+    SP = roomy(geo, w),
+    WIDE = roomy(geo, w, 52),
     NE = near(SP),
     im = ground(w, geo),
     rad = (a) => {
@@ -1730,7 +1786,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       fish(g, q, s, tk * 4 + k * 2);
       g.restore();
       const at = { x: OX + x * Z, y: OY + y * Z, h: s * 0.9 * Z };
-      who && !k ? spots.push({ p: who, ...at }) : crowd.push({ id: l.id, ...at });
+      who && !k ? spots.push({ p: who, ...at }) : crowd.push({ id: l.id, one: k, ...at });
     }
   }
   for (const b of w.B)
@@ -1743,7 +1799,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     }
   if (P && P.knows.fire) {
     g.globalAlpha = 0.9;
-    el(P.x, P.y + 6, 62 + Math.min(60, w.B.length * 4), 34 + Math.min(30, w.B.length * 2), sc(C.path));
+    el(P.x, P.y + 6, 54 + Math.min(40, w.B.length * 3), 30 + Math.min(20, w.B.length * 1.5), sc(C.path));
     g.globalAlpha = 1;
     if (ba) {
       const q = { x: geo.br[0] + (P.side ? 105 : -65), y: geo.br[1] - (P.side ? 0 : 3), side: P.side, b: ba.b + ba.d, r: 0 };
@@ -1752,7 +1808,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   }
   const dk = act.find((b) => b.k === 'dock');
   if (N > 0.02 && P && P.knows.fire) lamp(P.x, P.y, 120, 0.5);
-  for (const b of w.B) if (b.k === 'field' && !b.r) B.field(b, (now - b.b) / b.d);
+  for (const b of w.B) if (b.k === 'field' && !b.r) mini(b.x, b.y, 0.84, () => B.field(b, (now - b.b) / b.d));
   if (act.some((b) => b.k === 'crossing')) drawBridge(prog(act.find((b) => b.k === 'crossing')), ...geo.br);
   if (dk) dock(prog(dk), ...geo.dock);
   TR.forEach(([x, y, r, v], i) => {
@@ -1760,42 +1816,45 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     const t = (w.tree * 1.04 - th * 0.97) * 7,
       f = (w.fern * 1.05 - hs(i, 5)) * 5;
     if (
-      act.some((b) => Math.abs(b.x - x) < 72 && y - b.y < 64 && b.y - y < 46) ||
+      act.some((b) => Math.abs(b.x - x) < 74 && y - b.y < 62 && b.y - y < 44) ||
+      (guests.length > 0 && Math.abs(shipAt(geo)[0] - x) < 130 && Math.abs(shipAt(geo)[1] - y) < 74) ||
       (P && Math.hypot(P.x - x, (P.y - y) * 1.4) < 105)
     )
       return;
-    if (t > 0) A(y, () => tree(x, y, r * 1.06, v === 3 && w.flow < 0.4 ? 0 : v === 4 ? 1 : v, t));
-    else if (f > 0) A(y, () => fern(x, y, 16 + r * 0.35, f));
+    if (t > 0) A(y, () => tree(x, y, r * 0.92, v === 3 && w.flow < 0.4 ? 0 : v === 4 ? 1 : v, t));
+    else if (f > 0) A(y, () => fern(x, y, 14 + r * 0.3, f));
   });
   SP.forEach(([x, y], i) => {
     const f = (w.fern - 0.25 - hs(i, 8) * 0.6) * 4;
-    if (f > 0 && !act.some((b) => Math.hypot(b.x - x, b.y - y) < 75)) A(y - 18, () => fern(x + 24, y - 18, 15, f));
+    if (f > 0 && !act.some((b) => Math.hypot(b.x - x, b.y - y) < 75)) A(y - 18, () => fern(x + 24, y - 18, 13, f));
   });
   for (const b of w.B) {
     if ((b.k === 'field' && !b.r) || b.k === 'crossing' || b.k === 'dock') continue;
     if (b.r) {
-      if (b.k !== 'fire') A(b.y, () => ruin(b, (now - b.r) / DAY));
+      if (b.k !== 'fire') A(b.y, () => mini(b.x, b.y, BUILT, () => ruin(b, (now - b.r) / DAY)));
       continue;
     }
     const t = prog(b);
     if (b.k === 'house')
-      A(b.y, () => {
-        house(
-          b,
-          t,
-          b.up ? ease((now - b.ub) / (DAY * 1.5)) : 0,
-          w.peoples.find((p) => p.lineage === b.p)?.knows.masonry,
-          (now - b.b) / DAY,
-        );
-      });
-    else A(b.y, () => B[b.k](b, t));
+      A(b.y, () =>
+        mini(b.x, b.y, BUILT, () =>
+          house(
+            b,
+            t,
+            b.up ? ease((now - b.ub) / (DAY * 1.5)) : 0,
+            w.peoples.find((p) => p.lineage === b.p)?.knows.masonry,
+            (now - b.b) / DAY,
+          ),
+        ),
+      );
+    else A(b.y, () => mini(b.x, b.y, b.k === 'fire' ? 0.9 : BUILT, () => B[b.k](b, t)));
   }
   if (P && P.knows.lanterns) {
     act
       .filter((b) => b.k === 'house')
       .slice(0, 12)
       .forEach((b, i) => {
-        if (i % 2 === 0) A(b.y + 14, () => lantern(b.x - 50, b.y + 14));
+        if (i % 2 === 0) A(b.y + 11, () => mini(b.x - 42, b.y + 11, BUILT, () => lantern(b.x - 42, b.y + 11)));
       });
     if (ba) {
       const [X, Y] = geo.br;
@@ -1810,26 +1869,30 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       bunt(P.x, P.y - 92, P.x + 105, P.y - 62);
     });
   // animals on land
+  let giants = 0;
   if (SP.length > 1)
     for (const l of w.L) {
       const q = l.g;
-      if (q.land < 0.5 || (P && P.lineage === l.id)) continue;
+      if (q.land < 0.5 || (P && P.lineage === l.id) || (q.size > 0.55 && giants >= WIDE.length)) continue;
       const who = cast.find((p) => p.kind === 'wild' && p.line === l.id),
         bg_ = q.size > 0.55,
         few =
           Math.min(bg_ ? 3.2 : 6, Math.sqrt(l.pop) * (bg_ ? 0.8 : 0.95)) *
           (P ? cl(1 - act.length * (bg_ ? 0.07 : 0.035), bg_ ? 0 : 0.25, 1) : 1),
         n = Math.max(who ? 1 : 0, few),
-        s = 11 + q.size * (bg_ ? 46 : 26),
+        s = (11 + q.size * (bg_ ? 46 : 26)) * ALIVE,
         up = q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5;
       for (let k = 0; k < n; k++) {
+        const home = bg_ && WIDE[giants++];
+        if (bg_ && !home) break;
         const i = (hs(l.id, k) * SP.length) | 0,
           j = NE[i][(hs(l.id, k + 30) * 4) | 0],
-          m = pace(SP[i], SP[j ?? 0] || SP[i], hs(l.id, k + 60) * 40, (bg_ ? 0.012 : 0.024) + hs(l.id, k + 7) * 0.012, 30);
-        if (act.some((b) => b.k !== 'crossing' && Math.abs(b.x - m.x) < 46 && Math.abs(b.y - m.y) < 20)) m.y += 34;
+          m = home
+            ? pace([home[0] - 16, home[1]], [home[0] + 16, home[1] + 5], hs(l.id, k + 60) * 40, 0.02, 0)
+            : pace(SP[i], SP[j ?? 0] || SP[i], hs(l.id, k + 60) * 40, 0.024 + hs(l.id, k + 7) * 0.012, 30);
         const z = out(Math.min(1, n - k));
         const at = { x: OX + m.x * Z, y: OY + m.y * Z, h: s * (up ? 2.3 : 1.7) * Z };
-        who && !k ? spots.push({ p: who, ...at }) : crowd.push({ id: l.id, ...at });
+        who && !k ? spots.push({ p: who, ...at }) : crowd.push({ id: l.id, one: k, ...at });
         A(m.y, () => {
           sh(m.x, m.y, s * 1.05, s * 0.3);
           g.save();
@@ -1853,7 +1916,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
           [P.x - 60, P.y + 26, P.side],
           [P.x + 62, P.y + 22, P.side],
           [P.x, P.y + 58, P.side],
-          ...hm.map((b) => [b.x - 8, b.y + 24, b.side]),
+          ...hm.map((b) => [b.x - 6, b.y + 17, b.side]),
         ],
         job = ['', 'basket', 'logs', '', 'basket', 'logs', '', 'lantern'],
         SC = [0, '#d9775a', '#6f93a8', '#e6a157', '#8fae72'];
@@ -1862,7 +1925,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
           look = who && lookOf(who, now),
           r = (i) => hs(who ? who.id * 97 + 13 : P.lineage * 31 + k, i),
           child = who ? look.child : k % 6 === 4,
-          s = who ? 21 * look.size : (child ? 13 : 20) * (0.94 + r(1) * 0.14),
+          s = (who ? 21 * look.size : (child ? 13 : 20) * (0.94 + r(1) * 0.14)) * ALIVE,
           work = who && WORK[who.role] && hm.find((b) => WORK[who.role].includes(b.k));
         let m,
           j =
@@ -1875,11 +1938,11 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
         if ((j === 'lantern' && !P.knows.lanterns) || (j === 'basket' && !P.knows.field)) j = '';
         if (wk.length && k > 0 && k < 4 && !child) {
           const b = wk[0];
-          m = { x: b.x + [-64, 66, -20][k - 1], y: b.y + [8, 12, 24][k - 1], d: k === 2 ? -1 : 1, w: 0 };
+          m = { x: b.x + [-52, 54, -16][k - 1], y: b.y + [8, 12, 24][k - 1], d: k === 2 ? -1 : 1, w: 0 };
           j = k < 3 ? 'hammer' : 'logs';
         } else if ((party && k % 4 < 3) || (N > 0.5 && P.knows.fire)) {
           const a = k * 2.4 + (party ? tk * 0.12 : 0),
-            R = 74 + (k % 3) * 21;
+            R = 56 + (k % 3) * 17;
           m = { x: P.x + Math.cos(a) * R, y: P.y + 12 + Math.sin(a) * R * 0.5, d: Math.cos(a) > 0 ? -1 : 1, w: 0 };
           dance = party;
           j = '';
@@ -1888,7 +1951,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
           m = pace([X - 65, Y + 7], [X + 105, Y + 10], r(3) * 40, 0.035);
           if (m.x > X - 8 && m.x < X + 100) m.y = Y - Math.sin(((m.x - X) / 92) * Math.PI) * 15;
         } else if (work && k % 2 === 0) {
-          m = pace([work.x - 46, work.y + 24], [work.x + 50, work.y + 30], r(3) * 40, 0.03, 34);
+          m = pace([work.x - 40, work.y + 15], [work.x + 42, work.y + 20], r(3) * 40, 0.03, 34);
         } else {
           const a = sp[(r(4) * sp.length) | 0],
             pool = sp.filter((p) => p[2] === a[2] && p !== a),
@@ -1904,7 +1967,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
         const z = out(Math.min(1, n - k)),
           hop = dance ? Math.abs(Math.sin(tk * 4 + k)) * 9 : m.w ? Math.abs(Math.sin(tk * 8 + k)) * 3 : 0;
         const at = { x: OX + m.x * Z, y: OY + (m.y - hop) * Z, h: s * 2.4 * Z };
-        who ? spots.push({ p: who, ...at }) : crowd.push({ id: P.lineage, ...at });
+        who ? spots.push({ p: who, ...at }) : crowd.push({ id: P.lineage, one: k, ...at });
         A(m.y, () => {
           sh(m.x, m.y, s * 0.75, s * 0.24);
           g.save();
@@ -1922,7 +1985,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       }
     }
   }
-  scenes(A, w, geo, P, act, SP);
+  scenes(A, w, geo, P, act, geo.SP, WIDE.slice(0, giants));
   if (station) A(2100, () => orbiter(geo));
   for (const v of guests) welcomeGuests(A, v, w, geo, P, SP, now);
   O.sort((a, b) => a[0] - b[0]);

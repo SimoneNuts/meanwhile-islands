@@ -1,5 +1,4 @@
 // The shape of every island grows from its number. Home-made sine, so that every browser lands on the same integers.
-import { H, TR, SP } from './home.js';
 const T = 6.283185307179586;
 export const dsin = (x) => {
     x -= Math.floor(x / T + 0.5) * T;
@@ -56,65 +55,12 @@ const hillShape = (x, y, rx, ry, p) => {
   }
   return { x, y, rx, ry, P };
 };
-export function house() {
-  const bay = (a) => {
-    const q = (a - 0.62) / 0.3,
-      v = q * q;
-    return v > 9 ? 0 : 0.2 / (1 + v + (v * v) / 2 + (v * v * v) / 6 + (v * v * v * v) / 24);
-  };
-  return {
-    k: 0,
-    s: 1,
-    b: 'meadow',
-    P: base((a) => 1 + dsin(a * 3 + 1) * 0.045 + dsin(a * 5 + 0.4) * 0.03 + dsin(a * 9) * 0.012 - bay(a)),
-    hill: hillShape(905, 285, 255, 112, 2),
-    riv: [
-      [805, 462, 805, 490, 868, 520, 820, 580],
-      [820, 580, 770, 650, 690, 650, 655, 862],
-    ],
-    top: [905, 262, 812, 280, 805, 372],
-    fall: [805, 382, 460],
-    br: [800, 505],
-    dock: [1120, 640],
-    H,
-    TR,
-    SP,
-    sl: { mill: [905, 292], lighthouse: [1030, 262], stars: [962, 262], rocket: [835, 250] },
-  };
-}
-export function island(k, seed) {
-  if (k === 0) return house();
-  const r = rnd((Math.imul(seed, 7919) + k * 104729) | 0),
-    s = 0.6 + r() * 0.42,
-    p = [r() * 6, r() * 6, r() * 6, r() * 6],
-    q = [0.05 + r() * 0.07, 0.02 + r() * 0.05, 0.02 + r() * 0.1],
-    P = base(
-      (a) =>
-        s * (1 + dsin(a * 3 + p[0]) * q[0] + dsin(a * 5 + p[1]) * q[1] + dsin(a * 2 + p[2]) * q[2] + dsin(a * 8 + p[3]) * 0.014),
-    ),
-    b = ['snowfield', 'desert', 'jungle', 'autumn', 'meadow'][(k - 1 + (seed % 5)) % 5],
-    hl = r() < 0.8,
-    hx = (680 + (r() * 2 - 1) * 250 * s) | 0,
-    hill = hl ? hillShape(hx, (500 - (150 + r() * 50) * s) | 0, (170 + r() * 80) * s, (78 + r() * 36) * s, r() * 6) : null;
-  let riv = null,
-    top = null,
-    fall = null,
-    br = null;
-  if (hill && r() < 0.7 && b !== 'desert') {
-    const x = Math.round(hill.x + (r() - 0.5) * hill.rx),
-      y = Math.round(hill.y + hill.ry * 0.96 + 72),
-      w = (r() - 0.5) * 190 * s,
-      ey = Math.round(500 + 345 * s * 1.04),
-      my = ((y + ey) / 2) | 0,
-      ex = Math.round(680 + (r() - 0.5) * 260 * s);
-    riv = [
-      [x, y, x - 40, y + 60, x + w, my - 40, (x + w * 0.6) | 0, my],
-      [(x + w * 0.6) | 0, my, x + w * 0.2, my + 50, ex + 30, ey - 70, ex, ey],
-    ].map((a) => a.map(Math.round));
-    top = [Math.round(hill.x + hill.rx * 0.1), Math.round(hill.y - 10), x, Math.round(hill.y), x + 3, y - 74];
-    fall = [x + 3, y - 76, y + 4];
-  }
-  const rv = [];
+// Where everything can stand. Buildings get a place each, in loose rows, so that nobody hides anybody else.
+const WIDE = 102, // room for one building
+  DEEP = 88; // a building is about this tall: the row behind stays visible
+function layout(G, r) {
+  const { s, P, hill, riv, fall, top, dock } = G,
+    rv = [];
   if (riv) for (const c of riv) for (let i = 0; i <= 24; i++) rv.push(bz(c, i / 24));
   const dR = (x, y) => {
       let d = 1e9;
@@ -143,48 +89,153 @@ export function island(k, seed) {
             ((y - hill.y - 30) / ((hill.ry + 42) * m)) * ((y - hill.y - 30) / ((hill.ry + 42) * m)) <
           1
         : false;
-  if (riv) {
+  if (riv && !G.br) {
     const a = rv[26];
-    br = [Math.round(a[0] - 46), Math.round(a[1])];
+    G.br = [Math.round(a[0] - 46), Math.round(a[1])];
   }
-  const G = { k, s, b, P, hill, riv, top, fall, br, H: [], TR: [], SP: [] },
+  const br = G.br,
     far = (L, x, y, d, ky) => L.every((h) => (h[0] - x) * (h[0] - x) + (h[1] - y) * (h[1] - y) * ky * ky > d * d);
-  for (let i = 0; i < 6000 && G.H.length < 40 * s; i++) {
-    const x = (80 + r() * 1200) | 0,
-      y = (160 + r() * 690) | 0;
-    if (!inside(P, x, y, 0.78) || dR(x, y) < 74 || hh(x, y, 1.12) || (br && Math.abs(y - br[1]) < 40 && dR(x, y) < 120)) continue;
-    if (far(G.H, x, y, 92, 1.35)) G.H.push([x, y, side(x, y), Math.min(999, Math.round(dR(x, y)))]);
+  G.H = [];
+  G.TR = [];
+  G.SP = [];
+  for (let j = 0; j < 9; j++) {
+    const x0 = 60 + (j % 2) * (WIDE / 2) + r() * 24;
+    for (let i = 0; i < 13; i++) {
+      const x = Math.round(x0 + i * WIDE + (r() - 0.5) * 14),
+        y = Math.round(196 + j * DEEP + (r() - 0.5) * 12);
+      if (!inside(P, x, y, 0.82) || dR(x, y) < 72 || hh(x, y, 1.1)) continue;
+      if (br && Math.abs(y - br[1]) < 44 && dR(x, y) < 124) continue;
+      if (Math.abs(x - dock[0]) < 96 && Math.abs(y - dock[1]) < 60) continue;
+      G.H.push([x, y, side(x, y), Math.min(999, Math.round(dR(x, y)))]);
+    }
   }
-  for (let i = 0; i < 9000 && G.TR.length < 88 * s * s; i++) {
+  // the order is the order in which a new people looks at them: shuffled, or they would always start from the north
+  for (let i = G.H.length - 1; i > 0; i--) {
+    const j = (r() * (i + 1)) | 0;
+    [G.H[i], G.H[j]] = [G.H[j], G.H[i]];
+  }
+  const onHill = (x, y, m) =>
+    hill &&
+    inside(
+      hill.P.map((p) => [p[0] - hill.x + 680, p[1] - hill.y + 500]),
+      x - hill.x + 680,
+      y - hill.y + 500,
+      m,
+    );
+  // what belongs on the hill: [half width on the ground, half width in the air]
+  const stream = [];
+  if (top)
+    for (let i = 0; i <= 10; i++) {
+      const u = i / 10,
+        v = 1 - u;
+      stream.push([v * v * top[0] + 2 * u * v * top[2] + u * u * top[4], v * v * top[1] + 2 * u * v * top[3] + u * u * top[5]]);
+    }
+  const placed = [];
+  G.sl = {};
+  for (const [k, base, air, up] of [
+    ['mill', 32, 68, 0.08],
+    ['lighthouse', 36, 36, 0.3],
+    ['stars', 30, 30, -0.04],
+    ['rocket', 26, 26, 0.2],
+  ]) {
+    let best = null,
+      bs = -1;
+    if (hill)
+      for (let x = Math.round(hill.x - hill.rx); x < hill.x + hill.rx; x += 8)
+        for (let y = Math.round(hill.y - hill.ry); y < hill.y + hill.ry; y += 8) {
+          if (!onHill(x, y, 0.8)) continue;
+          if (stream.some((a) => Math.abs(a[0] - x) < base + 18 && Math.abs(a[1] - y) < 34 && a[1] > y - 22)) continue;
+          if (placed.some((a) => Math.abs(a[0] - x) < a[2] + air + 4)) continue;
+          // as high as possible, and not in the middle of the space that is left
+          const gap = placed.reduce((m, a) => Math.min(m, Math.abs(a[0] - x) - a[2] - air), 60),
+            v = 1000 - Math.abs(y - hill.y + hill.ry * up) - gap * 0.5 - (k === 'lighthouse' ? (hill.x + hill.rx - x) * 0.2 : 0);
+          if (v > bs) {
+            bs = v;
+            best = [x, y];
+          }
+        }
+    if (!best)
+      best = (G.H.pop() || [680, 500]).slice(0, 2); // no room up there: a place in the village
+    else placed.push([best[0], best[1], air]);
+    G.sl[k] = best;
+  }
+  for (let i = 0; i < 9000 && G.TR.length < 84 * s * s; i++) {
     const x = (70 + r() * 1220) | 0,
       y = (130 + r() * 740) | 0;
-    if (!inside(P, x, y, 0.88) || dR(x, y) < 44) continue;
-    const on =
-      hill &&
-      inside(
-        hill.P.map((p) => [p[0] - hill.x + 680, p[1] - hill.y + 500]),
-        x - hill.x + 680,
-        y - hill.y + 500,
-        0.82,
-      );
+    if (!inside(P, x, y, 0.88) || dR(x, y) < 46) continue;
+    const on = onHill(x, y, 0.82);
     if (!on && hh(x, y, 1.1)) continue;
     if (on && fall && Math.abs(x - fall[0]) < 70) continue;
-    if (far(G.TR, x, y, 46, 1.5)) G.TR.push([x, y, 24 + ((r() * 18) | 0), (r() * 5) | 0, side(x, y)]);
+    if (far(G.TR, x, y, 54, 1.45)) G.TR.push([x, y, 24 + ((r() * 18) | 0), (r() * 5) | 0, side(x, y)]);
   }
-  for (let i = 0; i < 5000 && G.SP.length < 36 * s; i++) {
+  for (let i = 0; i < 5000 && G.SP.length < 40 * s; i++) {
     const x = (80 + r() * 1200) | 0,
       y = (160 + r() * 690) | 0;
     if (!inside(P, x, y, 0.8) || dR(x, y) < 60 || hh(x, y, 1.14)) continue;
-    if (far(G.SP, x, y, 66, 1)) G.SP.push([x, y, side(x, y)]);
+    if (far(G.SP, x, y, 62, 1)) G.SP.push([x, y, side(x, y), Math.round(Math.min(999, dR(x, y)))]);
   }
-  const e = P[8 + ((r() * 9) | 0)];
-  G.dock = [Math.round(680 + (e[0] - 680) * 0.93), Math.round(500 + (e[1] - 500) * 0.93)];
-  const on = (f, g, i) =>
-    hill
-      ? [Math.round(hill.x + hill.rx * f), Math.round(hill.y + hill.ry * g)]
-      : (G.H[G.H.length - 1 - i] || [680, 500]).slice(0, 2);
-  G.sl = { mill: on(-0.3, 0.12, 0), lighthouse: on(0.5, -0.2, 1), stars: on(0.18, -0.3, 2), rocket: on(-0.6, -0.25, 3) };
   return G;
+}
+export function firstIsland() {
+  const bay = (a) => {
+    const q = (a - 0.62) / 0.3,
+      v = q * q;
+    return v > 9 ? 0 : 0.2 / (1 + v + (v * v) / 2 + (v * v * v) / 6 + (v * v * v * v) / 24);
+  };
+  return layout(
+    {
+      k: 0,
+      s: 1,
+      b: 'meadow',
+      P: base((a) => 1 + dsin(a * 3 + 1) * 0.045 + dsin(a * 5 + 0.4) * 0.03 + dsin(a * 9) * 0.012 - bay(a)),
+      hill: hillShape(905, 285, 255, 112, 2),
+      riv: [
+        [805, 462, 805, 490, 868, 520, 820, 580],
+        [820, 580, 770, 650, 690, 650, 655, 862],
+      ],
+      top: [905, 262, 812, 280, 805, 372],
+      fall: [805, 382, 460],
+      br: [800, 505],
+      dock: [1120, 640],
+    },
+    rnd(20261217),
+  );
+}
+export function island(k, seed) {
+  if (k === 0) return firstIsland();
+  const r = rnd((Math.imul(seed, 7919) + k * 104729) | 0),
+    s = 0.8 + r() * 0.22,
+    p = [r() * 6, r() * 6, r() * 6, r() * 6],
+    q = [0.05 + r() * 0.07, 0.02 + r() * 0.05, 0.02 + r() * 0.1],
+    P = base(
+      (a) =>
+        s * (1 + dsin(a * 3 + p[0]) * q[0] + dsin(a * 5 + p[1]) * q[1] + dsin(a * 2 + p[2]) * q[2] + dsin(a * 8 + p[3]) * 0.014),
+    ),
+    b = ['snowfield', 'desert', 'jungle', 'autumn', 'meadow'][(k - 1 + (seed % 5)) % 5],
+    hl = r() < 0.8,
+    hx = (680 + (r() * 2 - 1) * 250 * s) | 0,
+    hill = hl ? hillShape(hx, (500 - (150 + r() * 50) * s) | 0, (170 + r() * 80) * s, (78 + r() * 36) * s, r() * 6) : null;
+  let riv = null,
+    top = null,
+    fall = null,
+    br = null;
+  if (hill && r() < 0.7 && b !== 'desert') {
+    const x = Math.round(hill.x + (r() - 0.5) * hill.rx),
+      y = Math.round(hill.y + hill.ry * 0.96 + 72),
+      w = (r() - 0.5) * 190 * s,
+      ey = Math.round(500 + 345 * s * 1.04),
+      my = ((y + ey) / 2) | 0,
+      ex = Math.round(680 + (r() - 0.5) * 260 * s);
+    riv = [
+      [x, y, x - 40, y + 60, x + w, my - 40, (x + w * 0.6) | 0, my],
+      [(x + w * 0.6) | 0, my, x + w * 0.2, my + 50, ex + 30, ey - 70, ex, ey],
+    ].map((a) => a.map(Math.round));
+    top = [Math.round(hill.x + hill.rx * 0.1), Math.round(hill.y - 10), x, Math.round(hill.y), x + 3, y - 74];
+    fall = [x + 3, y - 76, y + 4];
+  }
+  const e = P[8 + ((r() * 9) | 0)],
+    dock = [Math.round(680 + (e[0] - 680) * 0.93), Math.round(500 + (e[1] - 500) * 0.93)];
+  return layout({ k, s, b, P, hill, riv, top, fall, br, dock }, r);
 }
 // where it sits in the sea: a wide, slightly crooked spiral with no end
 export function position(k, seed) {

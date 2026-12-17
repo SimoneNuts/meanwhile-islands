@@ -258,7 +258,7 @@ function whale(f, i, n) {
 // small name tags, near enough to read them; the one being followed always has one
 function tags() {
   const placed = [];
-  const one = species && crowd.find(mine),
+  const one = chosen(),
     guests = crowd
       .filter((q, j) => q.v && q.v.id !== species?.v?.id && crowd.findIndex((o) => o.v === q.v) === j)
       .map((q) => ({ ...q, p: { id: -1, name: q.v.name } }));
@@ -276,6 +276,7 @@ function tags() {
     const wd = g.measureText(q.p.name).width + 16,
       x = q.x,
       y = q.y - q.h - 10;
+    if (!me && z < 1 && placed.length > (z < 0.7 ? 2 : 4)) continue;
     if (!me && placed.some((o) => Math.abs(o.x - x) < (o.wd + wd) / 2 + 2 && Math.abs(o.y - y) < 22)) continue;
     placed.push({ x, y, wd });
     g.globalAlpha = me ? 1 : 0.86;
@@ -783,9 +784,22 @@ function story() {
 const lineOf = ({ i, id }) => i.m.L.find((l) => l.id === id) || i.m.dead.find((l) => l.id === id),
   kindOf = (i, l) => (i.m.peoples.some((p) => p.lineage === l.id) ? 'people' : l.g.land < 0.5 ? 'sea' : 'land');
 const mine = (q) => q.i === species.i && (species.v ? q.v?.id === species.v.id : q.id === species.id);
-function meet(i, v) {
+// the very one that was touched; if it was busy in a scene that is over, the nearest of its kind
+function chosen() {
+  if (!species) return null;
+  const a = crowd.filter(mine);
+  if (!a.length) return null;
+  const o = species.at,
+    far = (q) =>
+      o ? Math.hypot(cx + (q.x - VW / 2) / z - o.x, cy + (q.y - VH / 2) / z - o.y) : Math.hypot(q.x - VW / 2, q.y - VH / 2),
+    q = (species.one !== undefined && a.find((q) => q.one === species.one)) || a.reduce((b, q) => (far(q) < far(b) ? q : b));
+  species.one = q.one;
+  species.at = { x: cx + (q.x - VW / 2) / z, y: cy + (q.y - VH / 2) / z };
+  return q;
+}
+function meet(i, v, q) {
   reading = null;
-  species = { i, v, follow: !still };
+  species = { i, v, follow: !still, ...pin(q) };
   drawnStory = '';
   guestPage();
   $('story').scrollTop = 0;
@@ -835,9 +849,11 @@ function guestPage() {
   $('story').hidden = false;
   document.body.classList.add('reading');
 }
-function study(i, id) {
+// remembers which one was touched
+const pin = (q) => (q ? { one: q.one, at: { x: cx + (q.x - VW / 2) / z, y: cy + (q.y - VH / 2) / z } } : {});
+function study(i, id, q) {
   reading = null;
-  species = { i, id, follow: !still };
+  species = { i, id, follow: !still, ...pin(q) };
   drawnStory = '';
   page();
   $('story').scrollTop = 0;
@@ -1153,13 +1169,13 @@ function loop(t) {
   if (reading) story();
   if (species) species.v ? guestPage() : page();
   if (species?.follow) {
-    const q = crowd.find(mine),
+    const q = chosen(),
       side = VW > 640 ? 170 : 0;
     if (q)
       tx = {
         x: cx + (q.x - VW / 2 + side) / z,
         y: cy + (q.y - q.h / 2 - VH / 2) / z,
-        z: !species.v && lineOf(species).g.size > 0.5 ? 0.95 : 1.25,
+        z: Math.max(z, 1.05),
       };
     else if (nearest(n) !== species.i) flyToIsland(species.i);
   }
@@ -1170,7 +1186,7 @@ function loop(t) {
       tx = {
         x: cx + (q.x - VW / 2 + side) / z,
         y: cy + (q.y - q.h / 2 - VH / 2) / z,
-        z: Math.max(reading.kind === 'wild' && reading.g.size > 0.5 ? 0.95 : 1.25, 0),
+        z: Math.max(z, 1.05),
       };
     } else {
       const i = islandOf(reading),
@@ -1350,7 +1366,7 @@ cv.onpointerup = (e) => {
       .sort((a, b) => a.d - a.bonus - b.d + b.bonus)[0]?.q;
     if (near) {
       met();
-      return near.p ? read(near.p) : near.v ? meet(near.i, near.v) : study(near.i, near.id);
+      return near.p ? read(near.p) : near.v ? meet(near.i, near.v, near) : study(near.i, near.id, near);
     }
   }
   if (moved <= 5 && z < 0.45) {
