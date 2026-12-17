@@ -59,6 +59,7 @@ let g,
   tk = 0,
   lights = [],
   spots = [],
+  crowd = [],
   snow = 0,
   OX = 0,
   OY = 0,
@@ -1217,6 +1218,8 @@ const bugs = [...Array(38)].map((_, i) => [180 + hs(i, 1) * 1000, 260 + hs(i, 2)
 export const takeLights = () => lights;
 // where the ones with a name are, on the screen: {p, x, y, h}
 export const takeSpots = () => spots;
+// and everybody else: {id of the species, x, y, h}
+export const takeCrowd = () => crowd;
 // where each role spends the day
 const WORK = {
   'lighthouse keeper': ['lighthouse'],
@@ -1245,6 +1248,7 @@ export function beginFrame(night, time) {
   tk = time;
   lights = [];
   spots = [];
+  crowd = [];
 }
 export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
   OX = ox;
@@ -1305,7 +1309,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
       g.scale((vx > 0 ? 1 : -1) * z, z);
       fish(g, q, s, tk * 4 + k * 2);
       g.restore();
-      if (who && !k) spots.push({ p: who, x: OX + x * Z, y: OY + y * Z, h: s * 0.9 * Z });
+      const at = { x: OX + x * Z, y: OY + y * Z, h: s * 0.9 * Z };
+      who && !k ? spots.push({ p: who, ...at }) : crowd.push({ id: l.id, ...at });
     }
   }
   for (const b of w.B)
@@ -1391,10 +1396,10 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
       if (q.land < 0.5 || (P && P.lineage === l.id)) continue;
       const who = cast.find((p) => p.kind === 'wild' && p.line === l.id),
         bg_ = q.size > 0.55,
-        crowd =
+        few =
           Math.min(bg_ ? 3.2 : 6, Math.sqrt(l.pop) * (bg_ ? 0.8 : 0.95)) *
           (P ? cl(1 - act.length * (bg_ ? 0.07 : 0.035), bg_ ? 0 : 0.25, 1) : 1),
-        n = Math.max(who ? 1 : 0, crowd),
+        n = Math.max(who ? 1 : 0, few),
         s = 11 + q.size * (bg_ ? 46 : 26),
         up = q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5;
       for (let k = 0; k < n; k++) {
@@ -1403,7 +1408,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
           m = pace(SP[i], SP[j ?? 0] || SP[i], hs(l.id, k + 60) * 40, (bg_ ? 0.012 : 0.024) + hs(l.id, k + 7) * 0.012, 30);
         if (act.some((b) => b.k !== 'crossing' && Math.abs(b.x - m.x) < 46 && Math.abs(b.y - m.y) < 20)) m.y += 34;
         const z = out(Math.min(1, n - k));
-        if (who && !k) spots.push({ p: who, x: OX + m.x * Z, y: OY + m.y * Z, h: s * (up ? 2.3 : 1.7) * Z });
+        const at = { x: OX + m.x * Z, y: OY + m.y * Z, h: s * (up ? 2.3 : 1.7) * Z };
+        who && !k ? spots.push({ p: who, ...at }) : crowd.push({ id: l.id, ...at });
         A(m.y, () => {
           sh(m.x, m.y, s * 1.05, s * 0.3);
           g.save();
@@ -1477,7 +1483,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = []) {
         }
         const z = out(Math.min(1, n - k)),
           hop = dance ? Math.abs(Math.sin(tk * 4 + k)) * 9 : m.w ? Math.abs(Math.sin(tk * 8 + k)) * 3 : 0;
-        if (who) spots.push({ p: who, x: OX + m.x * Z, y: OY + (m.y - hop) * Z, h: s * 2.4 * Z });
+        const at = { x: OX + m.x * Z, y: OY + (m.y - hop) * Z, h: s * 2.4 * Z };
+        who ? spots.push({ p: who, ...at }) : crowd.push({ id: P.lineage, ...at });
         A(m.y, () => {
           sh(m.x, m.y, s * 0.75, s * 0.24);
           g.save();

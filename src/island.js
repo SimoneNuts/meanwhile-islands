@@ -357,7 +357,7 @@ export class Island {
   }
   dieOut(l) {
     this.L = this.L.filter((o) => o !== l);
-    this.dead.push({ id: l.id, name: l.name, g: l.g, born: l.born, died: this.n, peak: l.peak });
+    this.dead.push({ id: l.id, parent: l.parent, name: l.name, g: l.g, born: l.born, died: this.n, peak: l.peak });
     if (l.peak > 14 || this.n - l.born > 12 * DAY)
       this.say(
         'farewell',

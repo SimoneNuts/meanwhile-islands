@@ -5,6 +5,7 @@ import {
   drawIsland,
   takeLights,
   takeSpots,
+  takeCrowd,
   lookOf,
   ship,
   fish,
@@ -16,6 +17,7 @@ import {
 } from './draw.js';
 import { SEED } from './config.js';
 import { hoursNow as worldNow } from './time.js';
+import { guide, place } from './guide.js';
 import CR from './chronicle.js';
 const $ = (i) => document.getElementById(i),
   cv = $('world'),
@@ -126,7 +128,9 @@ let VW = 0,
   ult = '',
   focused = 0,
   spots = [], // named ones on screen, refreshed at every frame
-  reading = null; // the one whose story is open
+  crowd = [], // everybody else
+  reading = null, // the one whose story is open
+  species = null; // or the creature whose page is open: {i, id}
 const centreOf = (i) => [i.x + 680, i.y + 500],
   known = (n) => w.I.filter((i) => i.seen >= 0 && i.seen <= n);
 const resize = () => {
@@ -280,10 +284,13 @@ function whale(f, i, n) {
 // small name tags, near enough to read them; the one being followed always has one
 function tags() {
   const placed = [];
-  const all = [...spots].sort((a, b) => (b.p === reading) - (a.p === reading) || b.y - a.y);
+  const one = species && crowd.find((q) => q.i === species.i && q.id === species.id);
+  const all = [...spots, ...(one ? [{ ...one, p: { name: lineOf(species).name } }] : [])].sort(
+    (a, b) => (b.p === reading || !b.p.id) - (a.p === reading || !a.p.id) || b.y - a.y,
+  );
   g.textAlign = 'center';
   for (const q of all) {
-    const me = q.p === reading;
+    const me = q.p === reading || !q.p.id;
     if (!me && z < 0.7) continue;
     const size = me ? 16 : 13.5;
     g.font = `600 ${size}px Fredoka,"Trebuchet MS",sans-serif`;
@@ -305,6 +312,7 @@ function tags() {
 }
 function paint(n) {
   spots = [];
+  crowd = [];
   const t = still ? 1000 : (Date.now() / 1000) % 864000,
     L = [],
     W2 = VW / 2,
@@ -389,12 +397,19 @@ function paint(n) {
       const [x, y] = tr(i.x, i.y);
       if (i.seen < 0 || i.seen > n) return;
       const v = stateAt(i, n);
-      if ((reading && islandOf(reading) === i) || (z > 0.4 && !film) || z > 0.5 || (vis.length < 2 && z > 0.3)) {
+      if (
+        (reading && islandOf(reading) === i) ||
+        species?.i === i ||
+        (z > 0.4 && !film) ||
+        z > 0.5 ||
+        (vis.length < 2 && z > 0.3)
+      ) {
         g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
         beginFrame(N, t);
         drawIsland(g, v, i.geo, n, x, y, z, i.lives.cast(n));
         L.push(...takeLights());
         spots.push(...takeSpots());
+        crowd.push(...takeCrowd().map((q) => ({ ...q, i })));
       } else {
         let p = thumbs.get(i.k);
         if (!p) {
@@ -703,6 +718,7 @@ const what = (p) => {
 const link = (p) => `<button class="kin" data-p="${p.id}">${esc(p.name)}</button>`;
 let drawnStory = '';
 function read(p, follow = true) {
+  species = null;
   reading = p;
   reading.follow = follow && !still;
   drawnStory = '';
@@ -711,6 +727,7 @@ function read(p, follow = true) {
 }
 function closeStory() {
   reading = null;
+  species = null;
   $('story').hidden = true;
   document.body.classList.remove('reading');
 }
@@ -734,6 +751,7 @@ function story() {
       .filter(Boolean)
       .map((t) => `<p>${t}</p>`)
       .join('');
+  $('story').classList.remove('creature');
   $('story-face').replaceChildren(face(p));
   $('story-name').textContent = p.name;
   $('story-what').textContent = `${what(p)}, ${islandName(i.k)}`;
@@ -768,6 +786,71 @@ function story() {
           p.follow = !still;
         }),
     );
+  $('story').hidden = false;
+  document.body.classList.add('reading');
+}
+// ---------- the field guide ----------
+const lineOf = ({ i, id }) => i.m.L.find((l) => l.id === id) || i.m.dead.find((l) => l.id === id),
+  kindOf = (i, l) => (i.m.peoples.some((p) => p.lineage === l.id) ? 'people' : l.g.land < 0.5 ? 'sea' : 'land');
+function study(i, id) {
+  reading = null;
+  species = { i, id, follow: !still };
+  drawnStory = '';
+  page();
+  $('story').scrollTop = 0;
+}
+function page() {
+  const { i, id } = species,
+    l = lineOf(species);
+  if (!l) return closeStory();
+  const m = i.m,
+    P = m.peoples.find((p) => p.lineage === id),
+    n = Math.round(P?.alive ? P.pop : l.pop || 0),
+    key = [i.k, id, n, l.died, dayOf(w.n)].join();
+  if (key === drawnStory) return;
+  drawnStory = key;
+  const G = guide(l, m.L, P),
+    all = [...m.L, ...m.dead],
+    go = (o) => `<button class="kin" data-s="${o.id}">${esc(o.name)}</button>`,
+    names = (a) => a.slice(0, 4).map(go).join(', ') + (a.length > 4 ? ' and others' : ''),
+    from = all.find((o) => o.id === l.parent),
+    became = all.filter((o) => o.parent === id),
+    before = stateAt(i, Math.max(l.born, w.n - 5 * DAY)).L.find((o) => o.id === id)?.pop || l.pop,
+    trend = l.died
+      ? ''
+      : l.pop < 5
+        ? ', very few left'
+        : l.pop > before * 1.12
+          ? ', and growing'
+          : l.pop < before * 0.88
+            ? ', and fading'
+            : '',
+    known = i.lives.cast().filter((p) => p.line === id),
+    rows = [
+      ['Eats', [esc(G.eats.text), names(G.eats.who)].filter(Boolean).join(', and ')],
+      ['Hides from', G.enemies.length ? names(G.enemies) : l.died ? '' : 'nobody'],
+      ['Size', G.size],
+      ['Has', esc(G.body)],
+      ['Mind', G.mind],
+      ['Comes from', from ? go(from) : l.ai ? 'nobody knows' : 'the beginning'],
+      ['Became', names(became)],
+      ['You may know', known.map(link).join(', ')],
+    ].filter((r) => r[1]);
+  $('story').classList.add('creature');
+  $('story-face').replaceChildren(portrait(l.g, kindOf(i, l)));
+  $('story-name').textContent = l.name;
+  $('story-what').innerHTML =
+    `<span class="diet ${G.diet.toLowerCase()}">${G.diet}</span> ${esc(P?.alive ? 'the people' : place(l.g))}`;
+  $('story-age').textContent = l.died
+    ? `Day ${dayOf(l.born)} to day ${dayOf(l.died)}. Gone now.`
+    : `${n} of them${trend}. Here since day ${dayOf(l.born)}.`;
+  $('story-trait').textContent = G.note;
+  $('story-want').hidden = true;
+  $('story-diary').innerHTML = '';
+  $('story-kin').innerHTML = `<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  $('story-kin')
+    .querySelectorAll('button')
+    .forEach((b) => (b.onclick = () => (b.dataset.s ? study(i, +b.dataset.s) : read(i.lives.get(+b.dataset.p)))));
   $('story').hidden = false;
   document.body.classList.add('reading');
 }
@@ -825,30 +908,54 @@ function renderHeader(n) {
   $('today').hidden = live;
   if (focused !== i.k) {
     focused = i.k;
+    old = 0;
     if (!film) renderCards();
   }
 }
+let old = 0; // how many of the vanished ones are on the page
+$('more-extinct').onclick = () => {
+  old += 12;
+  renderCards();
+};
 function renderCards() {
   const i = w.I[focused],
     m = i.m,
     P = m.people;
   renderCast();
   $('living-title').textContent = `Who lives on ${islandName(i.k)}`;
+  const card = (l) => {
+    const p = P && P.lineage === l.id,
+      b = document.createElement('button');
+    b.className = 'beast';
+    b.append(
+      fig(
+        portrait(l.g, kindOf(i, l)),
+        l.name,
+        l.died
+          ? `until day ${dayOf(l.died)}`
+          : p
+            ? `the people, ${Math.round(P.pop)} of them`
+            : `${place(l.g)}, ${plural(Math.max(1, Math.round((w.n - l.born) / DAY)))}`,
+      ),
+    );
+    b.onclick = () => {
+      if (!l.died && (browsing || film)) goTo(hoursNow());
+      if (l.died) goTo(Math.max(l.born + 2, l.died - DAY)); // the last day they were here
+      study(i, l.id);
+      cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    };
+    return b;
+  };
   $('living').replaceChildren(
     ...m.L.filter((l) => l.pop > 2)
       .sort((a, b) => (P?.lineage === b.id) - (P?.lineage === a.id) || b.pop - a.pop)
       .slice(0, 9)
-      .map((l) => {
-        const p = P && P.lineage === l.id;
-        return fig(
-          portrait(l.g, p ? 'people' : l.g.land < 0.5 ? 'sea' : 'land'),
-          l.name,
-          p
-            ? `the people, ${Math.round(P.pop)} of them`
-            : `${l.g.land < 0.5 ? 'in the sea' : l.g.size > 0.55 ? 'giants' : l.g.diet > 0.5 ? 'hunters' : 'in the grass'}, ${plural(Math.max(1, Math.round((w.n - l.born) / DAY)))}`,
-        );
-      }),
+      .map(card),
   );
+  const past = [...m.dead].filter((l) => l.died - l.born > 3 * DAY).reverse();
+  $('extinct').replaceChildren(...past.slice(0, old).map(card));
+  $('more-extinct').hidden = past.length <= old;
+  $('more-extinct').textContent = old ? 'Show more' : `Once lived here (${past.length})`;
   const V = m.peoples
     .flatMap((p) => (p.inventions || []).map((v) => ({ v, p })))
     .slice(-6)
@@ -999,6 +1106,18 @@ function loop(t) {
     }
   } else if (browsing) n = now;
   if (reading) story();
+  if (species) page();
+  if (species?.follow) {
+    const q = crowd.find((q) => q.i === species.i && q.id === species.id),
+      side = VW > 640 ? 170 : 0;
+    if (q)
+      tx = {
+        x: cx + (q.x - VW / 2 + side) / z,
+        y: cy + (q.y - q.h / 2 - VH / 2) / z,
+        z: lineOf(species).g.size > 0.5 ? 0.95 : 1.25,
+      };
+    else if (nearest(n) !== species.i) flyToIsland(species.i);
+  }
   if (reading?.follow) {
     const q = spots.find((q) => q.p === reading);
     if (q) {
@@ -1035,6 +1154,10 @@ function loop(t) {
   }
   requestAnimationFrame(loop);
 }
+const unfollow = () => {
+  if (reading) reading.follow = false;
+  if (species) species.follow = false;
+};
 const fingers = new Map();
 let moved = 0,
   pd = 0;
@@ -1058,7 +1181,7 @@ cv.onpointermove = (e) => {
       cx -= (p.x - o.x) / z;
       cy -= (p.y - o.y) / z;
       tx = null;
-      if (reading) reading.follow = false;
+      unfollow();
     }
   }
   fingers.set(e.pointerId, p);
@@ -1075,14 +1198,15 @@ cv.onpointerup = (e) => {
   fingers.delete(e.pointerId);
   pd = 0;
   if (moved <= 5) {
-    const near = spots
-      .map((q) => ({ q, d: Math.hypot(q.x - p.x, q.y - q.h / 2 - p.y) }))
-      .filter((o) => o.d < Math.max(24, o.q.h * 0.6))
-      .sort((a, b) => a.d - b.d)[0];
-    if (near && (z >= 0.25 || near.d < 16)) {
-      read(near.q.p);
-      return;
-    }
+    const hit = (a, least) =>
+      a
+        .map((q) => ({ q, d: Math.hypot(q.x - p.x, q.y - q.h / 2 - p.y) }))
+        .filter((o) => o.d < Math.max(least, o.q.h * 0.6))
+        .sort((a, b) => a.d - b.d)[0]?.q;
+    const named = hit(spots, 22);
+    if (named) return read(named.p);
+    const other = z > 0.4 && hit(crowd, 18);
+    if (other) return study(other.i, other.id);
   }
   if (moved <= 5 && z < 0.45) {
     const X = cx + (p.x - VW / 2) / z,
@@ -1118,9 +1242,6 @@ cv.onkeydown = (e) => {
     m();
   }
 };
-const unfollow = () => {
-  if (reading) reading.follow = false;
-};
 $('zoom-in').onclick = () => unfollow() || flyTo({ x: cx, y: cy, z: Math.min(2.2, (tx?.z || z) * 1.6) });
 $('zoom-out').onclick = () => unfollow() || flyTo({ x: cx, y: cy, z: Math.max(0.07, (tx?.z || z) / 1.6) });
 resize();
@@ -1145,6 +1266,10 @@ globalThis.__a = {
   fit,
   known,
   read,
+  study,
+  get crowd() {
+    return crowd;
+  },
   get spots() {
     return spots;
   },
