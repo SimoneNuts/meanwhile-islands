@@ -630,15 +630,16 @@ function renderHeader(n) {
     live = !film && !browsing,
     v = stateAt(i, n),
     e = E.filter((e) => e.n <= n && e.i === i.k).pop(),
-    k = [i.k, v.era || i.m.era(), dayOf(n), e?.t, live, N > 0.6].join();
+    era = typeof v.era === 'string' ? v.era : i.m.era(), // snapshots keep the name, the live island computes it
+    k = [i.k, era, dayOf(n), e?.t, live, N > 0.6].join();
   if (k === ult) return;
   ult = k;
   $('place').textContent = islandName(i.k);
-  $('era').textContent = live ? i.m.era() : v.era;
+  $('era').textContent = era;
   $('day').textContent = `Day ${dayOf(n)}${live ? ', right now' : ''}`;
   $('line').textContent = live ? statusLine(i, n) : e ? e.t + '. ' + e.x : '';
   $('today').hidden = live;
-  $('replay').hidden = !!film;
+  $('replay').hidden = !!film || w.n < 2 * DAY;
   if (focused !== i.k) {
     focused = i.k;
     if (!film) renderCards();
@@ -725,9 +726,10 @@ const goTo = (n) => {
     ult = '';
   };
 $('timeline').oninput = (e) => goTo((e.target.value / 1000) * w.n);
+const filmSeconds = () => Math.min(80, 12 + w.n / DAY); // a young world has a short film
 $('replay').onclick = () => {
   flyToIsland(w.I[0]);
-  playFrom(0, 80);
+  playFrom(0, filmSeconds());
 };
 $('today').onclick = () => goTo(hoursNow());
 let lastSeen = 0;
@@ -905,7 +907,7 @@ flyToIsland(w.I[0], true);
 N = nightAt(hour());
 renderList();
 renderCards();
-if (!lastSeen && !still) playFrom(0, 80);
+if (!lastSeen && !still && w.n >= 2 * DAY) playFrom(0, filmSeconds());
 markSeen();
 requestAnimationFrame(loop);
 globalThis.__a = {
