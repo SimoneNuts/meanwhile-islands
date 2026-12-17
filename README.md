@@ -29,7 +29,7 @@ The small things are shared too. Who crosses the field, who drinks at the river,
 
 ## Time
 
-Deep time runs fast, history runs slow. The first three hours were a sprint through two weeks of bare rock. After that, one of our hours is a whole day of theirs. Then their time slows down, and after two months their days are our days. The curve is in [`src/time.js`](src/time.js).
+Deep time runs fast, history runs slow. The first three hours were a sprint through two weeks of bare rock. For the first days, half an hour of ours is a whole day of theirs. Then their time slows down, and after two months their days are our days. The curve is in [`src/time.js`](src/time.js).
 
 ## Nobody told them about fire
 

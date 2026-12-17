@@ -1,6 +1,6 @@
 // Deep time runs fast, history runs slow.
 // The first three hours are a sprint: two weeks of bare rock, until something is about to leave the water.
-// After that one of our hours is a whole day of theirs.
+// After that one of our hours is a whole day of theirs, and from the first evening half an hour is enough.
 // Then their time slows down, first quickly, then gently, until day 60. From there on, their days are our days.
 import { EPOCH } from './config.js';
 
@@ -9,8 +9,10 @@ const PACE = [
   [0, 112],
   [0.125, 112],
   [0.13, 24],
-  [2, 24],
-  [7, 4],
+  [0.25, 24],
+  [0.26, 48],
+  [4, 48],
+  [14, 6],
   [60, 1],
 ];
 

@@ -14,8 +14,21 @@ export function paths(geo, spots, reach) {
   if (o && o.spots === spots) return o;
   const h = geo.hill,
     n = spots.length,
+    R = (geo.riv || []).flatMap((b) =>
+      Array.from({ length: 16 }, (_, i) => {
+        const u = i / 15,
+          v = 1 - u,
+          f = (k) => v * v * v * b[k] + 3 * u * v * v * b[k + 2] + 3 * u * u * v * b[k + 4] + u * u * u * b[k + 6];
+        return [f(0), f(1)];
+      }),
+    ),
     clear = (a, b) => {
       if (a[2] !== b[2]) return false;
+      for (let i = 1; i < 10 && R.length; i++) {
+        const x = a[0] + ((b[0] - a[0]) * i) / 10,
+          y = a[1] + ((b[1] - a[1]) * i) / 10;
+        if (R.some((q) => Math.abs(q[0] - x) < 25 && Math.abs(q[1] - y) < 25)) return false;
+      }
       if (!h) return true;
       for (let i = 1; i < 8; i++) {
         const x = a[0] + ((b[0] - a[0]) * i) / 8,
@@ -101,7 +114,10 @@ export function wander(map, id, k, t, every, speed, range) {
   }
   const T = t + hs(id, k + 60) * every,
     at = (n) => pool[(hs(id * 131 + k, n) * pool.length) | 0],
-    point = (i, n) => [spots[i][0] + (hs(k + id, n) - 0.5) * 22, spots[i][1] + (hs(n, k + id) - 0.5) * 14],
+    point = (i, n) =>
+      spots[i][4]
+        ? [spots[i][0], spots[i][1]]
+        : [spots[i][0] + (hs(k + id, n) - 0.5) * 22, spots[i][1] + (hs(n, k + id) - 0.5) * 14],
     m = slot(
       T,
       every,
@@ -123,6 +139,8 @@ export function wander(map, id, k, t, every, speed, range) {
 }
 // nobody stands inside somebody else: those too close take half a step aside
 export function apart(L) {
+  // those who are drinking stay where they are: behind them there is room, in front there is the river
+  const held = (o) => o.fixed || (o.sp?.[4] && !o.m.w);
   for (let q = 0; q < 2; q++)
     for (let i = 0; i < L.length; i++)
       for (let j = i + 1; j < L.length; j++) {
@@ -133,17 +151,17 @@ export function apart(L) {
           dy = (b.y - a.y) * 2.2,
           d = Math.hypot(dx, dy);
         if (d >= R) continue;
-        if ((a.fixed && b.fixed) || ((a.kid || b.kid) && a.l && a.l === b.l)) continue; // a little one may stay close
+        if ((held(a) && held(b)) || ((a.kid || b.kid) && a.l && a.l === b.l)) continue; // a little one may stay close
         // those who stand still make room; those who walk pass by, without being thrown from one side to the other
         const rest = (o) => (o.fixed ? 1 : o.m.s === undefined ? 1 : o.m.w ? 0 : Math.min(1, o.m.s / 3, o.m.left / 3)),
           c = Math.min(rest(a), rest(b)),
           soft = Math.min(1, d / (R * 0.6)),
-          f = ((R - d) / (a.fixed || b.fixed ? 1 : 2) / (d || 1)) * (c + (1 - c) * soft * 0.12);
-        if (!a.fixed) {
+          f = ((R - d) / (held(a) || held(b) ? 1 : 2) / (d || 1)) * (c + (1 - c) * soft * 0.12);
+        if (!held(a)) {
           a.x -= dx * f;
           a.y -= (dy * f) / 2.2;
         }
-        if (!b.fixed) {
+        if (!held(b)) {
           b.x += dx * f;
           b.y += (dy * f) / 2.2;
         }

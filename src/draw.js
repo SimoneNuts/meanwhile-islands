@@ -474,6 +474,25 @@ function tree(x, y, r, v, t) {
   el(x + sw, y - s * 1.35, s * 0.86, s * 0.78, c[0]);
   el(x - s * 0.14 + sw, y - s * 1.5, s * 0.7, s * 0.62, c[1]);
   el(x - s * 0.28 + sw * 1.3, y - s * 1.68, s * 0.36, s * 0.28, c[2]);
+  // on some trees there is fruit: it grows, ripens and falls, in about six minutes
+  if (v < 2 && t > 4 && snow < 0.2 && BIOME !== 'jungle' && hs(x | 0, y | 0) < 0.4) {
+    const u = (tk / 370 + hs(x | 0, 9)) % 1,
+      ripe = ['#cfd98a', '#f0c46a', '#d9664f'][Math.min(2, (u * 4.2) | 0)];
+    for (let i = 0; i < 5; i++) {
+      const a = (hs(i, x | 0) - 0.5) * 1.1,
+        b = hs(x | 0, i + 4) * 0.8,
+        f = cl((u - 0.62 - i * 0.03) * 34),
+        gone = cl((u - 0.9) * 12);
+      if (gone < 1)
+        el(
+          x + a * s + sw * (1 - f),
+          y - s * (1.1 + b) * (1 - f * f) + f * (4 + i),
+          s * 0.1 * Math.min(1, u * 3.4) * (1 - gone),
+          s * 0.1 * Math.min(1, u * 3.4) * (1 - gone),
+          ripe,
+        );
+    }
+  }
   if (v === 4 && snow < 0.2)
     for (const [a, d] of [
       [-0.4, -1.2],
@@ -561,6 +580,15 @@ export function beast(ctx, q, s, ph, walk, o = {}) {
     g.quadraticCurveTo(L * 1.05, by - bh * 0.1, L * 0.8, by + bh * 0.45);
     g.fill();
   }
+  // whatever the head is doing, there is a neck
+  if (dip)
+    ln(
+      c,
+      hr * 1.25,
+      [L * 0.55, by - bh * 0.15],
+      [(L * 0.55 + hxx) / 2 + hr * 0.2, (by + hy) / 2 - hr * 0.15],
+      [hxx - hr * 0.1, hy],
+    );
   el(0, by, L, bh, c);
   el(s * 0.08, by + bh * 0.35, L * 0.72, bh * 0.5, lt);
   if (q.armor > 0.4)
@@ -666,6 +694,13 @@ export function folk(ctx, q, s, ph, walk, o = {}) {
   else if (o.j === 'lantern') {
     ln(C.wood2, s * 0.12, [s * 0.82, 0], [s * 0.82, -s * 2.1]);
     el(s * 0.82, -s * 2.2, s * 0.2, s * 0.24, N > 0.3 ? '#ffe08f' : '#fbeecb');
+  } else if (o.j === 'leaf') {
+    ln('#7fa25c', s * 0.1, [s * 0.6, -s * 0.8], [s * 0.2, -s * 2.5]);
+    g.fillStyle = '#8fb96a';
+    g.beginPath();
+    g.ellipse(s * 0.1, -s * 2.45, s * 1.05, s * 0.42, -0.08, Math.PI, 0);
+    g.fill();
+    ln('#6f9a55', s * 0.06, [s * 0.1, -s * 2.84], [s * 0.1, -s * 2.46]);
   } else if (o.j === 'rod') {
     const a = Math.sin(tk * 1.3 + s) * 0.06;
     ln(C.wood2, s * 0.1, [s * 0.6, -s * 0.7], [s * 2.5, -s * (2.2 + a)]);
@@ -1757,11 +1792,10 @@ const bits = (x, y, c, n, sp, up, seed = 0) => {
 // what animals do when they get where they were going
 function animal({ l, q, s, k, up, bg_, m, x, y, z, kid, sp }, geo, w) {
   const D = m.dice || (() => 0.5),
-    water = geo.riv && sp && sp[3] < (bg_ ? 170 : 112),
+    water = sp && sp[4], // only on the bank
     tree = w.tree > 0.3,
     can = kid ? ['hop', 'hop', 'graze', 'roll', 'look'] : ['graze', 'graze', 'look', 'shake', 'call'];
   if (!kid) {
-    if (water) can.push('drink', 'drink', 'drink');
     if (N > 0.5) can.push('sleep', 'sleep', 'sleep', 'sleep', 'sleep', 'sleep');
     else can.push('sleep');
     if (bg_) can.push('stomp');
@@ -1769,7 +1803,7 @@ function animal({ l, q, s, k, up, bg_, m, x, y, z, kid, sp }, geo, w) {
     if (bg_ && tree) can.push('browse', 'browse', 'browse');
     if (q.diet > 0.5) can.push('sniff', 'sniff', 'sniff');
   }
-  const what = m.w ? 'walk' : can[(D(1) * can.length) | 0],
+  const what = m.w ? 'walk' : water ? (kid ? 'look' : 'drink') : can[(D(1) * can.length) | 0],
     soft = m.w ? 0 : Math.min(1, m.s * 1.6, m.left * 1.6); // into it and out of it, gently
   let d = m.d,
     Y = y,
@@ -1777,6 +1811,7 @@ function animal({ l, q, s, k, up, bg_, m, x, y, z, kid, sp }, geo, w) {
     tilt = 0,
     dip = 0,
     X = x;
+  if (water && !m.w) d = sp[6];
   const bite = Math.sin(tk * 3 + k) * 0.06;
   if (what === 'graze' || what === 'drink' || what === 'dig' || what === 'sniff') dip = soft * (0.94 + bite);
   else if (what === 'browse') dip = -soft * (1 + bite * 3);
@@ -1809,7 +1844,7 @@ function animal({ l, q, s, k, up, bg_, m, x, y, z, kid, sp }, geo, w) {
       g.strokeStyle = '#eef8f0';
       g.lineWidth = 2;
       g.beginPath();
-      g.ellipse(hx + d * 5, y + 3, 5 + u * 15, 2 + u * 5, 0, 0, T);
+      g.ellipse(sp[5] - d * 7, y - 1, 3 + u * 12, 1.5 + u * 4, 0, 0, T);
       g.stroke();
       g.globalAlpha = 1;
     }
@@ -1818,6 +1853,100 @@ function animal({ l, q, s, k, up, bg_, m, x, y, z, kid, sp }, geo, w) {
   else if (what === 'call' && m.s % 5 < 2.4) bubble(hx, top - Math.sin(tk * 2) * 2, '♪', soft);
   else if (what === 'sniff' && m.s % 6 < 2) bubble(hx, top, '?', soft);
   else if (what === 'stomp' && Math.sin(tk * 2.4) < -0.6) bits(x, y, sc('#c9b18a'), 6, s * 1.4, 10, k);
+}
+// Weather of a few minutes, on top of the climate: a shower every now and then, puddles that dry, sometimes a rainbow.
+// Every 22 minutes, on each island at its own time.
+const rainOn = (geo, w) => {
+  if (geo.b === 'desert' || w.snow > 0.2 || w.moss < 0.25) return { rain: 0, wet: 0, bow: 0 };
+  const t = tk + geo.k * 517 + 300,
+    n = Math.floor(t / 1320),
+    s = t - n * 1320,
+    long = 110 + hs(n, geo.k + 5) * 120;
+  return {
+    rain: hs(n, geo.k) < 0.8 ? cl(s / 14) * cl((long - s) / 18) : 0,
+    wet: hs(n, geo.k) < 0.8 ? cl(s / 70) * cl((long + 260 - s) / 200) : 0,
+    bow: hs(n, geo.k) < 0.55 ? cl((s - long + 12) / 25) * cl((long + 120 - s) / 40) : 0,
+    n,
+  };
+};
+function puddles(geo, { wet, rain, n }) {
+  if (wet <= 0) return;
+  for (let i = 0; i < 9; i++) {
+    const p = geo.SP[(hs(i, n) * geo.SP.length) | 0],
+      z = wet * (0.6 + hs(n, i) * 0.7);
+    if (!p) return;
+    const x = p[0] + 18,
+      y = p[1] + 10;
+    g.globalAlpha = 0.5 * Math.min(1, wet * 2);
+    el(x, y, 26 * z, 8 * z, '#8fc3c6');
+    el(x - 5 * z, y - 2 * z, 11 * z, 2.6 * z, '#d5eeea');
+    if (rain > 0) {
+      const u = (tk * 1.6 + i * 0.37) % 1;
+      g.globalAlpha = (1 - u) * 0.8 * rain;
+      g.strokeStyle = '#eef8f0';
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.ellipse(x, y, 4 + u * 15 * z, 1.5 + u * 5 * z, 0, 0, T);
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+}
+function shower(geo, { rain, bow }) {
+  if (bow > 0 && N < 0.5) {
+    g.lineWidth = 9;
+    g.lineCap = 'butt';
+    ['#e8938a', '#f0b98a', '#f4dd9a', '#a9cf9d', '#93c3d6', '#b9a8d6'].forEach((c, i) => {
+      g.globalAlpha = bow * 0.34;
+      g.strokeStyle = c;
+      g.beginPath();
+      g.arc(700, 640, 520 * geo.s - i * 9, Math.PI * 1.08, Math.PI * 1.92);
+      g.stroke();
+    });
+  }
+  if (rain > 0) {
+    g.globalAlpha = rain * 0.09;
+    g.fillStyle = '#3f5560';
+    g.beginPath();
+    g.ellipse(680, 500, 700 * geo.s, 480 * geo.s, 0, 0, T);
+    g.fill();
+    g.globalAlpha = rain * 0.72;
+    g.strokeStyle = '#eef8f8';
+    g.lineWidth = 2.2;
+    g.beginPath();
+    for (let i = 0; i < 170; i++) {
+      const u = (tk * (1.5 + hs(i, 3) * 0.5) + hs(i, 4)) % 1,
+        x = 40 + hs(i, 1) * 1280,
+        y = 60 + hs(i, 2) * 760 + u * 150;
+      g.moveTo(x - u * 22, y);
+      g.lineTo(x - u * 22 - 3, y + 17);
+    }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+// flowers that open and close, in ten minutes
+function patches(geo, w) {
+  if (w.flow < 0.15 || snow > 0.25) return;
+  const n = Math.min(14, w.flow * 18);
+  for (let i = 0; i < n; i++) {
+    const t = tk / 600 + hs(i, 31),
+      k = Math.floor(t),
+      u = t - k,
+      p = geo.SP[(hs(i + k * 7, geo.k + 3) * geo.SP.length) | 0];
+    if (!p) return;
+    const z = ease(Math.min(1, u * 5, (1 - u) * 7)),
+      c = ['#f3b6ae', '#f6d27a', '#fff4dc', '#c9b6dc', '#e58fa2'][(hs(k, i) * 5) | 0];
+    for (let q = 0; q < 5; q++) {
+      const x = p[0] - 34 + hs(q, i + k) * 46,
+        y = p[1] + 14 + hs(i + k, q) * 20,
+        f = z * (0.75 + hs(q + i, k) * 0.5);
+      ln('#7fa25c', 1.8, [x, y], [x + Math.sin(tk + x) * 1.2, y - 12 * f]);
+      for (let a = 0; a < 4; a++)
+        el(x + Math.cos(a * 1.57 + 0.4) * 3.4 * f, y - 13 * f + Math.sin(a * 1.57 + 0.4) * 2.8 * f, 2.7 * f, 2.3 * f, c);
+      el(x, y - 13 * f, 1.6 * f, 1.5 * f, '#e9a94f');
+    }
+  }
 }
 // birds, butterflies, waves, the shadows of clouds: what moves even when nobody does
 const streams = new WeakMap();
@@ -2302,6 +2431,24 @@ function roomy(geo, w, wide = 0) {
   rooms.set(slot, { key, geo, a });
   return a;
 }
+// where one can drink: on the bank, with the head over the water. The seventh number is where the water is
+const banks = new Map();
+function withBanks(geo, spots, off) {
+  if (!geo.riv || !spots.length) return spots;
+  const key = `${geo.k}:${off}`,
+    o = banks.get(key);
+  if (o?.spots === spots) return o.a;
+  const R = riverPoints(geo),
+    a = [...spots];
+  for (let i = 8; i < R.length - 14; i += 9) {
+    const [x, y] = R[i],
+      steep = Math.abs(R[i + 2][1] - R[i - 2][1]) > Math.abs(R[i + 2][0] - R[i - 2][0]) * 1.2;
+    if (!steep || (geo.br && Math.abs(y - geo.br[1]) < 70)) continue;
+    for (const side of [0, 1]) a.push([Math.round(x + (side ? off : -off)), Math.round(y + 3), side, off, 1, x, side ? -1 : 1]);
+  }
+  banks.set(key, { spots, a });
+  return a;
+}
 const vicini = new Map(),
   near = (SP) => {
     let v = vicini.get(SP);
@@ -2444,6 +2591,9 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     g.globalAlpha = 1;
   }
   ambience(geo, w);
+  const sky = rainOn(geo, w);
+  puddles(geo, sky);
+  patches(geo, w);
   const O = [],
     A = (y, f) => O.push([y, f]),
     P = w.peoples.find((p) => p.alive),
@@ -2576,7 +2726,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
         n = Math.max(who ? 1 : 0, few),
         s = (11 + q.size * (bg_ ? 46 : 26)) * ALIVE,
         up = q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5,
-        map = bg_ ? paths(geo, WIDE, 360) : paths(geo, SP, 190),
+        map = bg_ ? paths(geo, withBanks(geo, WIDE, 30 + Math.round(s / 5) * 4.5), 360) : paths(geo, withBanks(geo, SP, 36), 190),
         speed = bg_ ? 30 : 34 + (1 - q.size) * 26,
         every = bg_ ? 30 : 21 + hs(l.id, 3) * 6;
       for (let k = 0; k < n; k++) {
@@ -2715,6 +2865,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
           }
         }
         if (j === '' && S.lanterns && k % 8 === 7) j = 'lantern';
+        if (sky.rain > 0.3 && !j && k % 5 !== 2) j = 'leaf'; // and one in five likes it
         crowdOf.push({ who, look, r, child, s, m, j, what, dance, k, x: m.x, y: m.y, r_: r, z: 1 });
       }
       for (const a of crowdOf) a.r = a.s * 0.8;
@@ -2765,7 +2916,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   for (const v of guests) welcomeGuests(A, v, w, geo, P, SP, now);
   O.sort((a, b) => a[0] - b[0]);
   for (const o of O) o[1]();
-  above(geo, w);
+  shower(geo, sky);
+  if (sky.rain < 0.5) above(geo, w);
   if (P && P.knows.boats && dk && prog(dk) >= 1) {
     const [X, Y] = geo.dock;
     boat(X + 125, Y + 138, C.roof);

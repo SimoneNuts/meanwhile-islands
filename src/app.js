@@ -23,7 +23,7 @@ import { hoursNow as worldNow, paceNow, setClock, wall } from './time.js';
 import { saved } from './save.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
-import { dice, listen, pages, tell } from './news.js';
+import { dice, listen, outdated, pages, tell } from './news.js';
 const $ = (i) => document.getElementById(i),
   cv = $('world'),
   g = cv.getContext('2d'),
@@ -1343,11 +1343,13 @@ function promise() {
 }
 const pace = () => {
   const v = paceNow();
-  return v > 18
-    ? 'an hour here is a whole day there'
-    : v > 1.5
-      ? `a day here is ${Math.round(v)} days there`
-      : 'a day here is a day there';
+  return v > 36
+    ? 'half an hour here is a whole day there'
+    : v > 18
+      ? 'an hour here is a whole day there'
+      : v > 1.5
+        ? `a day here is ${Math.round(v)} days there`
+        : 'a day here is a day there';
 };
 const welcome = (open) => {
   $('welcome').hidden = !open;
@@ -1494,7 +1496,7 @@ document.body.classList.remove('waking');
 // the time again, after a sleep and now and then. If this device had run ahead, the page starts over from the right hour
 const again = async () => {
   await Promise.all([setClock(), listen()]);
-  if (!tell(w, byHour) || worldNow() < w.n - 2) location.reload();
+  if (outdated || !tell(w, byHour) || worldNow() < w.n - 2) location.reload();
 };
 setInterval(again, 6e5);
 document.addEventListener('visibilitychange', () => document.hidden || again());

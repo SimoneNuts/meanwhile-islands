@@ -3,13 +3,15 @@
 import CR, { DICE } from './chronicle.js';
 
 export let pages = CR,
-  dice = DICE;
+  dice = DICE,
+  outdated = false; // has the page itself changed while this one was open?
 const hours = (a) => a.map((o) => o.hour).join();
 export async function listen() {
   try {
     const a = await fetch(`news.json?${Math.random()}`, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
     if (!a.ok) return;
     const o = await a.json();
+    outdated = !!o.build && o.build !== BUILD;
     if (!Array.isArray(o.pages) || !Array.isArray(o.dice) || o.dice.length < dice.length) return; // older than ours
     pages = o.pages;
     dice = o.dice;

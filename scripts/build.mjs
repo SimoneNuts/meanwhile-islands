@@ -17,7 +17,16 @@ fs.writeFileSync(
 // the save: the world as it was ten of its days ago, so that the page has a little past of its own
 fs.rmSync(at('dist'), { recursive: true, force: true });
 fs.mkdirSync(at('dist'), { recursive: true });
-fs.writeFileSync(at('dist/news.json'), JSON.stringify({ pages: readAll(), dice }));
+// the rules of the world, in one word: a page left open knows when they are no longer its own
+const rules = fs
+  .readdirSync(at('src'))
+  .filter((f) => f.endsWith('.js') && f !== 'chronicle.js')
+  .sort();
+const id = createHash('sha1')
+  .update(rules.map((f) => fs.readFileSync(at('src/' + f), 'utf8')).join(''))
+  .digest('hex')
+  .slice(0, 10);
+fs.writeFileSync(at('dist/news.json'), JSON.stringify({ pages: readAll(), dice, build: id }));
 let save = '';
 const until = nowHour() - 10 * DAY;
 if (until > 0) {
@@ -32,7 +41,7 @@ fs.writeFileSync(at('dist/clock.txt'), 'The page only wants the time you send th
 
 const out = await build({
   entryPoints: [at('src/main.js').pathname],
-  define: { SAVE_FILE: JSON.stringify(save) },
+  define: { SAVE_FILE: JSON.stringify(save), BUILD: JSON.stringify(id) },
   bundle: true,
   minify: true,
   format: 'iife',
