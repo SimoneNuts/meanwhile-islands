@@ -649,7 +649,9 @@ function statusLine(i, n) {
       : 'A quiet day.'
     : m.L.every((l) => l.g.land < 0.5)
       ? 'Only fish, for now.'
-      : 'Animals everywhere. No people yet.';
+      : m.L.filter((l) => l.g.land > 0.5).length < 3
+        ? 'The first animals on land. No people yet.'
+        : 'Animals everywhere. No people yet.';
 }
 const portrait = (q, type) => {
     const c = document.createElement('canvas');
