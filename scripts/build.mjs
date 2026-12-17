@@ -6,6 +6,7 @@ import { nowHour, readAll, readDice, sureHour } from './pages.mjs';
 import { DAY } from '../src/archipelago.js';
 import { write } from '../src/save.js';
 import { load, textOf, worldAt } from './keep.mjs';
+import { allLangs } from './words.mjs';
 
 const at = (p) => new URL('../' + p, import.meta.url);
 const keep = load(),
@@ -45,9 +46,13 @@ const id = createHash('sha1')
 fs.writeFileSync(at('dist/news.json'), JSON.stringify({ pages: readAll(), dice, asks, build: id, ...saves }));
 fs.writeFileSync(at('dist/clock.txt'), 'The page only wants the time you send this with.\n');
 
+const words = await allLangs();
+for (const k in words) fs.writeFileSync(at(`dist/${k}.json`), JSON.stringify(words[k]));
+
 const out = await build({
   entryPoints: [at('src/main.js').pathname],
-  define: { SAVES: JSON.stringify(saves), BUILD: JSON.stringify(id) },
+  // the other languages are files of their own, read only by who needs them. A page that must stand alone takes them in (INLINE=1)
+  define: { SAVES: JSON.stringify(saves), BUILD: JSON.stringify(id), WORDS: JSON.stringify(process.env.INLINE ? words : {}) },
   bundle: true,
   minify: true,
   format: 'iife',

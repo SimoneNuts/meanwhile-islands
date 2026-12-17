@@ -16,3 +16,5 @@ export const ROOM_FROM = 560;
 export const ROLLS_FROM = 11;
 // Can people ask for an island of their own? 'yes', 'no', or 'try': only in this browser, for a world nobody else sees.
 export const KEEPERS = 'no';
+// From this hour on peoples tell each other what happened, and believe it (src/legends.js).
+export const LORE_FROM = 1e9;

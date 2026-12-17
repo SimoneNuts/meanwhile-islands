@@ -4,6 +4,7 @@ import { SEED } from './config.js';
 import { asks, dice, first, listen, pages, past, save } from './news.js';
 import { open } from './save.js';
 import { hoursNow, setClock } from './time.js';
+import { speak } from './i18n.js';
 
 const DAY = 24,
   wait = (ms) => new Promise((f) => setTimeout(f, ms)),
@@ -17,7 +18,7 @@ async function latest() {
   return first === 0 ? new Archipelago(SEED, pages, dice, asks) : null;
 }
 async function start() {
-  await listen(setClock());
+  await Promise.all([speak(), listen(setClock())]);
   let world = await latest();
   for (let k = 1; !world; k++) {
     say('There is fog on the sea. Trying again in a moment.');

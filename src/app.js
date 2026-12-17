@@ -21,6 +21,8 @@ import { SEED, KEEPERS } from './config.js';
 import { hoursNow as worldNow, paceNow, setClock, wall } from './time.js';
 import { open } from './save.js';
 import { islandNames } from './names.js';
+import { LANGS, choose, lang, legends as W, translate } from './i18n.js';
+import { loreOf, telling, titleOf } from './legends.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
 import { along, way } from './routes.js';
@@ -628,6 +630,7 @@ const KIND_COLOR = {
   custom: '#d8c3e6',
   mystery: '#a78bd0',
   wonder: '#7fb8a4',
+  legend: '#c58bb0',
   life: '#e58fa2',
   visit: '#6d84d1',
 };
@@ -635,7 +638,9 @@ let E = [];
 const events = () => {
   E = w
     .events(w.I.filter((i) => i.seen < 0 && own(i)))
-    .filter((e) => e.k !== 'farewell' && (e.i === 0 || e.n >= since(w.I[e.i])));
+    .filter((e) => e.k !== 'farewell' && (e.i === 0 || e.n >= since(w.I[e.i])))
+    // a legend is told in the language of whoever is listening
+    .map((e) => (e.lg ? { ...e, t: e.lt ? e.t : titleOf(e.lg, W), x: telling(e.lg, W) } : e));
 };
 events();
 const nearest = (n) => {
@@ -958,7 +963,7 @@ const phone = () => VW <= 720;
 let panel = '', // the open one
   before = '', // where the open story was chosen from
   opener = null;
-const TITLES = { islands: 'Islands', past: 'What happened', about: 'Meanwhile Islands' };
+const TITLES = { islands: 'Islands', past: 'What happened', about: 'Meanwhile Islands', settings: 'Settings' };
 // the middle of what can be seen stays the same when something covers a part of it
 const cover = (x, y) => {
   const t = tx || { x: cx, y: cy, z },
@@ -972,7 +977,8 @@ const refill = () => {
   if (panel === 'islands') renderIslands();
 };
 function openPanel(name) {
-  if (name === 'story') {
+  if (name === 'legend') before = panel === 'legend' ? before : panel;
+  else if (name === 'story') {
     met();
     if (panel !== 'story') before = panel;
   } else {
@@ -987,7 +993,7 @@ function openPanel(name) {
     cover(phone() ? 0 : 406, phone() ? VH / 2 : 0);
   }
   for (const c of $('body').children) c.hidden = c.id !== name;
-  if (name !== 'story') $('sheet-title').textContent = TITLES[name] || islandName(focused); // a story has its own name
+  if (name !== 'story' && name !== 'legend') $('sheet-title').textContent = TITLES[name] || islandName(focused); // a story has its own name
   $('back-to').hidden = !before;
   $('sheet').hidden = false;
   $('body').scrollTop = 0;
@@ -1012,6 +1018,17 @@ const pressed = () => {
 };
 for (const b of $('dock').querySelectorAll('[data-open]'))
   b.onclick = () => (panel === b.dataset.open ? closePanel() : openPanel(b.dataset.open));
+$('gear').onclick = () => (panel === 'settings' ? closePanel() : openPanel('settings'));
+$('langs').replaceChildren(
+  ...Object.entries(LANGS).map(([k, name]) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.lang = k;
+    b.setAttribute('aria-pressed', k === lang);
+    b.onclick = () => k !== lang && choose(k);
+    return b;
+  }),
+);
 $('where').onclick = () => (panel === 'islands' ? closePanel() : openPanel('islands'));
 $('close').onclick = closePanel;
 $('back-to').onclick = () => openPanel(before);
@@ -1229,6 +1246,33 @@ $('more-extinct').onclick = () => {
   old += 12;
   renderCards();
 };
+const faith = (l) => (l.faith < 0.25 ? 0 : l.faith < 0.5 ? 1 : l.faith < 0.75 ? 2 : 3);
+// one legend: how it is told now, what really happened, and everything that changed on the way
+function legend(l, i) {
+  const R = l.root,
+    from = w.I[R.i],
+    can = reach(R.n) && since(from) >= 0 && R.n >= since(from) && from.m.history.some((e) => e.n === R.n);
+  openPanel('legend');
+  $('sheet-title').textContent = titleOf(l, W);
+  $('legend-now').textContent = telling(l, W);
+  $('legend-faith').textContent = W.faith[faith(l)];
+  $('legend-true').innerHTML =
+    `<b>${esc(R.t)}</b><span>${esc(R.x)}</span><small>${esc(islandName(R.i))}, day ${dayOf(R.n)}</small>`;
+  $('legend-see').hidden = !can;
+  $('legend-see').onclick = () => {
+    if (phone()) closePanel();
+    goTo(R.n + 4);
+    flyToIsland(from);
+  };
+  const is = (c, v) => (c === 'sea' ? islandName(v) : c === 'on' ? W.on[v] : c === 'who' ? W.who[v] || v : v);
+  $('legend-path').innerHTML =
+    l.path
+      .map(
+        (p) =>
+          `<li><em>Day ${dayOf(p.n)}</em><span>${esc(W.change[p.c].replace('{was}', p.was).replace('{is}', is(p.c, p.is)))}</span></li>`,
+      )
+      .join('') || '<li class="one">The story is still as it was told the first time.</li>';
+}
 function renderCards() {
   const i = w.I[focused],
     m = i.m,
@@ -1271,6 +1315,19 @@ function renderCards() {
     .slice(-6)
     .reverse();
   $('inventions-section').hidden = !V.length;
+  // what they believe
+  const L = P ? i.m.lore?.[`${P.lineage}.${P.born}`] || [] : [];
+  $('beliefs-section').hidden = !L.length;
+  $('beliefs').replaceChildren(
+    ...L.map((l) => {
+      const o = document.createElement('li'),
+        b = document.createElement('button');
+      b.innerHTML = `<b>${esc(titleOf(l, W))}</b><span>${esc(telling(l, W))}</span><small>${esc(W.faith[faith(l)])}</small>`;
+      b.onclick = () => legend(l, i);
+      o.append(b);
+      return o;
+    }),
+  );
   const made = P && m.craft?.[keyOf(P)]?.made;
   $('made').textContent = made > 5 ? `${The(P.name)} have made ${made} different things so far. The names are theirs.` : '';
   $('inventions').replaceChildren(

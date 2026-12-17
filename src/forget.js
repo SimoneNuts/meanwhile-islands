@@ -42,6 +42,10 @@ export function forget(w) {
       m.peoples = m.peoples.filter((p) => !old.includes(p));
     }
     for (const p of m.peoples) if (p.inventions?.length > 12) p.inventions = p.inventions.slice(p.alive ? -12 : -4);
+    if (m.lore) {
+      const keys = new Set(m.peoples.map((p) => `${p.lineage}.${p.born}`));
+      for (const k in m.lore) if (!keys.has(k)) delete m.lore[k];
+    }
     if (m.craft) {
       const keys = new Set(m.peoples.map((p) => `${p.lineage}.${p.born}`));
       for (const k in m.craft) if (!keys.has(k)) delete m.craft[k];

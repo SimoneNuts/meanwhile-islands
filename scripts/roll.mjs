@@ -52,7 +52,7 @@ if (KEEPERS === 'yes' && process.env.GITHUB_TOKEN) {
 }
 
 // up to now, writing down what is worth telling
-const TELL = ['people', 'ruins', 'end', 'voyage', 'meteor', 'mystery', 'visit', 'beginning', 'lost', 'relic'];
+const TELL = ['people', 'ruins', 'end', 'voyage', 'meteor', 'mystery', 'visit', 'beginning', 'lost', 'relic', 'legend'];
 const pages = readAll(),
   here = nowHour(),
   name = islandNames(SEED),

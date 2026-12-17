@@ -68,6 +68,14 @@ The number comes from [drand](https://drand.love), a public source of randomness
 
 What you can check, and what you cannot: from one save to the next, anyone can live those days again and must get the same world. The whole story from the first hour, no: after some time the saves in between are gone, and what is left of them is the diary.
 
+## Legends
+
+Something happens: a star falls, a boat comes out of the fog. Whoever was there looks for a reason among the things they were doing, and picks the most unusual one. It is almost always wrong. That is how a legend starts ([`src/legends.js`](src/legends.js)).
+
+Nobody wrote any. A legend is a small structure: what happened, where, who it was about, why, and what must be done so that it happens again, or never does. Every telling can change a piece of it. A number grows, a local hero takes the part, the reason is lost and the rule stays, two stories become one. They travel with the boats, and can be put together again from what is left in the ruins.
+
+And they are believed. A people that thinks the sky fell because of a song stops singing. One that thinks a song brought the good year has almost three times the parties. Tap a legend and you see what really happened, and how it changed on the way.
+
 ## It goes on by itself
 
 Everything here runs on GitHub, for free, and every piece can disappear without stopping the world:
@@ -96,6 +104,10 @@ Those commits are written by an AI, and they are part of the world. Each page go
 - **The space age.** They launch, build a station, find another world and send their first settlers. And someone may answer: explorers, traders, survivors, soldiers. A visit can leave a technology behind, an alliance, or a war. Sometimes the visitors are humans.
 - **Endings.** They cut the last tree, argue, try one experiment too many, or just leave one night with the bread still on the table.
 - **More sea.** There are always islands nobody has seen, and the fog does not show them. Where they are, what shape they have and who lives there came from the dice, not from the seed. Nine can be known at the same time: when one is lost, there is room for another.
+
+## Languages
+
+The world speaks English, because its words are part of what everybody shares. The page translates them a moment before showing them, with the sentences in [`lang/`](lang). To add a language, copy [`lang/it.txt`](lang/it.txt), change the second line of each pair, do the same with [`src/lang/legends.it.js`](src/lang/legends.it.js), and add its name in [`src/i18n.js`](src/i18n.js). `node scripts/words.mjs it` lives a few worlds and lists what is still missing.
 
 ## Grow your own
 
@@ -127,6 +139,8 @@ npm run novelty # does it keep making new things? (takes a few minutes)
 | `src/words.js` | The grammar of inventions and customs |
 | `src/shape.js` | The shape of each island |
 | `src/ways.js` | Where everybody walks, and when: the same for everyone who is watching |
+| `src/legends.js` | What they tell each other, and believe |
+| `src/i18n.js`, `lang/` | Other languages |
 | `src/routes.js` | How the boats go around the land |
 | `src/draw.js` | All the drawing, on a 2D canvas, with no images |
 | `src/app.js` | Camera, fog, history, page |

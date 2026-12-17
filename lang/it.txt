@@ -1,0 +1,3683 @@
+# Italiano
+# One English line, then the same line in your language. {1}, {2}, {name}... are filled in by the world: keep them all.
+# Words that start with @ become the right article or preposition (see src/i18n.js). What is missing stays in English.
+# To add a language: copy this file, change the second line of each pair, and add src/lang/legends.<code>.js
+
+Something moves
+Qualcosa si muove
+
+The island is bare rock. But in the sea, something has started to swim.
+L’isola è roccia nuda. Ma nel mare qualcosa ha cominciato a nuotare.
+
+The island turns green
+L’isola diventa verde
+
+A veil of moss covers the rock.
+Un velo di muschio copre la roccia.
+
+The first trees
+I primi alberi
+
+Where there was only rock, now there is shade.
+Dove c’era solo roccia, adesso c’è ombra.
+
+Flowers open
+Si aprono i fiori
+
+The island has new colours.
+L’isola ha colori nuovi.
+
+The sea starts over
+Il mare ricomincia da capo
+
+No one was left. Slowly, from the deep, something tries again.
+Non era rimasto nessuno. Piano piano, dal fondo, qualcosa ci riprova.
+
+The hill is smoking
+La collina fuma
+
+Days of ash. After that, the soil will be richer.
+Giorni di cenere. Poi la terra sarà più ricca.
+
+A light in the sky
+Una luce nel cielo
+
+A star fell. Then came the dark.
+È caduta una stella. Poi è venuto il buio.
+
+Snow arrives
+Arriva la neve
+
+The island is white. The furry ones will manage.
+L’isola è bianca. Chi ha la pelliccia se la caverà.
+
+The thaw
+Il disgelo
+
+Under the snow, the grass was still there.
+Sotto la neve c’era ancora l’erba.
+
+The sun is back
+Il sole è tornato
+
+The dust has settled. Whoever is left steps outside.
+La polvere si è posata. Chi è rimasto esce a vedere.
+
+Someone leaves the water
+Qualcuno lascia l’acqua
+
+{1} put their feet on the shore. No one knows why it was them.
+{1} hanno messo piede sulla riva. Nessuno sa perché proprio loro.
+
+Some have started to hunt
+Qualcuno ha cominciato a cacciare
+
+{1} no longer eat leaves.
+{1} non mangiano più foglie.
+
+A different look in their eyes
+Uno sguardo diverso
+
+{1} stop and study things. No one knows why.
+{1} si fermano a studiare le cose. Nessuno sa perché.
+
+Hands
+Mani
+
+{1} grab, carry, throw. It just happened.
+{1} afferrano, portano, lanciano. È successo e basta.
+
+Suddenly, bigger
+Di colpo, più grandi
+
+{1} grow far larger than their ancestors.
+{1} diventano molto più grandi dei loro antenati.
+
+Very long necks
+Colli lunghissimi
+
+{1} reach the leaves no one else could.
+{1} arrivano alle foglie che nessun altro raggiungeva.
+
+Armour
+Corazze
+
+{1} are born already protected.
+{1} nascono già protetti.
+
+A fur coat
+Una pelliccia
+
+{1} are not afraid of the cold any more.
+{1} non hanno più paura del freddo.
+
+Always together
+Sempre insieme
+
+{1} sleep close and call to each other.
+{1} dormono vicini e si chiamano a vicenda.
+
+Goodbye, {1}
+Addio, {1}
+
+They did not make it through the dark.
+Non hanno superato il buio.
+
+The cold lasted too long.
+Il freddo è durato troppo.
+
+Others have taken their place.
+Altri hanno preso il loro posto.
+
+{1} become a people
+{1} diventano un popolo
+
+They sat down in a circle, and never left.
+Si sono seduti in cerchio, e non se ne sono più andati.
+
+There is a party tonight
+Stasera c’è una festa
+
+{1} have hung up the bunting.
+{1} hanno appeso le bandierine.
+
+Nobody was looking for it.
+Nessuno lo stava cercando.
+
+They call it {1}
+Lo chiamano {1}
+
+The first {1}
+Il primo {1}
+
+A new word: {1}
+Una parola nuova: {1}
+
+Everyone wants a {1}
+Tutti vogliono @un {1}
+
+Like the {1}, but {2}.
+Come @il {1}, ma {2}.
+
+
+There was something under the grass
+C’era qualcosa sotto l’erba
+
+{1} found the homes of {2}. They looked for a long time, then understood how it was done.
+{1} hanno trovato le case @di {2}. Le hanno guardate a lungo, poi hanno capito come si faceva.
+
+They keep away from the ruins
+Stanno lontani dalle rovine
+
+{1} walk the long way around the place where {2} used to live.
+{1} fanno il giro lungo attorno al posto dove vivevano {2}.
+
+Flowers on the ruins
+Fiori sulle rovine
+
+They do not know who {1} were, but now and then someone leaves a flower.
+Non sanno chi fossero {1}, ma ogni tanto qualcuno lascia un fiore.
+
+Not a tree left
+Nemmeno un albero
+
+They cut down the last one too. Then winter came.
+Hanno tagliato anche l’ultimo. Poi è arrivato l’inverno.
+
+An experiment
+Un esperimento
+
+They were trying to improve {1}. There was a light until morning.
+Stavano cercando di migliorare {1}. C’è stata luce fino al mattino.
+
+They drifted apart
+Si sono allontanati
+
+One argument, then another. In the end no one lit the big fire any more.
+Una lite, poi un’altra. Alla fine nessuno accendeva più il grande fuoco.
+
+One night they left
+Una notte se ne sono andati
+
+The doors were open and the bread was still on the table. No one knows where they went.
+Le porte erano aperte e il pane ancora sul tavolo. Nessuno sa dove siano andati.
+
+The first fire
+Il primo fuoco
+
+For the first time, there is a light at night.
+Per la prima volta, di notte c’è una luce.
+
+A sharpened stone
+Una pietra affilata
+
+{1} made something that did not exist before.
+{1} hanno fatto una cosa che prima non esisteva.
+
+A shelter
+Un riparo
+
+Hides and branches. No more sleeping in the rain.
+Pelli e rami. Non si dorme più sotto la pioggia.
+
+The first house
+La prima casa
+
+With a door. No one had taught them that.
+Con una porta. Nessuno gliel’aveva insegnato.
+
+They plant seeds
+Piantano dei semi
+
+They have understood that you only need to wait.
+Hanno capito che basta aspettare.
+
+A boat
+Una barca
+
+The sea is no longer the end of the world.
+Il mare non è più la fine del mondo.
+
+The bridge
+Il ponte
+
+The other bank is home now.
+Adesso anche l’altra riva è casa.
+
+An orchard
+Un frutteto
+
+Trees planted for whoever comes next.
+Alberi piantati per chi verrà dopo.
+
+Lanterns
+Lanterne
+
+Evenings are not scary any more.
+Le sere non fanno più paura.
+
+The mill
+Il mulino
+
+The wind works for them.
+Il vento lavora per loro.
+
+Walls of stone
+Muri di pietra
+
+They build things that will outlast them.
+Costruiscono cose che dureranno più di loro.
+
+The first marks
+I primi segni
+
+{1} are writing. What, no one can say.
+{1} scrivono. Cosa, nessuno lo sa.
+
+The market
+Il mercato
+
+They trade apples, nets and news.
+Si scambiano mele, reti e notizie.
+
+The clock tower
+La torre dell’orologio
+
+They have decided to count time.
+Hanno deciso di contare il tempo.
+
+The lighthouse
+Il faro
+
+A light for those coming back from the sea.
+Una luce per chi torna dal mare.
+
+The first party
+La prima festa
+
+Music until late.
+Musica fino a tardi.
+
+They watch the stars
+Guardano le stelle
+
+There is a dome on the hill. It only opens at night.
+C’è una cupola sulla collina. Si apre solo di notte.
+
+Someone is flying
+Qualcuno vola
+
+A colourful balloon has left the ground.
+Un pallone colorato si è staccato da terra.
+
+A rising fire
+Un fuoco che sale
+
+The island is not enough for them any more.
+L’isola non gli basta più.
+
+On top of the ruins
+Sopra le rovine
+
+Someone is building again where others used to live.
+Qualcuno costruisce di nuovo dove vivevano altri.
+
+One roof fewer
+Un tetto in meno
+
+Starting again from here
+Si riparte da qui
+
+One building has fallen
+Un edificio è caduto
+
+{n} buildings have fallen
+{n} edifici sono caduti
+
+{1}, day {n}
+{1}, giorno {n}
+
+{1}. {2} are already picking up the planks.
+{1}. {2} stanno già raccogliendo le assi.
+
+The homes of {1} are empty
+Le case @di {1} sono vuote
+
+No one is quite sure what happened. The grass is already coming in through the doors.
+Nessuno sa bene cosa sia successo. L’erba entra già dalle porte.
+
+The age of wonders
+L’età delle meraviglie
+
+The dark days
+I giorni bui
+
+Looking up
+Lo sguardo in alto
+
+The town
+La città
+
+The village
+Il villaggio
+
+The age of fire
+L’età del fuoco
+
+The first people
+Il primo popolo
+
+After them
+Dopo di loro
+
+The green island
+L’isola verde
+
+The sea wakes up
+Il mare si sveglia
+
+The age of giants
+L’età dei giganti
+
+The first footsteps
+I primi passi
+
+Always the last to leave the fire.
+Sempre l’ultimo a lasciare il fuoco.
+
+Talks to the boats.
+Parla con le barche.
+
+Never in a hurry.
+Non ha mai fretta.
+
+Collects things that are almost round.
+Colleziona cose quasi rotonde.
+
+Laughs before the end of the story.
+Ride prima della fine della storia.
+
+Cannot keep a secret.
+Non sa tenere un segreto.
+
+Counts everything twice.
+Conta tutto due volte.
+
+Afraid of the dark, and goes out anyway.
+Ha paura del buio, ed esce lo stesso.
+
+Remembers every birthday except one.
+Ricorda tutti i compleanni tranne uno.
+
+Says little, notices everything.
+Dice poco, nota tutto.
+
+Gives things names.
+Dà un nome alle cose.
+
+Hums without knowing it.
+Canticchia senza accorgersene.
+
+Wakes up before everyone else.
+Si sveglia prima di tutti.
+
+Gets lost on purpose.
+Si perde apposta.
+
+Finishes what others start.
+Finisce quello che gli altri iniziano.
+
+Wears the same scarf in summer.
+D’estate porta la stessa sciarpa.
+
+Always swims against the current.
+Nuota sempre controcorrente.
+
+Stays close to the surface.
+Resta vicino alla superficie.
+
+Goes in circles, the other way round.
+Gira in tondo, ma al contrario.
+
+Never with the others.
+Mai con gli altri.
+
+Sleeps in a different place every night.
+Ogni notte dorme in un posto diverso.
+
+Digs holes and forgets them.
+Scava buche e se le dimentica.
+
+Sits down whenever it rains.
+Si siede ogni volta che piove.
+
+Follows the same path every morning.
+Ogni mattina fa la stessa strada.
+
+Walks around flowers.
+Gira attorno ai fiori.
+
+Scared of butterflies.
+Ha paura delle farfalle.
+
+Sleeps standing up.
+Dorme in piedi.
+
+Waits for the slow ones.
+Aspetta quelli lenti.
+
+Wants to know what is behind the fog.
+Vuole sapere cosa c’è dietro la nebbia.
+
+Drew the horizon in the sand.
+Ha disegnato l’orizzonte nella sabbia.
+
+Asked the fishermen how far is far.
+Ha chiesto ai pescatori quant’è lontano lontano.
+
+Stood on the shore until it was too dark to see.
+È rimasto sulla riva finché era troppo buio per vedere.
+
+sees the other side
+vede l’altro lato
+
+Was in the boat. There was something behind the fog, after all.
+Era sulla barca. Dietro la nebbia, alla fine, qualcosa c’era.
+
+Wants to know what the stars are.
+Vuole sapere cosa sono le stelle.
+
+Counted up to three hundred, then a cloud came.
+Ha contato fino a trecento, poi è arrivata una nuvola.
+
+Gave a name to the brightest one.
+Ha dato un nome alla più luminosa.
+
+Climbed the hill to be a little closer.
+È salito sulla collina per essere un po’ più vicino.
+
+looks through the dome
+guarda nella cupola
+
+Looked up through the dome, the first night. Did not say a word until breakfast.
+La prima notte ha guardato nella cupola. Non ha detto una parola fino a colazione.
+
+Wants to build something taller than the hill.
+Vuole costruire qualcosa di più alto della collina.
+
+Stacked stones. They fell.
+Ha impilato delle pietre. Sono cadute.
+
+Stacked stones again. They fell more slowly.
+Ha impilato altre pietre. Sono cadute più lentamente.
+
+Measured the hill with a rope.
+Ha misurato la collina con una corda.
+
+made something tall
+ha fatto una cosa alta
+
+It stands. From the top you can see both shores.
+Sta in piedi. Dalla cima si vedono le due rive.
+
+Wants to find a way to keep words.
+Vuole trovare un modo per conservare le parole.
+
+Tied a knot for each thing to remember.
+Ha fatto un nodo per ogni cosa da ricordare.
+
+Forgot what the third knot was for.
+Ha dimenticato a cosa serviva il terzo nodo.
+
+Scratched a small bird on a stone.
+Ha inciso un uccellino su una pietra.
+
+kept a word
+ha conservato una parola
+
+Wrote one word on a stone. It was still there the next morning.
+Ha scritto una parola su una pietra. La mattina dopo era ancora lì.
+
+Wants to have breakfast on the other side of the river.
+Vuole fare colazione dall’altra parte del fiume.
+
+Threw a piece of bread across. A bird took it.
+Ha lanciato un pezzo di pane di là. L’ha preso un uccello.
+
+Waved at the other bank, just in case.
+Ha salutato l’altra riva, non si sa mai.
+
+Got wet up to the ears.
+Si è bagnato fino alle orecchie.
+
+has breakfast on the other side
+fa colazione dall’altra parte
+
+Crossed at dawn with a basket. The bread tasted the same. Was happy anyway.
+Ha attraversato all’alba con un cestino. Il pane aveva lo stesso sapore. Era felice lo stesso.
+
+Wants to know who lived here before.
+Vuole sapere chi viveva qui prima.
+
+Found a spoon. It is too big for anyone here.
+Ha trovato un cucchiaio. È troppo grande per chiunque viva qui.
+
+Sat inside an empty house for an afternoon.
+È rimasto seduto in una casa vuota per un pomeriggio.
+
+Asked the oldest ones. They looked away.
+Ha chiesto ai più vecchi. Hanno guardato altrove.
+
+knows a little more
+ne sa un po’ di più
+
+Understood one thing about them: they also left a light on for whoever was late.
+Ha capito una cosa di loro: anche loro lasciavano una luce accesa per chi faceva tardi.
+
+Is growing a tree from a seed no one recognises.
+Sta crescendo un albero da un seme che nessuno riconosce.
+
+Two leaves.
+Due foglie.
+
+Moved it away from the wind.
+Lo ha spostato al riparo dal vento.
+
+Told it about the day. It seems to help.
+Gli ha raccontato la giornata. Sembra che aiuti.
+
+has a tree
+ha un albero
+
+It flowered. The flowers are a colour that has no name yet.
+È fiorito. I fiori hanno un colore che ancora non ha nome.
+
+Is looking for the end of a song.
+Sta cercando la fine di una canzone.
+
+Has the first part. Sings it to the hens, who are not hens.
+Ha la prima parte. La canta alle galline, che non sono galline.
+
+Thought it was finished. It was not.
+Pensava che fosse finita. Non lo era.
+
+Heard the next note in the mill, or in a dream.
+Ha sentito la nota seguente nel mulino, o in un sogno.
+
+found the end of the song
+ha trovato la fine della canzone
+
+Sang it at the party, all of it. Someone asked to hear it again.
+L’ha cantata alla festa, tutta. Qualcuno ha chiesto di risentirla.
+
+Wants to be friends with a giant.
+Vuole fare amicizia con un gigante.
+
+Left an apple on a rock.
+Ha lasciato una mela su una roccia.
+
+The apple was gone. Left two.
+La mela non c’era più. Ne ha lasciate due.
+
+Stood very still while something very large breathed.
+È rimasto immobile mentre qualcosa di enorme respirava.
+
+has a very large friend
+ha un amico molto grande
+
+Fell asleep against the side of a giant. The giant did not move all night.
+Si è addormentato contro il fianco di un gigante. Il gigante non si è mosso per tutta la notte.
+
+Is trying to remember a dream.
+Sta cercando di ricordare un sogno.
+
+There was a door in it.
+C’era una porta.
+
+There was a door, and behind it the sea.
+C’era una porta, e dietro il mare.
+
+Tried sleeping on the other side. Nothing.
+Ha provato a dormire dall’altro lato. Niente.
+
+Remembered the dream, all at once, while peeling an apple. Told no one.
+Si è ricordato il sogno, tutto insieme, sbucciando una mela. Non l’ha detto a nessuno.
+
+Lit the first fire, then was afraid to sleep.
+Ha acceso il primo fuoco, poi ha avuto paura di dormire.
+
+fire keeper
+custode del fuoco
+
+Broke a stone by accident. Then broke another one on purpose.
+Ha rotto una pietra per sbaglio. Poi ne ha rotta un’altra apposta.
+
+Put up the first tent. It leaned a little.
+Ha montato la prima tenda. Pendeva un po’.
+
+Built the first house. Opened and closed the door all afternoon.
+Ha costruito la prima casa. Ha aperto e chiuso la porta tutto il pomeriggio.
+
+Planted the first seeds and sat down next to them.
+Ha piantato i primi semi e si è seduto lì accanto.
+
+Built the first boat. Went around the island twice.
+Ha costruito la prima barca. Ha fatto due volte il giro dell’isola.
+
+boat builder
+costruttore di barche
+
+Laid the last plank of the bridge.
+Ha posato l’ultima asse del ponte.
+
+Planted the orchard. Will not see all of it grow.
+Ha piantato il frutteto. Non lo vedrà crescere tutto.
+
+Hung the first lantern.
+Ha appeso la prima lanterna.
+
+Convinced everyone that the wind could be useful.
+Ha convinto tutti che il vento potesse servire.
+
+Built the first wall. Leaned on it all day.
+Ha costruito il primo muro. Ci si è appoggiato tutto il giorno.
+
+Drew the first marks. Says they mean something.
+Ha tracciato i primi segni. Dice che vogliono dire qualcosa.
+
+Opened the first stall. Gave away more than was sold.
+Ha aperto la prima bancarella. Ha regalato più di quanto ha venduto.
+
+Set the tower clock. Nobody knew what time to put.
+Ha regolato l’orologio della torre. Nessuno sapeva che ora mettere.
+
+clock keeper
+custode dell’orologio
+
+Lit the lighthouse for the first time.
+Ha acceso il faro per la prima volta.
+
+lighthouse keeper
+guardiano del faro
+
+Had the idea of the party. Danced badly, and a lot.
+Ha avuto l’idea della festa. Ha ballato male, e tanto.
+
+Opened the dome for the first time.
+Ha aperto la cupola per la prima volta.
+
+Left the ground. Waved. Got smaller.
+Si è staccato da terra. Ha salutato. È diventato piccolo.
+
+Keeps a drawing of something very tall under the bed.
+Tiene sotto il letto il disegno di una cosa altissima.
+
+the lighthouse
+il faro
+
+the mill
+il mulino
+
+the fields
+i campi
+
+the clock
+l’orologio
+
+the lanterns
+le lanterne
+
+the dome
+la cupola
+
+the fire
+il fuoco
+
+the marks
+i segni
+
+the boats
+le barche
+
+Spent the day with {f}, doing nothing in particular.
+Ha passato la giornata con {f}, senza fare niente di speciale.
+
+Had an argument with {f} about a bucket.
+Ha litigato con {f} per un secchio.
+
+Made peace with {f}. The bucket was never found.
+Ha fatto pace con {f}. Il secchio non si è mai trovato.
+
+Taught {f} a game. Lost.
+Ha insegnato un gioco a {f}. Ha perso.
+
+Is not speaking to {f}. {f} has not noticed.
+Non parla con {f}. {f} non se n’è accorto.
+
+Walked around the whole island. It took until sunset.
+Ha fatto il giro di tutta l’isola. Ci ha messo fino al tramonto.
+
+Found a shell that sounds like rain.
+Ha trovato una conchiglia che suona come la pioggia.
+
+Slept all day. Nobody minded.
+Ha dormito tutto il giorno. Non ha dato fastidio a nessuno.
+
+Saw something move in the water. It saw something move on the shore.
+Ha visto qualcosa muoversi nell’acqua. Quella cosa ha visto qualcosa muoversi sulla riva.
+
+Carved a small bird. It looks like a potato.
+Ha intagliato un uccellino. Sembra una patata.
+
+Forgot something on the fire. Everyone ate it anyway.
+Ha dimenticato qualcosa sul fuoco. L’hanno mangiato tutti lo stesso.
+
+Told a story by the fire. Changed the ending.
+Ha raccontato una storia accanto al fuoco. Ha cambiato il finale.
+
+Painted the door blue, then green, then blue.
+Ha dipinto la porta di blu, poi di verde, poi di blu.
+
+Fixed a roof for someone who had not asked.
+Ha aggiustato il tetto a qualcuno che non l’aveva chiesto.
+
+Grew a pumpkin too big to move. Lives around it.
+Ha coltivato una zucca troppo grande da spostare. Ci vive intorno.
+
+Brought back a net full of stars. They were starfish.
+Ha riportato una rete piena di stelle. Erano stelle marine.
+
+Crossed the bridge six times, to be sure.
+Ha attraversato il ponte sei volte, per sicurezza.
+
+Left a lantern lit for someone who was late.
+Ha lasciato una lanterna accesa per qualcuno che faceva tardi.
+
+Got flour in both ears.
+Si è riempito di farina entrambe le orecchie.
+
+Swapped a hat for a better story.
+Ha scambiato un cappello con una storia migliore.
+
+Wrote a letter and put it in the sea.
+Ha scritto una lettera e l’ha messa in mare.
+
+Was late, for the first time in history.
+È arrivato in ritardo, per la prima volta nella storia.
+
+Watched a light go across the sky, very slowly.
+Ha guardato una luce attraversare il cielo, piano piano.
+
+Built someone out of snow. Gave them the scarf.
+Ha fatto qualcuno di neve. Gli ha dato la sciarpa.
+
+Looked for the sun. Found a lighter part of the grey.
+Ha cercato il sole. Ha trovato un punto più chiaro del grigio.
+
+Planted something where the ash was.
+Ha piantato qualcosa dove c’era la cenere.
+
+Picked flowers, then felt bad about it.
+Ha raccolto dei fiori, poi se n’è pentito.
+
+Sat under the pink tree until the petals stopped.
+È rimasto sotto l’albero rosa finché i petali hanno smesso di cadere.
+
+Walked through the old ruins and did not touch anything.
+Ha camminato tra le vecchie rovine senza toccare niente.
+
+Followed a giant for an hour, stepping in the footprints.
+Ha seguito un gigante per un’ora, camminando nelle sue impronte.
+
+Has started saying "when I was your age".
+Ha cominciato a dire “quando avevo la tua età”.
+
+Sits by the door most of the day now. Knows everyone by their steps.
+Ormai passa le giornate seduto davanti alla porta. Riconosce tutti dai passi.
+
+Asked why, eleven times.
+Ha chiesto perché, undici volte.
+
+Learned to swim by falling in.
+Ha imparato a nuotare cadendo in acqua.
+
+Has a tooth missing and shows it to everyone.
+Gli manca un dente e lo fa vedere a tutti.
+
+Hid so well that everyone started to worry.
+Si è nascosto così bene che tutti hanno cominciato a preoccuparsi.
+
+Carried a stone home. It is called {f}.
+Ha portato a casa una pietra. Si chiama {f}.
+
+Was told not to go near the water. Went near the water.
+Gli avevano detto di non andare vicino all’acqua. È andato vicino all’acqua.
+
+Looked at the shore for a long time.
+Ha guardato a lungo la riva.
+
+Swam around the island. Started again.
+Ha fatto il giro dell’isola a nuoto. Ha ricominciato.
+
+Hid under a rock until the storm had passed.
+Si è nascosto sotto una roccia finché è passata la tempesta.
+
+Found warm water near the river.
+Ha trovato acqua tiepida vicino al fiume.
+
+Jumped. There was no reason.
+Ha fatto un salto. Non c’era un motivo.
+
+Followed a smaller one by mistake.
+Ha seguito uno più piccolo per sbaglio.
+
+Found a place in the sun and kept it.
+Ha trovato un posto al sole e se l’è tenuto.
+
+Ran away from a leaf.
+È scappato da una foglia.
+
+Shared a hole with someone else for the night.
+Ha diviso una tana con qualcuno per la notte.
+
+Watched the waterfall all morning.
+Ha guardato la cascata tutta la mattina.
+
+Ate something blue. Seems fine.
+Ha mangiato qualcosa di blu. Sembra stare bene.
+
+Stood on two legs for a moment, to see better.
+È rimasto un momento su due zampe, per vedere meglio.
+
+Lay down, and it counted as a hill.
+Si è sdraiato, ed è diventato una collina.
+
+Drank from the river. It went down a little.
+Ha bevuto dal fiume. Il fiume si è abbassato un po’.
+
+Let the small ones sleep in the shade.
+Ha lasciato dormire i piccoli alla sua ombra.
+
+Called out once, at dusk. Something answered.
+Ha chiamato una volta, al tramonto. Qualcosa ha risposto.
+
+Scratched against a tree. There was a tree.
+Si è grattato contro un albero. C’era un albero.
+
+Stood in the rain with closed eyes.
+È rimasto sotto la pioggia a occhi chiusi.
+
+Sat down in the circle with the others, and stayed.
+Si è seduto in cerchio con gli altri, ed è rimasto.
+
+Did not get back on the boat. This is home now.
+Non è risalito sulla barca. Adesso casa è qui.
+
+Was there the first evening, in the circle.
+La prima sera c’era, nel cerchio.
+
+Sat down first. Was tired.
+Si è seduto per primo. Era stanco.
+
+Brought the stones to sit on.
+Ha portato le pietre per sedersi.
+
+{1} was born.
+È nato {1}.
+
+Born to {1} and {2}.
+Figlio di {1} e {2}.
+
+Born to {1}.
+Figlio di {1}.
+
+{1} is born
+È nato {1}
+
+The first days with {1} and {2}. Nobody is sleeping much.
+I primi giorni con {1} e {2}. Nessuno dorme molto.
+
+{1} is showing everyone.
+{1} lo fa vedere a tutti.
+
+{1} Never did.
+{1} Non c’è mai riuscito.
+
+Wants
+Vuole
+
+Wanted
+Voleva
+
+Is growing
+Sta crescendo
+
+Was growing
+Stava crescendo
+
+Is looking
+Sta cercando
+
+Was looking
+Stava cercando
+
+Is trying
+Sta provando
+
+Was trying
+Stava provando
+
+Said goodbye to {1}.
+Ha detto addio a {1}.
+
+Looks after {1} now, the way {2} did.
+Adesso si occupa @di {1}, come faceva {2}.
+
+The light stayed on
+La luce è rimasta accesa
+
+{1} went up to the lighthouse in {2}'s place.
+{1} è salito al faro al posto di {2}.
+
+Is going to finish what {1} started.
+Finirà quello che ha iniziato {1}.
+
+Got on the boat with a small bag.
+È salito sulla barca con una piccola borsa.
+
+Was in the boat that went through the fog.
+Era sulla barca che ha attraversato la nebbia.
+
+Put a foot on the shore. Took it back. Then put it down again.
+Ha messo un piede sulla riva. L’ha tolto. Poi l’ha rimesso.
+
+Finished {1}. {2}
+Ha finito {1}. {2}
+
+Danced with {1} until very late.
+Ha ballato con {1} fino a tardissimo.
+
+Saw the star fall. Did not move for a long time.
+Ha visto cadere la stella. Non si è mosso per molto tempo.
+
+Was looking the other way. Felt it anyway.
+Guardava dall’altra parte. L’ha sentita lo stesso.
+
+Thought it was beautiful, for a moment.
+Per un momento gli è sembrata bella.
+
+Swept ash off the doorstep, then off the neighbours' doorstep.
+Ha spazzato la cenere dalla soglia, poi da quella dei vicini.
+
+Slept far from the hill.
+Ha dormito lontano dalla collina.
+
+Touched the snow with one finger, to check.
+Ha toccato la neve con un dito, per controllare.
+
+Lost a roof. Slept at {1}'s.
+Ha perso il tetto. Ha dormito da {1}.
+
+Lost a roof. Slept under the stars, pretending it was a choice.
+Ha perso il tetto. Ha dormito sotto le stelle, fingendo che fosse una scelta.
+
+Stood in front of the old houses for a long time.
+È rimasto a lungo davanti alle vecchie case.
+
+Started something without meaning to.
+Ha iniziato qualcosa senza volerlo.
+
+Spent the evening with the people from the boats. Nobody understood a word. It went well.
+Ha passato la serata con la gente delle barche. Nessuno capiva una parola. È andata bene.
+
+Saw it too, and says so to anyone who asks.
+L’ha visto anche lui, e lo dice a chiunque chieda.
+
+Noticed before the others. Said nothing.
+Se n’è accorto prima degli altri. Non ha detto niente.
+
+Talks about nothing else.
+Non parla d’altro.
+
+Was the last one by the fire. Left it lit.
+Era l’ultimo accanto al fuoco. L’ha lasciato acceso.
+
+Was the last one by the fire.
+Era l’ultimo accanto al fuoco.
+
+Left one night with the others. The bread was still warm.
+È partito una notte con gli altri. Il pane era ancora caldo.
+
+Nobody knows what became of them.
+Nessuno sa che fine abbia fatto.
+
+Was one of the last.
+Era uno degli ultimi.
+
+Looked around for the others.
+Si è guardato intorno in cerca degli altri.
+
+Went further out than usual.
+Si è allontanato più del solito.
+
+Found a quiet place and stayed there.
+Ha trovato un posto tranquillo e ci è rimasto.
+
+Grew very slow, and then still.
+È diventato lentissimo, e poi immobile.
+
+Fell asleep by the fire, very old, and did not wake up.
+Si è addormentato accanto al fuoco, molto vecchio, e non si è svegliato.
+
+Stopped getting up in the mornings. Everyone came by.
+Ha smesso di alzarsi la mattina. Sono passati tutti a trovarlo.
+
+Asked to see the sea once more. Saw it.
+Ha chiesto di vedere il mare ancora una volta. L’ha visto.
+
+Has something new in mind.
+Ha in mente qualcosa di nuovo.
+
+Is not little any more, and has something in mind.
+Non è più piccolo, e ha in mente qualcosa.
+
+Moved closer to the fire. Nobody remembers a time before.
+Si è avvicinato al fuoco. Nessuno ricorda com’era prima.
+
+Used to live up the hill, alone. Came down for soup.
+Viveva da solo in cima alla collina. È sceso per la zuppa.
+
+Had always been there. Someone finally asked for a name.
+C’era sempre stato. Alla fine qualcuno gli ha chiesto il nome.
+
+Arrived with a bag and no explanation.
+È arrivato con una borsa e nessuna spiegazione.
+
+Explorers
+Esploratori
+
+to map every world with water
+fare la mappa di ogni mondo con l’acqua
+
+Traders
+Mercanti
+
+to exchange what they know
+scambiare quello che sanno
+
+Survivors
+Superstiti
+
+to find a new home, after losing theirs
+trovare una nuova casa, dopo aver perso la loro
+
+Scouts
+Ricognitori
+
+they have not said
+non l’hanno detto
+
+Soldiers
+Soldati
+
+to claim this world
+prendersi questo mondo
+
+a world with two suns
+un mondo con due soli
+
+a frozen moon
+una luna ghiacciata
+
+an ocean with no land
+un oceano senza terra
+
+a desert of red glass
+un deserto di vetro rosso
+
+a planet that never turns
+un pianeta che non gira mai
+
+the rings of a gas giant
+gli anelli di un gigante gassoso
+
+a ship where they were all born
+una nave dove sono nati tutti
+
+Soft bodies, no bones. They speak by changing colour.
+Corpi morbidi, niente ossa. Parlano cambiando colore.
+
+They move slowly here: at home, gravity is lighter.
+Qui si muovono piano: a casa loro la gravità è più leggera.
+
+They see in the dark and cover their eyes at noon.
+Vedono al buio e a mezzogiorno si coprono gli occhi.
+
+They bend their whole body to listen.
+Per ascoltare piegano tutto il corpo.
+
+Hard shells, grown in layers, one for every year.
+Gusci duri, cresciuti a strati, uno per ogni anno.
+
+They are never alone: one always watches the ship.
+Non sono mai soli: uno sorveglia sempre la nave.
+
+They breathe water and carry it with them.
+Respirano acqua e se la portano dietro.
+
+They feel sounds through the ground.
+Sentono i suoni attraverso il terreno.
+
+They curl up when frightened, and roll away.
+Quando hanno paura si arrotolano, e rotolano via.
+
+They count in sixes, like their fingers.
+Contano a gruppi di sei, come le loro dita.
+
+Two legs, two eyes, fur only on the head.
+Due gambe, due occhi, pelo solo in testa.
+
+They write everything down, then ask again.
+Scrivono tutto, poi richiedono.
+
+It lights every house without fire.
+Illumina tutte le case senza fuoco.
+
+water purifier
+depuratore
+
+The river is clean enough to see the bottom.
+Il fiume è così pulito che si vede il fondo.
+
+It listens to the sky, day and night.
+Ascolta il cielo, giorno e notte.
+
+There is fruit in winter now.
+Adesso c’è frutta anche d’inverno.
+
+Lift-off
+Si parte
+
+The whole village stood on the beach.
+Tutto il villaggio era sulla spiaggia.
+
+The ground shook, and the birds left all at once.
+La terra ha tremato, e gli uccelli sono partiti tutti insieme.
+
+They counted backwards together, the little ones louder than the rest.
+Hanno contato alla rovescia insieme, i piccoli più forte degli altri.
+
+It went up at dawn, and for a moment there were two suns.
+È salito all’alba, e per un momento ci sono stati due soli.
+
+{1} was on board.
+A bordo c’era {1}.
+
+There was nobody on board, this time.
+Stavolta a bordo non c’era nessuno.
+
+Left the world. Was very afraid, and went anyway.
+Ha lasciato il mondo. Aveva molta paura, ed è andato lo stesso.
+
+Saw the island from above. It looked like a leaf on the water.
+Ha visto l’isola dall’alto. Sembrava una foglia sull’acqua.
+
+{1} is back
+{1} è tornato
+
+The first to see the whole sea at once. There are more islands than anyone thought.
+Il primo a vedere tutto il mare insieme. Ci sono più isole di quanto si pensasse.
+
+Says that from up there you cannot see the fences.
+Dice che da lassù i recinti non si vedono.
+
+Slept for two days, then asked when the next one leaves.
+Ha dormito due giorni, poi ha chiesto quando parte il prossimo.
+
+Brought back nothing, and talks about nothing else.
+Non ha riportato niente, e non parla d’altro.
+
+A new light in the sky
+Una nuova luce nel cielo
+
+It passes over the village every evening.
+Passa sopra il villaggio tutte le sere.
+
+Somebody lives up there now, six at a time.
+Adesso lassù ci vive qualcuno, sei alla volta.
+
+It can be seen from every island.
+Si vede da tutte le isole.
+
+The {1} have built a station. {2}
+@I {1} hanno costruito una stazione. {2}
+
+They have found another world
+Hanno trovato un altro mondo
+
+Small, with water. It will take a lifetime to get there. Some have already packed.
+Piccolo, con l’acqua. Ci vorrà una vita per arrivarci. Qualcuno ha già fatto le valigie.
+
+It has two moons and no names yet. The list of volunteers is already full.
+Ha due lune e ancora nessun nome. La lista dei volontari è già piena.
+
+Colder than this one. They have started to sew thicker coats.
+Più freddo di questo. Hanno cominciato a cucire cappotti più pesanti.
+
+The first ones have left
+I primi sono partiti
+
+. {1} is with them
+. {1} è con loro
+
+{1} of the {2} are on their way to the other world{3}. They will not come back.
+{1} @di @i {2} sono in viaggio verso l’altro mondo{3}. Non torneranno.
+
+A message from the other world
+Un messaggio dall’altro mondo
+
+They have lit a fire there. It is the first one.
+Hanno acceso un fuoco laggiù. È il primo.
+
+The first child was born there. She has never seen this sea.
+Laggiù è nata la prima bambina. Non ha mai visto questo mare.
+
+They are well. They have given the hills the same names as here.
+Stanno bene. Hanno dato alle colline gli stessi nomi di qui.
+
+The {1} heard it, and did not know how to answer.
+@I {1} lo hanno sentito, e non sapevano cosa rispondere.
+
+There was nobody left to hear it.
+Non era rimasto nessuno a sentirlo.
+
+It was for the {1}. {2}
+Era @per @i {1}. {2}
+
+Was on watch when the signal came. Counted the pulses until dawn.
+Era di guardia quando è arrivato il segnale. Ha contato gli impulsi fino all’alba.
+
+A signal
+Un segnale
+
+Three pulses, a pause, three pulses.
+Tre impulsi, una pausa, tre impulsi.
+
+A single note, held for eleven seconds, every night.
+Una nota sola, tenuta per undici secondi, ogni notte.
+
+A row of numbers. Someone noticed that they are all prime.
+Una fila di numeri. Qualcuno si è accorto che sono tutti primi.
+
+It comes from outside, and it is an answer.
+Viene da fuori, ed è una risposta.
+
+The {1} have been hearing it from the dome for three nights.
+@I {1} lo sentono dalla cupola da tre notti.
+
+Something is in orbit
+C’è qualcosa in orbita
+
+A light that does not move like the others. It has slowed down above the island.
+Una luce che non si muove come le altre. Ha rallentato sopra l’isola.
+
+It went around the world twice, then stopped right above.
+Ha fatto due giri del mondo, poi si è fermata proprio qui sopra.
+
+Larger than the last one. It has turned off its lights.
+Più grande dell’ultima. Ha spento le luci.
+
+Humans
+Umani
+
+a blue planet, the third from its sun
+un pianeta blu, il terzo dal suo sole
+
+They landed too late
+Sono arrivati troppo tardi
+
+The {1} walked through the empty houses and recorded everything. They left a light on when they went.
+@I {1} hanno camminato tra le case vuote e registrato tutto. Andando via hanno lasciato una luce accesa.
+
+Was standing closest when the ship opened. One of the {1} looked straight at {2}.
+Era il più vicino quando la nave si è aperta. Uno @di @i {1} ha guardato dritto {2}.
+
+The {1} are back
+Sono tornati @i {1}
+
+First contact
+Primo contatto
+
+The {1} recognised the ship before it landed.
+@I {1} hanno riconosciuto la nave prima che atterrasse.
+
+A ship has landed on the shore. The {1} have come from {2}. The {3} are watching from behind the trees.
+Una nave è atterrata sulla riva. @I {1} vengono da {2}. @I {3} guardano da dietro gli alberi.
+
+Learned the first word of the {1}. It means "fire".
+Ha imparato la prima parola @di @i {1}. Vuol dire “fuoco”.
+
+The first word
+La prima parola
+
+It took two days. The first word they have in common is "fire".
+Ci sono voluti due giorni. La prima parola che hanno in comune è “fuoco”.
+
+They drew in the sand for a whole afternoon. The first thing both could draw was a house.
+Hanno disegnato nella sabbia per un pomeriggio intero. La prima cosa che sapevano disegnare tutti era una casa.
+
+A song worked better than words. They repeated it back, almost right.
+Una canzone ha funzionato meglio delle parole. L’hanno ripetuta, quasi giusta.
+
+Held out a hand. The {1} took it for a weapon.
+Ha teso una mano. @I {1} l’hanno presa per un’arma.
+
+A misunderstanding
+Un malinteso
+
+Someone held out a hand. The {1} took it for a weapon. Nobody has slept since.
+Qualcuno ha teso una mano. @I {1} l’hanno presa per un’arma. Da allora nessuno dorme.
+
+A torch, lit to see better. The {1} went back inside and closed the ship.
+Una torcia, accesa per vedere meglio. @I {1} sono rientrati e hanno chiuso la nave.
+
+A smile. Where the {1} come from, showing teeth means something else.
+Un sorriso. Da dove vengono @i {1}, mostrare i denti vuol dire un’altra cosa.
+
+boat building
+come si costruiscono le barche
+
+the stars
+le stelle
+
+A shared discovery
+Una scoperta condivisa
+
+The {1} showed the {2} something they had not worked out yet: {3}. It would have taken them years.
+@I {1} hanno mostrato @a @i {2} una cosa che non avevano ancora capito: {3}. Ci avrebbero messo anni.
+
+the {W} {2}
+il {2} @di @i {W}
+
+A technology from elsewhere
+Una tecnologia venuta da fuori
+
+The {1} are helping to build a {2}. {3}
+@I {1} stanno aiutando a costruire un {2}. {3}
+
+Is working with the {1}. Takes notes all night.
+Lavora con @i {1}. Prende appunti tutta la notte.
+
+A fever
+Una febbre
+
+Three days after the landing, people started to fall ill. The {1} say they did not know.
+Tre giorni dopo l’atterraggio la gente ha cominciato ad ammalarsi. @I {1} dicono che non lo sapevano.
+
+They have built a post on the hill
+Hanno costruito una base sulla collina
+
+Nobody was asked. The {1} have put up a fence around it.
+Nessuno ha chiesto il permesso. @I {1} ci hanno messo attorno un recinto.
+
+They are taking samples
+Stanno prendendo dei campioni
+
+Water, soil, leaves. Then an animal, alive. The {1} have asked them to stop.
+Acqua, terra, foglie. Poi un animale, vivo. @I {1} hanno chiesto di smettere.
+
+They asked to stay
+Hanno chiesto di restare
+
+An embassy
+Un’ambasciata
+
+The {1} have no home to go back to. The {2} made room by the fire.
+@I {1} non hanno più una casa a cui tornare. @I {2} hanno fatto posto accanto al fuoco.
+
+Some of the {1} will live here from now on. The ship will come back for them, one day.
+Alcuni @di @i {1} vivranno qui da adesso in poi. Un giorno la nave tornerà a prenderli.
+
+An alliance
+Un’alleanza
+
+The {1} and the {2} have agreed on one thing: if one calls, the other comes.
+@I {1} e @i {2} sono d’accordo su una cosa: se uno chiama, l’altro arriva.
+
+Left with the {1}, to see where they come from.
+È partito con @i {1}, per vedere da dove vengono.
+
+Carried the little ones to the other side of the island when the {1} opened fire.
+Ha portato i piccoli dall’altra parte dell’isola quando @i {1} hanno aperto il fuoco.
+
+War
+Guerra
+
+It started at dawn, from the ship. The {1} are fighting with what they have.
+È cominciata all’alba, dalla nave. @I {1} combattono con quello che hanno.
+
+The market is burning. The {1} have moved the little ones to the hill.
+Il mercato brucia. @I {1} hanno portato i piccoli sulla collina.
+
+The {1} gave them until sunset to leave. Nobody left.
+@I {1} gli hanno dato tempo fino al tramonto per andarsene. Nessuno se n’è andato.
+
+They are leaving
+Se ne vanno
+
+The {1} have seen enough, for now. They marked the island on their map.
+@I {1} per ora hanno visto abbastanza. Hanno segnato l’isola sulla loro mappa.
+
+Nobody is left to fight
+Non è rimasto nessuno da combattere
+
+The {1} looked around, and went away. They had not come for this.
+@I {1} si sono guardati intorno e sono andati via. Non erano venuti per questo.
+
+Was there when the {1} turned back. Does not like to talk about it.
+C’era quando @i {1} si sono ritirati. Non ama parlarne.
+
+The ship has turned back
+La nave si è ritirata
+
+The {1} held the shore for days. The {2} left part of their ship behind.
+@I {1} hanno tenuto la riva per giorni. @I {2} hanno lasciato indietro un pezzo della nave.
+
+Walked up to the ship with empty hands, and talked until morning.
+È andato verso la nave a mani vuote, e ha parlato fino al mattino.
+
+A truce
+Una tregua
+
+Someone
+Qualcuno
+
+{1} walked up to the ship with empty hands. The {2} will leave, and will not come back.
+{1} è andato verso la nave a mani vuote. @I {2} se ne andranno, e non torneranno.
+
+They are taking the wreck apart
+Stanno smontando il relitto
+
+Piece by piece, the {1} are working out how it flew.
+Un pezzo alla volta, @i {1} stanno capendo come volava.
+
+Has seen {1}. Says the sky there makes no sound.
+Ha visto {1}. Dice che lassù il cielo non fa rumore.
+
+Has seen {1}. Brought back a seed, and planted it behind the house.
+Ha visto {1}. Ha riportato un seme, e l’ha piantato dietro casa.
+
+Has been to {1}. Missed the smell of the sea every single day.
+È stato su {1}. L’odore del mare gli è mancato ogni singolo giorno.
+
+{1} is back from the stars
+{1} è tornato dalle stelle
+
+They kept their word
+Hanno mantenuto la parola
+
+The {1} called, and the {2} came. Their ships are clearing the dust from the sky.
+@I {1} hanno chiamato, e @i {2} sono venuti. Le loro navi stanno ripulendo il cielo dalla polvere.
+
+A whale stays
+Una balena si è fermata
+
+Something large near the shore
+Qualcosa di grande vicino alla riva
+
+A visitor in the bay
+Un ospite nella baia
+
+Breathing in the dark
+Un respiro nel buio
+
+A shadow in the water
+Un’ombra nell’acqua
+
+A whale has stopped off the {side} shore.
+Una balena si è fermata al largo della costa {side}.
+
+A whale and her calf are resting off the {side} beach.
+Una balena e il suo piccolo riposano davanti alla spiaggia {side}.
+
+An old whale, covered in shells, has come close to land.
+Una vecchia balena, coperta di conchiglie, si è avvicinata a terra.
+
+A whale has been circling the island since dawn.
+Dall’alba una balena gira attorno all’isola.
+
+A whale sleeps near the {side} rocks, upright, like a tree.
+Una balena dorme vicino agli scogli a {side}, dritta, come un albero.
+
+The small fish follow it everywhere.
+I pesci piccoli la seguono ovunque.
+
+Everyone else in the water makes room.
+Tutti gli altri nell’acqua le fanno spazio.
+
+At night you can hear it breathe.
+Di notte la si sente respirare.
+
+The birds use it as a rock.
+Gli uccelli la usano come scoglio.
+
+When it turns over, the beach gets wet.
+Quando si gira, la spiaggia si bagna.
+
+Nobody has taken the boats out.
+Nessuno ha messo in mare le barche.
+
+The children have given it three names.
+I bambini le hanno dato tre nomi.
+
+They sing to it in the evening. It seems to stay for that.
+La sera le cantano qualcosa. Sembra che resti per quello.
+
+Someone has moved their chair to the beach.
+Qualcuno ha spostato la sedia sulla spiaggia.
+
+They speak quietly, so as not to wake it.
+Parlano piano, per non svegliarla.
+
+Lights in the north
+Luci a nord
+
+The sky is moving
+Il cielo si muove
+
+A green night
+Una notte verde
+
+Nobody sleeps tonight
+Stanotte non dorme nessuno
+
+Curtains of light
+Tende di luce
+
+For a few nights the sky turns green, then violet.
+Per qualche notte il cielo diventa verde, poi viola.
+
+Long ribbons of light hang over the hill.
+Lunghi nastri di luce pendono sopra la collina.
+
+The lights came back, lower than anyone had seen them.
+Le luci sono tornate, più basse di quanto si fossero mai viste.
+
+It starts as a thin line. By midnight it covers half the sky.
+Comincia come una linea sottile. A mezzanotte copre metà del cielo.
+
+The animals look up, then go back to sleep.
+Gli animali alzano lo sguardo, poi tornano a dormire.
+
+The fish come to the surface to see.
+I pesci salgono in superficie a vedere.
+
+The sea has the same colour.
+Il mare ha lo stesso colore.
+
+In the morning there is frost on the grass.
+Al mattino c’è la brina sull’erba.
+
+They put out the fires to see it better.
+Hanno spento i fuochi per vederla meglio.
+
+Someone counts the colours. Someone else disagrees.
+Qualcuno conta i colori. Qualcun altro non è d’accordo.
+
+The little ones are allowed to stay up.
+I piccoli hanno il permesso di restare svegli.
+
+The oldest says it means good fish. It usually does.
+Il più vecchio dice che porta buona pesca. Di solito è vero.
+
+The fog comes ashore
+La nebbia arriva a terra
+
+Days without a horizon
+Giorni senza orizzonte
+
+A white morning
+Una mattina bianca
+
+Everything sounds closer
+Tutto sembra più vicino
+
+Where is the hill
+Dov’è la collina
+
+The fog came in from the {side} and did not leave.
+La nebbia è arrivata da {side} e non se n’è più andata.
+
+You cannot see from one tree to the next.
+Da un albero non si vede quello accanto.
+
+The fog is so thick that it drips from the leaves.
+La nebbia è così fitta che gocciola dalle foglie.
+
+From the water there is no island any more, only a white shape.
+Dal mare non c’è più un’isola, solo una forma bianca.
+
+Everyone stays close to the others.
+Tutti restano vicini agli altri.
+
+Steps can be heard, and then nothing.
+Si sentono dei passi, e poi niente.
+
+The moss has never been so green.
+Il muschio non è mai stato così verde.
+
+Two of them walked into each other, and stayed together.
+Due di loro si sono scontrati, e sono rimasti insieme.
+
+They ring something every hour, for whoever is out at sea.
+Ogni ora suonano qualcosa, per chi è fuori in mare.
+
+They have tied a rope from door to door.
+Hanno teso una corda da una porta all’altra.
+
+Everyone says hello to everyone, just in case.
+Tutti salutano tutti, non si sa mai.
+
+Soup is ready, if you can find the house.
+La zuppa è pronta, se trovi la casa.
+
+A night of lanterns
+Una notte di lanterne
+
+Lights over the water
+Luci sull’acqua
+
+For those who are away
+Per chi è lontano
+
+The longest evening
+La sera più lunga
+
+They let paper lanterns go from the {side} beach, one for each house.
+Dalla spiaggia {side} lasciano andare lanterne di carta, una per ogni casa.
+
+Tonight every house sends up a lantern.
+Stanotte da ogni casa sale una lanterna.
+
+Someone lit a lantern and let it go. Then everyone did.
+Qualcuno ha acceso una lanterna e l’ha lasciata andare. Poi l’hanno fatto tutti.
+
+The lanterns go up slowly, and the wind takes them out to sea.
+Le lanterne salgono piano, e il vento le porta in mare.
+
+They watch until the last one is too small to see.
+Guardano finché l’ultima è troppo piccola per vederla.
+
+The little ones chase them along the shore.
+I piccoli le inseguono lungo la riva.
+
+One of them landed in a tree. It was decided that it counts.
+Una è finita su un albero. Hanno deciso che vale lo stesso.
+
+Nobody says who theirs is for.
+Nessuno dice per chi è la sua.
+
+New tracks on the beach
+Impronte nuove sulla spiaggia
+
+Someone came with the tide
+Qualcuno è arrivato con la marea
+
+After the storm, someone new
+Dopo la tempesta, qualcuno di nuovo
+
+Who lives in the tall grass
+Chi vive nell’erba alta
+
+The {name} came on a raft of branches, after a storm.
+@I {name} sono arrivati su una zattera di rami, dopo una tempesta.
+
+A fallen tree drifted ashore. The {name} were in it, wet and hungry.
+Un albero caduto è arrivato a riva. Dentro c’erano @i {name}, bagnati e affamati.
+
+The {name} swam over from a rock nobody had noticed.
+@I {name} sono arrivati a nuoto da uno scoglio che nessuno aveva notato.
+
+The {name} must have hatched here. Nobody saw who left the eggs.
+@I {name} devono essere nati qui. Nessuno ha visto chi ha lasciato le uova.
+
+They shook off the water and looked around.
+Si sono scrollati l’acqua di dosso e si sono guardati intorno.
+
+They sleep all together under one bush.
+Dormono tutti insieme sotto un cespuglio.
+
+So far they only come out at dusk.
+Per ora escono solo al tramonto.
+
+They eat a little of everything, carefully.
+Mangiano un po’ di tutto, con attenzione.
+
+Unknown fins
+Pinne sconosciute
+
+A warm current
+Una corrente calda
+
+New colours in the water
+Colori nuovi nell’acqua
+
+Someone under the rocks
+Qualcuno sotto gli scogli
+
+A warm current brought the {name}.
+Una corrente calda ha portato @i {name}.
+
+The {name} followed a floating tree, and stayed when it sank.
+@I {name} seguivano un albero galleggiante, e quando è affondato sono rimasti.
+
+The {name} came up from deeper water.
+@I {name} sono saliti da acque più profonde.
+
+After the full moon, the bay is full of {name}.
+Dopo la luna piena, la baia è piena @di {name}.
+
+They turn all together, like one thing.
+Girano tutti insieme, come una cosa sola.
+
+They keep to the shade of the rocks.
+Restano all’ombra degli scogli.
+
+They are curious about everything that floats.
+Sono curiosi di tutto quello che galleggia.
+
+The others are still deciding what to think.
+Gli altri stanno ancora decidendo cosa pensarne.
+
+A tree full of bees
+Un albero pieno di api
+
+A swarm has settled in the old tree near the river. They leave a bowl there, and it comes back with honey.
+Uno sciame si è fermato nel vecchio albero vicino al fiume. Ci lasciano una ciotola, e torna piena di miele.
+
+The tide went further out
+La marea è andata più lontano
+
+For one morning the sea went out much further than usual. They walked where the fish live, and came back with full pockets.
+Per una mattina il mare si è ritirato molto più del solito. Hanno camminato dove vivono i pesci, e sono tornati con le tasche piene.
+
+Amber in the net
+Ambra nella rete
+
+A net came up heavy. No fish, just a piece of amber with a small wing inside.
+Una rete è salita pesante. Niente pesci, solo un pezzo d’ambra con dentro un’ala minuscola.
+
+A path under the grass
+Un sentiero sotto l’erba
+
+Heavy rain uncovered flat stones in a row. Someone walked here long ago, and often.
+Una forte pioggia ha scoperto una fila di pietre piatte. Qualcuno è passato di qui tanto tempo fa, e spesso.
+
+The good clay
+L’argilla buona
+
+A piece of the bank fell into the river, and behind it there was red clay. Everyone has a new cup.
+Un pezzo di riva è caduto nel fiume, e dietro c’era argilla rossa. Hanno tutti una tazza nuova.
+
+A very good year
+Un’annata buonissima
+
+So much fruit that the branches are held up with sticks. They leave baskets on every doorstep.
+Così tanta frutta che i rami sono tenuti su con dei bastoni. Lasciano cestini davanti a ogni porta.
+
+A nest in the bucket
+Un nido nel secchio
+
+A bird has made its nest in the bucket by the door. They have made another bucket.
+Un uccello ha fatto il nido nel secchio accanto alla porta. Hanno fatto un altro secchio.
+
+Seeds in a bird
+Semi in un uccello
+
+A tired bird from far away slept on a roof for two days. Where it slept, something is growing.
+Un uccello stanco, venuto da lontano, ha dormito due giorni su un tetto. Dove ha dormito sta crescendo qualcosa.
+
+Someone else is cooking
+Sta cucinando qualcun altro
+
+For three evenings the wind has smelled of a soup that nobody here knows how to make.
+Da tre sere il vento profuma di una zuppa che qui nessuno sa fare.
+
+An echo in the hill
+Un’eco nella collina
+
+They found the place where the hill answers. There is a queue to talk to it.
+Hanno trovato il punto in cui la collina risponde. C’è la fila per parlarle.
+
+The night of the turtles
+La notte delle tartarughe
+
+Hundreds of small turtles crossed the beach at night. They put out the lanterns, so that only the moon was left.
+Centinaia di piccole tartarughe hanno attraversato la spiaggia di notte. Hanno spento le lanterne, così restava solo la luna.
+
+The first ice
+Il primo ghiaccio
+
+One morning there was a thin sheet of ice on the well. The children wore it as glasses.
+Una mattina sul pozzo c’era un velo di ghiaccio. I bambini l’hanno usato come occhiali.
+
+A bell in the water
+Una campana nell’acqua
+
+When the waves are high, something rings under the {side} rocks. A shell, probably. They like to think it is not.
+Quando le onde sono alte, qualcosa suona sotto gli scogli a {side}. Una conchiglia, forse. A loro piace pensare di no.
+
+The long rain
+La lunga pioggia
+
+It rained for six days. On the seventh everyone was outside, even those who never are.
+Ha piovuto per sei giorni. Il settimo erano tutti fuori, anche chi non esce mai.
+
+A message in the sand
+Un messaggio nella sabbia
+
+Someone wrote in the sand before dawn. The tide got there first. Everyone has an idea about what it said.
+Prima dell’alba qualcuno ha scritto nella sabbia. La marea è arrivata prima. Ognuno ha un’idea di cosa dicesse.
+
+The loudest frog
+La rana più rumorosa
+
+There is one frog, and it is very loud. Four people have gone to look for it. It stops every time.
+C’è una rana, una sola, e fa un gran rumore. In quattro sono andati a cercarla. Smette ogni volta.
+
+Mushrooms for everyone
+Funghi per tutti
+
+After the rain the woods are full of mushrooms. Two families are no longer saying where.
+Dopo la pioggia il bosco è pieno di funghi. Due famiglie non dicono più dove.
+
+The old pot
+Il vecchio vaso
+
+Digging a hole for a tree, they found a pot. It was empty, and very carefully closed.
+Scavando una buca per un albero hanno trovato un vaso. Era vuoto, e chiuso con molta cura.
+
+A calm like glass
+Una calma come vetro
+
+No wind for five days. The sea is so flat that the boats look like they are standing on boats.
+Niente vento da cinque giorni. Il mare è così piatto che le barche sembrano appoggiate su altre barche.
+
+Driftwood
+Legno dal mare
+
+A whole tree came in on the tide, of a kind that does not grow here. It took the afternoon to agree on what it will become.
+Con la marea è arrivato un albero intero, di un tipo che qui non cresce. C’è voluto tutto il pomeriggio per decidere cosa diventerà.
+
+The bees moved
+Le api hanno traslocato
+
+The bees have moved into an empty house. The house is now considered theirs.
+Le api si sono trasferite in una casa vuota. Ormai la casa è considerata loro.
+
+Everyone has a cold
+Tutti raffreddati
+
+It went from door to door in three days. So did the soup.
+È passato di porta in porta in tre giorni. Anche la zuppa.
+
+A very small earthquake
+Un terremoto piccolissimo
+
+All the cups rang at once. Then nothing. They told each other where they were, for a week.
+Tutte le tazze hanno suonato insieme. Poi niente. Per una settimana si sono raccontati dov’erano.
+
+The fish came back
+I pesci sono tornati
+
+The silver fish are back, two weeks early. They ate on the beach, all of them, at one long table.
+I pesci d’argento sono tornati, con due settimane di anticipo. Hanno mangiato sulla spiaggia, tutti, a un’unica lunga tavola.
+
+Somebody left bread
+Qualcuno ha lasciato del pane
+
+There is warm bread on the wall near the fire, every morning. Nobody has admitted it.
+Ogni mattina c’è del pane caldo sul muretto vicino al fuoco. Nessuno ha confessato.
+
+The big tide
+La grande marea
+
+The highest tide anyone remembers came up to the first doorstep, stayed a moment, and went back.
+La marea più alta che si ricordi è arrivata alla prima soglia, è rimasta un momento, ed è tornata indietro.
+
+The night without wind
+La notte senza vento
+
+It was so quiet that they could hear the waves on the {side} side from the other shore.
+C’era un tale silenzio che dall’altra riva si sentivano le onde a {side}.
+
+A whistle from the sea
+Un fischio dal mare
+
+On windy days a hole in the {side} rocks plays one long note. The children have learned to answer it.
+Nei giorni di vento un buco negli scogli a {side} suona una lunga nota. I bambini hanno imparato a rispondere.
+
+The apples argue
+La disputa delle mele
+
+Two trees, two kinds of apple. It took a whole evening to vote. Then they ate the evidence.
+Due alberi, due tipi di mela. C’è voluta una serata intera per votare. Poi hanno mangiato le prove.
+
+A bird that repeats
+Un uccello che ripete
+
+A grey bird has learned to say good morning. It says it at all hours.
+Un uccello grigio ha imparato a dire buongiorno. Lo dice a tutte le ore.
+
+Late flowers
+Fiori in ritardo
+
+Something flowered in the middle of the path. The path now goes around it.
+È fiorito qualcosa in mezzo al sentiero. Adesso il sentiero ci gira attorno.
+
+The longest shadow
+L’ombra più lunga
+
+On the last evening of the season they went to see how far their shadows reach. It is a contest now.
+L’ultima sera della stagione sono andati a vedere fin dove arrivano le loro ombre. Ormai è una gara.
+
+Salt on the windows
+Sale sui vetri
+
+After the storm the windows were white with salt. Someone drew on theirs, then everyone did.
+Dopo la tempesta le finestre erano bianche di sale. Qualcuno ha disegnato sulla sua, poi l’hanno fatto tutti.
+
+A lost mitten
+Un guanto perduto
+
+A single mitten was found on the {side} beach. It belongs to nobody here.
+Sulla spiaggia {side} è stato trovato un guanto spaiato. Qui non è di nessuno.
+
+The warm stone
+La pietra calda
+
+There is a stone that stays warm long after sunset. It is never free.
+C’è una pietra che resta calda ben oltre il tramonto. Non è mai libera.
+
+The best stone
+La pietra migliore
+
+They agreed on which is the best stone on the beach. It took four evenings. It is grey.
+Si sono messi d’accordo su qual è la pietra più bella della spiaggia. Ci sono volute quattro sere. È grigia.
+
+A ring of mushrooms
+Un cerchio di funghi
+
+A perfect circle of mushrooms came up overnight. Nobody steps inside it.
+In una notte è spuntato un cerchio perfetto di funghi. Nessuno ci entra.
+
+The old tree fell
+È caduto il vecchio albero
+
+The oldest tree came down in the night, slowly. By morning there were already three nests in it.
+L’albero più vecchio è venuto giù nella notte, piano piano. Al mattino c’erano già tre nidi.
+
+A spring on the {side} side
+Una sorgente a {side}
+
+Water started to come out between two rocks. The grass around it is a different green.
+Tra due rocce ha cominciato a uscire acqua. L’erba lì attorno è di un altro verde.
+
+The shore is full of shells
+La riva è piena di conchiglie
+
+After the storm the {side} beach is white with shells. It sounds different to walk on.
+Dopo la tempesta la spiaggia {side} è bianca di conchiglie. Camminarci sopra fa un altro rumore.
+
+A very loud spring
+Una primavera rumorosissima
+
+All the birds arrived on the same day, and everyone had something to say.
+Tutti gli uccelli sono arrivati lo stesso giorno, e tutti avevano qualcosa da dire.
+
+The night of the fireflies
+La notte delle lucciole
+
+For one night the tall grass was full of small lights. The next night, nothing.
+Per una notte l’erba alta era piena di piccole luci. La notte dopo, niente.
+
+For one morning the sea went out much further than usual. There were steps in the wet sand, going both ways.
+Per una mattina il mare si è ritirato molto più del solito. Nella sabbia bagnata c’erano dei passi, in tutte e due le direzioni.
+
+Something rolled down the hill
+Qualcosa è rotolato giù dalla collina
+
+A round stone came down from the hill and stopped just before the water. It has been a good place to sit ever since.
+Una pietra rotonda è scesa dalla collina e si è fermata appena prima dell’acqua. Da allora è un bel posto per sedersi.
+
+A long drought
+Una lunga siccità
+
+The river is so low that you can hear every stone in it. Everyone drinks at the same hour, and nobody fights.
+Il fiume è così basso che si sente ogni sasso. Bevono tutti alla stessa ora, e nessuno litiga.
+
+A nest on the beach
+Un nido sulla spiaggia
+
+Someone has dug a hole in the {side} beach, covered it well, and gone back to the water.
+Qualcuno ha scavato una buca nella spiaggia {side}, l’ha coperta bene, ed è tornato in acqua.
+
+The highest tide so far came up into the grass, stayed a moment, and went back. It left a fish, which also went back.
+La marea più alta finora è salita nell’erba, è rimasta un momento, ed è tornata indietro. Ha lasciato un pesce, che è tornato indietro anche lui.
+
+No wind for five days. In the still water there is a second island, upside down.
+Niente vento da cinque giorni. Nell’acqua ferma c’è una seconda isola, a testa in giù.
+
+Moths
+Falene
+
+One warm night the air was full of white moths. In the morning they were all asleep on the same tree.
+In una notte calda l’aria era piena di falene bianche. Al mattino dormivano tutte sullo stesso albero.
+
+The driftwood bridge
+Il ponte portato dal mare
+
+The tide left a long trunk between two rocks. The small ones use it all day, for no reason.
+La marea ha lasciato un lungo tronco tra due scogli. I piccoli lo usano tutto il giorno, senza motivo.
+
+The ground shook, just a little. Every bird went up at once, and came down somewhere else.
+La terra ha tremato, appena appena. Tutti gli uccelli si sono alzati insieme, e sono scesi da un’altra parte.
+
+One morning the puddles had a skin of ice. Someone stepped on every single one.
+Una mattina le pozzanghere avevano una pelle di ghiaccio. Qualcuno le ha calpestate una per una.
+
+Two flocks
+Due stormi
+
+Two flocks crossed above the island, one going north, one going south. For a moment they were one.
+Due stormi si sono incrociati sopra l’isola, uno verso nord, uno verso sud. Per un momento sono stati uno solo.
+
+A bone on the beach
+Un osso sulla spiaggia
+
+The sea brought a bone as long as a tree. Whoever it belonged to was not from here.
+Il mare ha portato un osso lungo come un albero. Chiunque fosse, non era di qui.
+
+Berries
+Bacche
+
+The bushes on the {side} side are heavy with berries. Everyone has a purple mouth.
+I cespugli a {side} sono carichi di bacche. Hanno tutti la bocca viola.
+
+The big rain
+La grande pioggia
+
+It rained for six days. The moss has taken back two rocks.
+Ha piovuto per sei giorni. Il muschio si è ripreso due rocce.
+
+A whistle from the rocks
+Un fischio dagli scogli
+
+On windy days a hole in the {side} rocks plays one long note. Someone always answers.
+Nei giorni di vento un buco negli scogli a {side} suona una lunga nota. Qualcuno risponde sempre.
+
+It was so quiet that you could hear them chewing.
+C’era un tale silenzio che si sentivano masticare.
+
+Feathers everywhere
+Piume dappertutto
+
+The whole beach is covered in feathers. Everyone is a little smaller, and a little cross.
+Tutta la spiaggia è coperta di piume. Sono tutti un po’ più piccoli, e un po’ più nervosi.
+
+blue stone
+pietra blu
+
+white clay
+argilla bianca
+
+sea glass
+vetro di mare
+
+silver bark
+corteccia d’argento
+
+old wax
+cera antica
+
+red sand
+sabbia rossa
+
+star stone
+pietra stellata
+
+black resin
+resina nera
+
+sea silk
+seta di mare
+
+grey ash
+cenere grigia
+
+yellow crystal
+cristallo giallo
+
+blue moss
+muschio blu
+
+Something new on the beach
+Qualcosa di nuovo sulla spiaggia
+
+After the storm
+Dopo la tempesta
+
+What the sea left
+Quello che ha lasciato il mare
+
+Nobody has seen this before
+Nessuno l’ha mai visto prima
+
+The waves brought {1}. There is a whole line of it on the {side} beach.
+Le onde hanno portato {1}. Sulla spiaggia {side} ce n’è una lunga striscia.
+
+Part of the {side} shore came down, and behind it there was {1}.
+È crollato un pezzo della costa {side}, e dietro c’era {1}.
+
+The {side} beach is full of {1}, as if it had rained in the night.
+La spiaggia {side} è piena di {1}, come se fosse piovuto nella notte.
+
+Sleeps with one eye open, and is never sure which one.
+Dorme con un occhio aperto, e non sa mai quale.
+
+Comes to the surface when it rains.
+Sale in superficie quando piove.
+
+Turns around all together, for no reason anyone has found.
+Si girano tutti insieme, per un motivo che nessuno ha trovato.
+
+Keeps a small stone in its mouth. Maybe the same one.
+Tiene in bocca un sassolino. Forse sempre lo stesso.
+
+Glows a little, on nights with no moon.
+Nelle notti senza luna brilla un po’.
+
+Swims backwards when it thinks nobody is looking.
+Nuota all’indietro quando crede che nessuno guardi.
+
+Never goes round a rock first.
+Non gira mai per primo attorno a uno scoglio.
+
+Yawns before running.
+Sbadiglia prima di correre.
+
+Buries food and leaves a leaf on top, as a reminder.
+Seppellisce il cibo e ci lascia sopra una foglia, come promemoria.
+
+Says hello by touching noses.
+Saluta toccando il naso.
+
+Takes the long way round puddles.
+Fa il giro lungo attorno alle pozzanghere.
+
+Sits with its back to the wind.
+Si siede con la schiena al vento.
+
+Pretends not to be hungry.
+Fa finta di non avere fame.
+
+Sneezes at flowers and keeps going back to them.
+Starnutisce davanti ai fiori e continua a tornarci.
+
+Waits for the last one before leaving.
+Prima di partire aspetta l’ultimo.
+
+Apologises to trees. At least, it looks that way.
+Chiede scusa agli alberi. Almeno, così sembra.
+
+Can be heard coming, but never in a hurry.
+Lo si sente arrivare, ma non ha mai fretta.
+
+Birds sleep on it. It stays still so as not to wake them.
+Gli uccelli gli dormono addosso. Sta fermo per non svegliarli.
+
+Takes a whole morning to lie down.
+Ci mette una mattina intera per sdraiarsi.
+
+Has never noticed the small ones. Or is very polite.
+Non si è mai accorto dei piccoli. O è molto educato.
+
+Hums so low that only the ground hears it.
+Canticchia così basso che lo sente solo la terra.
+
+Misses more often than it would like known.
+Sbaglia più spesso di quanto vorrebbe far sapere.
+
+Walks in a straight line, which says a lot.
+Cammina in linea retta, e questo dice molto.
+
+Naps after every attempt, good or bad.
+Fa un pisolino dopo ogni tentativo, riuscito o no.
+
+Others go quiet when it goes by.
+Quando passa, gli altri tacciono.
+
+Shares, but only after a while.
+Divide il cibo, ma solo dopo un po’.
+
+Afraid of exactly one thing. Nobody knows what.
+Ha paura di una cosa sola. Nessuno sa quale.
+
+Asks questions.
+Fa domande.
+
+Puts things on top of other things.
+Mette le cose sopra altre cose.
+
+Looks at the sea more than it needs to.
+Guarda il mare più del necessario.
+
+Carnivore
+Carnivoro
+
+Omnivore
+Onnivoro
+
+Herbivore
+Erbivoro
+
+in the sea
+nel mare
+
+in the grass
+nell’erba
+
+the leaves nobody else can reach
+le foglie a cui non arriva nessun altro
+
+grass and ferns
+erba e felci
+
+Fits in a teacup
+Sta in una tazzina
+
+As big as a cat
+Grande come un gatto
+
+As tall as a chair
+Alto come una sedia
+
+As tall as a door
+Alto come una porta
+
+As tall as a house
+Alto come una casa
+
+Taller than the trees
+Più alto degli alberi
+
+thick fur
+pelliccia folta
+
+a long neck
+collo lungo
+
+a long tail
+coda lunga
+
+big ears
+orecchie grandi
+
+clever hands
+mani abili
+
+Looks back at you as if it knew
+Ti guarda come se sapesse
+
+Curious
+Curioso
+
+Learns slowly
+Impara piano
+
+Does not think about it much
+Non ci pensa molto
+
+always together
+sempre insieme
+
+mostly alone
+quasi sempre da solo
+
+in small groups
+in piccoli gruppi
+
+anything from the market
+qualsiasi cosa dal mercato
+
+what grows in the fields
+quello che cresce nei campi
+
+whatever it can catch
+quello che riesce a prendere
+
+nothing special, and proud of it
+niente di speciale, e ne va fiero
+
+When someone is born
+Quando nasce qualcuno
+
+On the first windy evening
+La prima sera di vento
+
+After every storm
+Dopo ogni tempesta
+
+Each time a boat comes back
+Ogni volta che torna una barca
+
+When the river is low
+Quando il fiume è basso
+
+On moonless nights
+Nelle notti senza luna
+
+Before building a house
+Prima di costruire una casa
+
+everyone stays silent until a bird goes by
+tutti restano in silenzio finché passa un uccello
+
+they swap scarves
+si scambiano le sciarpe
+
+they leave a light on at the dock
+lasciano una luce accesa sul molo
+
+they plant a tree and never say where
+piantano un albero e non dicono mai dove
+
+they walk backwards to the fire
+camminano all’indietro fino al fuoco
+
+they tell the same story, a little different each time
+raccontano la stessa storia, ogni volta un po’ diversa
+
+they set one stone on top of another
+mettono una pietra sopra un’altra
+
+they sing a single note
+cantano una sola nota
+
+they apologise to the sea
+chiedono scusa al mare
+
+A new custom
+Una nuova usanza
+
+Someone is already here
+Qui c’è già qualcuno
+
+An island full of giants
+Un’isola piena di giganti
+
+An island of empty houses
+Un’isola di case vuote
+
+Another island
+Un’altra isola
+
+{1} landed. {2} watched them from the shore.
+{1} sono sbarcati. {2} li guardavano dalla riva.
+
+{1} stayed in the boat and watched.
+{1} sono rimasti in barca a guardare.
+
+{1} walk between open doors. Who was here before?
+{1} camminano tra porte aperte. Chi c’era qui prima?
+
+{1} pulled the boat ashore. No one was waiting for them.
+{1} hanno tirato la barca a riva. Non li aspettava nessuno.
+
+A lesson from across the sea
+Una lezione dall’altra parte del mare
+
+their tools
+i loro attrezzi
+
+how to pitch a tent
+come si monta una tenda
+
+how to build a house
+come si costruisce una casa
+
+how to grow food
+come si coltiva il cibo
+
+how to plant an orchard
+come si pianta un frutteto
+
+how a mill works
+come funziona un mulino
+
+how to build with stone
+come si costruisce con la pietra
+
+their marks
+i loro segni
+
+what a market is
+cos’è un mercato
+
+how to count time
+come si conta il tempo
+
+how to light the coast
+come si illumina la costa
+
+how to throw a party
+come si fa una festa
+
+how to fly
+come si vola
+
+where they are looking
+dove stanno guardando
+
+{1} showed the {2} {3}.
+{1} hanno mostrato @a @i {2} {3}.
+
+The boats no longer wave
+Le barche non si salutano più
+
+Something broke between {1} and {2}.
+Si è rotto qualcosa tra {1} e {2}.
+
+Nobody remembers the way
+Nessuno ricorda la strada
+
+There was another island, the old ones say. The last boat that went looking for it came back with nothing but fog.
+C’era un’altra isola, dicono i vecchi. L’ultima barca partita a cercarla è tornata solo con la nebbia.
+
+There is someone else
+C’è qualcun altro
+
+{1} always thought they were alone. They are not.
+{1} avevano sempre pensato di essere soli. Non lo sono.
+
+A sail out of the fog
+Una vela dalla nebbia
+
+{1} landed, from an island nobody had ever heard of. {2} did not know what to say.
+{1} sono sbarcati, da un’isola che nessuno aveva mai sentito nominare. {2} non sapevano cosa dire.
+
+{1} landed, from an island nobody had ever heard of. There was no one to tell.
+{1} sono sbarcati, da un’isola che nessuno aveva mai sentito nominare. Non c’era nessuno a cui dirlo.
+
+Boats full of people
+Barche piene di gente
+
+{1} came with everything they could carry. {2} made room. They know things now that nobody here knew.
+{1} sono arrivati con tutto quello che potevano portare. {2} hanno fatto posto. Adesso sanno cose che qui nessuno sapeva.
+
+The sea took it back
+Il mare se l’è ripresa
+
+The hill opened
+La collina si è aperta
+
+There was an island. The water rose a little every day, and one morning there was only water.
+C’era un’isola. L’acqua saliva un po’ ogni giorno, e una mattina c’era solo acqua.
+
+There was an island. The fog closed on it, and the boats that went to look came back with nothing.
+C’era un’isola. La nebbia si è chiusa, e le barche andate a vedere sono tornate senza niente.
+
+There was an island. The smoke was seen from everywhere, for days. Then the sea was flat again.
+C’era un’isola. Il fumo si è visto da ovunque, per giorni. Poi il mare è tornato piatto.
+
+Some of them stayed
+Qualcuno è rimasto
+
+They were {1}. After a few seasons they began to call themselves {2}.
+Erano {1}. Dopo qualche stagione hanno cominciato a chiamarsi {2}.
+
+The {1} are here.
+Ci sono @i {1}.
+
+They are making {1}.
+Stanno facendo {1}.
+
+They are building {1}.
+Stanno costruendo {1}.
+
+They are building a house.
+Stanno costruendo una casa.
+
+They are digging a new field.
+Stanno scavando un nuovo campo.
+
+They are finishing the bridge.
+Stanno finendo il ponte.
+
+They are nailing down the dock.
+Stanno inchiodando il molo.
+
+The mill is not finished yet.
+Il mulino non è ancora finito.
+
+The lighthouse grows a little every day.
+Il faro cresce un po’ ogni giorno.
+
+The tower is not finished yet.
+La torre non è ancora finita.
+
+They are putting up a dome.
+Stanno montando una cupola.
+
+There is something under the scaffolding.
+C’è qualcosa sotto l’impalcatura.
+
+They are planting an orchard.
+Stanno piantando un frutteto.
+
+They are setting up the market stalls.
+Stanno montando le bancarelle del mercato.
+
+They are pitching a tent.
+Stanno montando una tenda.
+
+They are raising great stones.
+Stanno alzando grandi pietre.
+
+They are at work.
+Sono al lavoro.
+
+It is pouring.
+Diluvia.
+
+It is raining.
+Piove.
+
+There is still dust in the sky.
+C’è ancora polvere nel cielo.
+
+It is snowing.
+Nevica.
+
+Everyone is by the fire.
+Sono tutti accanto al fuoco.
+
+A quiet day.
+Una giornata tranquilla.
+
+Only fish, for now.
+Solo pesci, per ora.
+
+The first animals on land. No people yet.
+I primi animali a terra. Ancora nessun popolo.
+
+Animals everywhere, and no one to count them.
+Animali ovunque, e nessuno a contarli.
+
+Animals everywhere. No people yet.
+Animali ovunque. Ancora nessun popolo.
+
+{1} was there
+C’era {1}
+
+one of the {1}
+uno @di @i {1}
+
+a little one
+un piccolo
+
+{1} of the {2}
+{1} @di @i {2}
+
+Child of {1}
+Figlio di {1}
+
+With {1}
+Con {1}
+
+Children
+Figli
+
+Child
+Figlio
+
+{1} old
+Età: {1}
+
+Here until day {1}, {2} old
+Qui fino al giorno {1}, età {2}
+
+Left day {1}, {2} old
+Partito il giorno {1}, età {2}
+
+Here until day {1}
+Qui fino al giorno {1}
+
+Left day {1}
+Partito il giorno {1}
+
+{1} It happened on day {2}.
+{1} È successo il giorno {2}.
+
+{1} wanted it first.
+Prima lo voleva {1}.
+
+{1}, from {2}
+{1}, da {2}
+
+Here from day {1} to day {2}
+Qui dal giorno {1} al giorno {2}
+
+Two of them stayed. Here since day {1}
+Due di loro sono rimasti. Qui dal giorno {1}
+
+Here since day {1}
+Qui dal giorno {1}
+
+They came {1}.
+Sono venuti a {1}.
+
+They came they have not said.
+Non hanno detto perché sono venuti.
+
+They came, but they have not said why.
+Sono venuti, ma non hanno detto perché.
+
+With the locals
+Con chi vive qui
+
+at war
+in guerra
+
+at peace
+in pace
+
+allies
+alleati
+
+friends
+amici
+
+Brought
+Hanno portato
+
+nothing, so far
+niente, per ora
+
+and others
+e altri
+
+, very few left
+, ne restano pochissimi
+
+, and growing
+, e aumentano
+
+, and fading
+, e diminuiscono
+
+Eats
+Mangia
+
+, and
+, e
+
+and
+e
+
+nobody
+nessuno
+
+Hides from
+Si nasconde da
+
+Size
+Grandezza
+
+Has
+Ha
+
+Mind
+Testa
+
+Comes from
+Viene da
+
+across the sea
+oltre il mare
+
+nobody knows
+nessuno lo sa
+
+the beginning
+l’inizio
+
+Became
+È diventato
+
+You may know
+Forse conosci
+
+the people
+il popolo
+
+hunters
+cacciatori
+
+giants
+giganti
+
+Day {1} to day {2}. Gone now.
+Dal giorno {1} al giorno {2}. Non ci sono più.
+
+{1} in sight.
+{1} in vista.
+
+{1} of them. {2} in sight. Here since day {3}.
+Sono {1}, {2} in vista. Qui dal giorno {3}.
+
+{1} of them{2}. Here since day {3}.
+Sono {1}{2}. Qui dal giorno {3}.
+
+{1} of them{2}. {3} in sight. Here since day {4}.
+Sono {1}{2}. {3} in vista. Qui dal giorno {4}.
+
+{1} of them{2}
+{1}{2}
+
+Islands
+Isole
+
+What happened
+Cos’è successo
+
+Meanwhile Islands
+Meanwhile Islands
+
+Yours. {1}
+Tua. {1}
+
+Kept by {w}. {2}
+Custodita da {w}. {2}
+
+{1}, {n} {2}
+{1}, {n} {2}
+
+Going back in time…
+Si torna indietro nel tempo…
+
+{1}, on {2}
+{1}, a {2}
+
+Something is about to rise from the sea.
+Qualcosa sta per salire dal mare.
+
+Tap an island to go there.
+Tocca un’isola per andarci.
+
+Only a rock and a few fish, for now.
+Solo uno scoglio e qualche pesce, per ora.
+
+Tap anyone to meet them.
+Tocca qualcuno per conoscerlo.
+
+Remembered:
+Ricordati:
+
+The whole world
+Tutto il mondo
+
+Day {1}, {2} islands
+Giorno {1}, {2} isole
+
+Day {1}, {2}
+Giorno {1}, {2}
+
+Day {1}
+Giorno {1}
+
+day {1}
+giorno {1}
+
+until day {1}
+fino al giorno {1}
+
+the people, {1} of them
+il popolo, sono {1}
+
+Show more
+Mostra altro
+
+Show less
+Mostra meno
+
+Once lived here ({1})
+Vivevano qui ({1})
+
+{1} have made {2} different things so far. The names are theirs.
+{1} hanno fatto {2} cose diverse finora. I nomi sono i loro.
+
+Made by the {1}, who are gone.
+Fatto @da @i {1}, che non ci sono più.
+
+Made by the {1}
+Fatto @da @i {1}
+
+In the last few hours
+Nelle ultime ore
+
+Since yesterday
+Da ieri
+
+In the last {1} days
+Negli ultimi {1} giorni
+
+Six minutes here are a whole day there.
+Sei minuti qui sono un giorno intero là.
+
+You are its Keeper since day {1}.
+Ne sei il Custode dal giorno {1}.
+
+Kept by {1} since day {2}.
+Custodita da {1} dal giorno {2}.
+
+Its Keeper has let it go. Nobody knows when, or how, it will end.
+Il suo Custode l’ha lasciata andare. Nessuno sa quando, né come, finirà.
+
+Nobody found it: on day {1} its people sailed out of the fog by themselves.
+Non l’ha trovata nessuno: il giorno {1} è stato il suo popolo a uscire dalla nebbia.
+
+The first boat found it on day {1}.
+La prima barca l’ha trovata il giorno {1}.
+
+Nobody else knows it is here. No boat has found it yet.
+Nessun altro sa che è qui. Nessuna barca l’ha ancora trovata.
+
+No boat has found it yet. You can see it because someone told you where to look.
+Nessuna barca l’ha ancora trovata. La vedi perché qualcuno ti ha detto dove guardare.
+
+Keep it after all
+Anzi, la tengo
+
+Let it go
+Lasciala andare
+
+Go to my island
+Vai alla mia isola
+
+Found an island
+Fonda un’isola
+
+Back to now
+Torna a ora
+
+Map
+Mappa
+
+Mine
+Mia
+
+Story
+Storia
+
+Life
+Vita
+
+About
+Info
+
+Show me
+Fammi vedere
+
+Later
+Dopo
+
+Tap a moment to see it again.
+Tocca un momento per rivederlo.
+
+Show older
+Mostra i più vecchi
+
+The ones to know
+Chi conoscere
+
+Who lives here
+Chi vive qui
+
+What they invented
+Cosa hanno inventato
+
+What they believe
+In cosa credono
+
+A tiny world that goes on without you
+Un mondo minuscolo che va avanti senza di te
+
+There is one world, the same for everyone, and no one can touch it. It began on 17 December 2026 with a bare rock and a few fish.
+C’è un solo mondo, uguale per tutti, e nessuno può toccarlo. È cominciato il 17 dicembre 2026 con uno scoglio nudo e qualche pesce.
+
+In one of our days, two hundred and forty of theirs go by.
+In un nostro giorno ne passano duecentoquaranta dei loro.
+
+There is no list of what they can discover. They try things with what they find, and give names to what works. Once an hour a real roll of the dice falls into the world: not even we know what comes next.
+Non c’è una lista di quello che possono scoprire. Provano con quello che trovano, e danno un nome a quello che funziona. Una volta all’ora un vero lancio di dadi cade nel mondo: nemmeno noi sappiamo cosa succederà.
+
+It forgets, as we do. The last weeks are clear, of the years before only what mattered is left.
+Dimentica, come noi. Le ultime settimane sono chiare, degli anni prima resta solo quello che contava.
+
+A purple dot in the story is a page written by an AI.
+Un punto viola nella storia è una pagina scritta da un’AI.
+
+An island of your own
+Un’isola tutta tua
+
+Ask for one, and something rises from the sea: a bare rock, somewhere in the fog. You cannot choose it or tell it what to become. You are its Keeper: you watch, and you remember.
+Chiedila, e qualcosa sale dal mare: uno scoglio nudo, da qualche parte nella nebbia. Non puoi sceglierla né dirle cosa diventare. Ne sei il Custode: guardi, e ricordi.
+
+See how it began
+Guarda com’è iniziato
+
+How it works, on GitHub
+Come funziona, su GitHub
+
+It began as a bare rock with a few fish. Now anything can happen: giants, villages, ruins. Nobody controls it, and everyone sees the same world at the same moment.
+È iniziato come uno scoglio nudo con qualche pesce. Adesso può succedere di tutto: giganti, villaggi, rovine. Nessuno lo controlla, e tutti vedono lo stesso mondo nello stesso momento.
+
+Look around
+Guardati intorno
+
+Something is rising from the sea
+Qualcosa sale dal mare
+
+It is only a rock, for now. You are its Keeper.
+È solo uno scoglio, per ora. Ne sei il Custode.
+
+You cannot tell it what to become. You can watch.
+Non puoi dirle cosa diventare. Puoi guardare.
+
+Nobody else knows it is here, until a boat finds it.
+Nessun altro sa che è qui, finché una barca non la trova.
+
+See my island
+Vedi la mia isola
+
+Settings
+Impostazioni
+
+Language
+Lingua
+
+What really happened
+Cos’è successo davvero
+
+How the story changed
+Com’è cambiata la storia
+
+See that day
+Rivedi quel giorno
+
+The story is still as it was told the first time.
+La storia è ancora come l’hanno raccontata la prima volta.
+
+A story from across the sea
+Una storia dall’altra parte del mare
+
+A rule nobody wrote
+Una regola che nessuno ha scritto
+
+Hard days
+Giorni duri
+
+From {1} to {2} in four days.
+Da {1} a {2} in quattro giorni.
+
+Told {1} a story: {2}.
+Ha raccontato una storia a {1}: {2}.
+
+Nobody remembers how it started.
+Nessuno ricorda com’è cominciata.
+
+Remembered by {1}
+Ricordata @da @i {1}
+
+The world: drag to move, scroll or pinch to zoom, tap anyone to meet them
+Il mondo: trascina per muoverti, usa la rotella o due dita per lo zoom, tocca qualcuno per conoscerlo
+
+Where you are. Open the list of islands
+Dove sei. Apri la lista delle isole
+
+Explore
+Esplora
+
+Zoom in
+Ingrandisci
+
+Zoom out
+Riduci
+
+Back
+Indietro
+
+Close
+Chiudi
+
+From a fish to an animal, a giant, someone with a lantern and a tower
+Da un pesce a un animale, un gigante, qualcuno con una lanterna e una torre
+
+There is fog on the sea. Trying again in a moment.
+C’è nebbia sul mare. Riprovo tra un momento.
+
+Catching up: day {1}
+Recupero il tempo perso: giorno {1}
+
+1 day
+1 giorno
+
+{1} days
+{1} giorni
+
+the first boats
+le prime barche
+
+the shadows
+le ombre
+
+a generator
+un generatore
+
+generator
+generatore
+
+antenna
+antenna
+
+greenhouse
+serra
+
+fire
+fuoco
+
+fishing
+la pesca
+
+tools
+gli attrezzi
+
+lanterns
+le lanterne
+
+writing
+la scrittura
+
+flight
+il volo
+
+armour
+corazza
+
+spots
+macchie
+
+stripes
+strisce
+
+seaweed
+alghe
+
+builder
+costruttore
+
+maker
+artigiano
+
+gardener
+giardiniere
+
+lamplighter
+lampionaio
+
+miller
+mugnaio
+
+mason
+muratore
+
+scribe
+scriba
+
+trader
+mercante
+
+stargazer
+astronomo
+
+flyer
+aviatore
+
+dreamer
+sognatore
+
+inventor
+inventore
+
+Inventor
+Inventore
+
+north
+nord
+
+south
+sud
+
+east
+est
+
+west
+ovest
+
+Wanted to know what is behind the fog.
+Voleva sapere cosa c’è dietro la nebbia.
+
+Wanted to know what the stars are.
+Voleva sapere cosa sono le stelle.
+
+Wanted to build something taller than the hill.
+Voleva costruire qualcosa di più alto della collina.
+
+Wanted to find a way to keep words.
+Voleva trovare un modo per conservare le parole.
+
+Wanted to have breakfast on the other side of the river.
+Voleva fare colazione dall’altra parte del fiume.
+
+Wanted to know who lived here before.
+Voleva sapere chi viveva qui prima.
+
+Was growing a tree from a seed no one recognises.
+Stava crescendo un albero da un seme che nessuno riconosce.
+
+Was looking for the end of a song.
+Stava cercando la fine di una canzone.
+
+Wanted to be friends with a giant.
+Voleva fare amicizia con un gigante.
+
+Was trying to remember a dream.
+Stava cercando di ricordare un sogno.
+
+Never did.
+Non c’è mai riuscito.
+
+It cuts what teeth cannot.
+Taglia quello che i denti non riescono.
+
+The evenings are longer now.
+Adesso le sere sono più lunghe.
+
+Nobody is cold any more.
+Nessuno ha più freddo.
+
+It stays dry inside.
+Dentro resta asciutto.
+
+It tastes better than it looks.
+È più buono di quanto sembri.
+
+It holds more than two hands.
+Tiene più di due mani.
+
+Water stays in it.
+L’acqua ci resta dentro.
+
+It floats, even with someone in it.
+Galleggia, anche con qualcuno dentro.
+
+You can walk across it.
+Ci si può camminare sopra per attraversare.
+
+From the top you can see further.
+Dalla cima si vede più lontano.
+
+Heavy things follow you, if you pull.
+Le cose pesanti ti seguono, se tiri.
+
+The wind does the work.
+Il lavoro lo fa il vento.
+
+Whoever was not there can know it too.
+Può saperlo anche chi non c’era.
+
+You can hear it from the other side of the island.
+Si sente dall’altra parte dell’isola.
+
+It is not for anything. They all want one.
+Non serve a niente. Ne vogliono tutti uno.
+
+Look through it, and far away is here.
+Ci guardi dentro, e il lontano è qui.
+
+It always points the same way.
+Indica sempre la stessa direzione.
+
+Now there is an inside and an outside.
+Adesso c’è un dentro e un fuori.
+
+They can take the light with them.
+Possono portarsi dietro la luce.
+
+It will still be there after them.
+Sarà ancora lì dopo di loro.
+
+Whoever is out at sea knows where home is.
+Chi è in mare sa dov’è casa.
+
+Whoever comes next will eat from it.
+Ne mangerà chi verrà dopo.
+
+It wants to go up.
+Vuole andare in alto.
+
+It leaves the ground with a roar.
+Si stacca da terra con un ruggito.
+
+it floats
+che galleggi
+
+it can hold things
+che possa contenere qualcosa
+
+it shines
+che brilli
+
+you can see through it
+che ci si veda attraverso
+
+it does not break
+che non si rompa
+
+it bends
+che si pieghi
+
+warm to the touch
+che sia caldo al tatto
+
+you can find it in the dark
+che si trovi al buio
+
+it stays where you put it
+che resti dove lo metti
+
+it turns
+che giri
+
+it pulls at other things
+che attiri le altre cose
+
+it leaves a colour on your hands
+che lasci un colore sulle mani
+
+you can eat it
+che si possa mangiare
+
+It is harder than stone.
+È più duro della pietra.
+
+Whatever touches it stays there.
+Quello che lo tocca ci resta attaccato.
+
+It shines, even at dusk.
+Brilla, anche al tramonto.
+
+It burns for a whole night.
+Brucia per una notte intera.
+
+You can see through it.
+Ci si vede attraverso.
+
+It rings when you hit it.
+Suona quando lo colpisci.
+
+Its colour does not wash off.
+Il suo colore non va via.
+
+It bends, and goes back.
+Si piega, e torna com’era.
+
+Nobody has managed to break it.
+Nessuno è riuscito a romperlo.
+
+Warm hands can give it any shape.
+Le mani calde gli danno qualsiasi forma.
+
+Small pieces of metal follow it.
+I pezzetti di metallo lo seguono.
+
+It stays warm for hours.
+Resta caldo per ore.
+
+It floats, however big the piece.
+Galleggia, per quanto grande sia il pezzo.
+
+In the dark you can still find it.
+Al buio lo trovi lo stesso.
+
+It is finer than sand.
+È più fine della sabbia.
+
+Nobody knows yet what it is for.
+Nessuno sa ancora a cosa serva.
+
+Two stones, a spark, and dry grass too close. Nobody meant to.
+Due pietre, una scintilla, e l’erba secca troppo vicina. Nessuno l’ha fatto apposta.
+
+Someone rubbed two sticks together for a whole evening, to win a bet.
+Qualcuno ha sfregato due bastoni per una serata intera, per vincere una scommessa.
+
+Lightning hit a tree. Everyone ran away, and one came back for a burning branch.
+Un fulmine ha colpito un albero. Sono scappati tutti, e uno è tornato a prendere un ramo in fiamme.
+
+sharper
+più affilato
+
+louder
+più rumoroso
+
+longer
+più lungo
+
+flat
+piatto
+
+taller
+più alto
+
+heavier
+più pesante
+
+{1} sees the other side
+{1} vede l’altro lato
+
+{1} looks through the dome
+{1} guarda nella cupola
+
+{1} made something tall
+{1} ha fatto una cosa alta
+
+{1} kept a word
+{1} ha conservato una parola
+
+{1} has breakfast on the other side
+{1} fa colazione dall’altra parte
+
+{1} knows a little more
+{1} ne sa un po’ di più
+
+{1} has a tree
+{1} ha un albero
+
+{1} found the end of the song
+{1} ha trovato la fine della canzone
+
+{1} has a very large friend
+{1} ha un amico molto grande
+
+{1} remembered
+{1} si è ricordato
+
+When someone is born, {1}.
+Quando nasce qualcuno, {1}.
+
+On the first windy evening, {1}.
+La prima sera di vento, {1}.
+
+After every storm, {1}.
+Dopo ogni tempesta, {1}.
+
+Each time a boat comes back, {1}.
+Ogni volta che torna una barca, {1}.
+
+When the river is low, {1}.
+Quando il fiume è basso, {1}.
+
+On moonless nights, {1}.
+Nelle notti senza luna, {1}.
+
+Before building a house, {1}.
+Prima di costruire una casa, {1}.
+
+nothing special
+niente di speciale
+
+and proud of it
+e ne va fiero
+
+{1} was there, {2}
+C’era {1}, {2}
+
+With
+Con
+
+Child of
+Figlio di
+
+in the past
+nel passato
+
+{1}, and
+{1}, e
+
+{1}, {n} day
+{1}, {n} giorno
+
+{1}, {n} days
+{1}, {n} giorni
+
+# What things are made of
+[things]
+
+{1} from {2} and {3}
+{1} di {2-} e {3-}
+
+{1} and {2}, side by side
+{1} e {2}, fianco a fianco
+
+page of {1} marks on {2}
+una pagina di segni di {1-} su {2}
+
+wall of {1} held by {2}
+un muro di {1-} tenuto insieme da {2}
+
+{1} with holes to blow into
+{1} con i buchi per soffiarci
+
+{1} with a roof of {2}
+{1} con un tetto di {2-}
+
+{1} full of hot air
+{1} con dentro aria calda
+
+{1} turning in the wind
+{1} che gira nel vento
+
+{1} turning on {2}
+{1} che gira su {2}
+
+{1} stretched over {2}
+{1} a coprire {2}
+
+{1} on top of {2}
+{1} in cima a {2}
+
+{1} packed with {2}
+{1} con {2} pressato dentro
+
+{1} that burns hotter
+{1} che scalda di più
+
+{1} tied to {2}
+{1} con {2} per manico
+
+{1} next to {2}
+{1} accanto a {2}
+
+{1} inside {2}
+{1} dentro {2}
+
+{1} full of {2}
+{1} con dentro {2}
+
+{1} over {2}
+{1} sopra {2}
+
+sharp piece of {1}
+una scheggia affilata di {1-}
+
+round slice of {1}
+una fetta rotonda di {1-}
+
+small figure of {1}
+una statuina di {1-}
+
+round plate of {1}
+un disco di {1-}
+
+plank of {1}
+un’asse di {1-}
+
+pile of {1}
+un mucchio di {1-}
+
+bag of {1}
+una sacca di {1-}
+
+bowl of {1}
+una ciotola di {1-}
+
+brick of {1}
+un mattone di {1-}
+
+tube of {1}
+un tubo di {1-}
+
+rod of {1}
+una barra di {1-}
+
+polished {1}
+{1} a lucido
+
+hollow {1}
+{1} con l’interno vuoto
+
+woven {1}
+un intreccio di {1-}
+
+fired {1}
+{1} passato nel fuoco
+
+cooked {1}
+{1} alla brace
+
+burnt {1}
+carbone di {1-}
+
+grey metal
+metallo grigio
+
+red metal
+metallo rosso
+
+big fire
+un grande fuoco
+
+stone
+una pietra
+
+flint
+una selce
+
+branch
+un ramo
+
+log
+un tronco
+
+dry grass
+erba secca
+
+vine
+una liana
+
+clay
+argilla
+
+shell
+una conchiglia
+
+sand
+sabbia
+
+bone
+un osso
+
+hide
+una pelle
+
+resin
+resina
+
+seeds
+semi
+
+acorns
+ghiande
+
+berries
+bacche
+
+leaf
+una foglia
+
+reed
+una canna
+
+feather
+una piuma
+
+salt
+sale
+
+glass
+vetro
+
+green stone
+pietra verde
+
+black stone
+pietra nera
+
+fire
+un fuoco
+
+raft
+una zattera
+
+powder
+una polvere
+
+crystal
+un cristallo
+
+paste
+una pasta
+
+glue
+una colla
+
+field of {1}
+un campo di {1-}
+
+row of {1}
+una fila di {1-}
+
+stuff
+una miscela

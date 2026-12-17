@@ -3,9 +3,10 @@ import { Island, DAY, The, the, keyOf } from './island.js';
 import { berth, island, position, rnd } from './shape.js';
 import { Lives } from './lives.js';
 import { Visits } from './visits.js';
-import { FORGET_FROM, OPEN_FROM } from './config.js';
+import { FORGET_FROM, LORE_FROM, OPEN_FROM } from './config.js';
 import { KNOWN, MOST, forget } from './forget.js';
 import { wonder } from './wonders.js';
+import { loreOf, lore, carry } from './legends.js';
 export { DAY };
 const LOOK = { thing: 'c', color: 'col', floors: 'h', top: 'top', extra: 'extra', width: 'wide', hue: 'hue' },
   pick = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [LOOK[k], v]));
@@ -95,7 +96,9 @@ export class Archipelago {
       if (
         e > 3 &&
         (this.n < FORGET_FROM || wild < KNOWN || vis < this.I.length) &&
-        this.r() < ((0.05 + Math.min(0.1, p.pop * 0.0018)) * dt * 1.5 * (1 + Math.min(7, waiting))) / (vis * vis * 0.62)
+        this.r() <
+          (a.m.way(p, 'boats') * ((0.05 + Math.min(0.1, p.pop * 0.0018)) * dt * 1.5 * (1 + Math.min(7, waiting)))) /
+            (vis * vis * 0.62)
       ) {
         const b = this.I.filter((b) => b.seen < 0 && (b.keeper || wild < KNOWN || this.n < FORGET_FROM)).sort(
           (u, v) => d(u) - d(v),
@@ -105,6 +108,7 @@ export class Archipelago {
           b.from = a.k;
           this.routes.push({ a: a.k, b: b.k, n: this.n });
           a.lives.sail();
+          a.m.did(p, 'boats');
           const q = b.m.people,
             g = b.m.L.some((l) => l.g.land > 0.5 && l.g.size > 0.6);
           b.m.say(
@@ -135,13 +139,14 @@ export class Archipelago {
         const b = this.I[R.a === a.k ? R.b : R.a],
           q = b.m.people;
         if (!q) {
-          if (p.pop > 20 && b.m.dust < 0.3 && this.r() < 0.03 * dt) this.settle(a, b, p);
-        } else if (this.r() < 0.035 * dt) {
+          if (p.pop > 20 && b.m.dust < 0.3 && this.r() < 0.03 * dt * a.m.way(p, 'boats')) this.settle(a, b, p);
+        } else if (this.r() < 0.035 * dt * b.m.way(q, 'strangers')) {
           const k = Object.keys(p.knows).find((k) => !q.knows[k] && k !== 'crossing' && k !== 'boats');
           if (k) {
             q.knows[k] = this.n;
             b.m.taught(q, p, a.m.craft?.[keyOf(p)]);
             b.m.discover(q, k, 1);
+            b.m.did(q, 'strangers');
             b.m.say(
               'meeting',
               'A lesson from across the sea',
@@ -163,6 +168,7 @@ export class Archipelago {
     }
     for (const i of this.I) alive(() => i.lives.step());
     alive(() => this.visits.step());
+    if (this.n >= LORE_FROM) for (const i of this.I) alive(() => lore(this, i));
     if (this.n >= FORGET_FROM && this.n % DAY === 0) {
       this.fog();
       forget(this);
@@ -246,7 +252,7 @@ export class Archipelago {
   // Or it goes the other way round: nobody has found them, and one day they are the ones who arrive
   appear(a, dt) {
     const p = a.m.people;
-    if (!p?.knows.boats || this.n - p.knows.boats < 3 * DAY || this.r() > 0.04 * dt) return;
+    if (!p?.knows.boats || this.n - p.knows.boats < 3 * DAY || this.r() > 0.04 * dt * a.m.way(p, 'boats')) return;
     const d = (o) => (o.x - a.x) * (o.x - a.x) + (o.y - a.y) * (o.y - a.y),
       b = this.I.filter((o) => o.seen >= 0).sort((u, v) => d(u) - d(v))[0],
       q = b.m.people;
@@ -332,6 +338,7 @@ export class Archipelago {
     };
     m.peoples.push(q);
     m.heirs(q, a.m.craft?.[keyOf(p)]);
+    if (this.n >= LORE_FROM) for (const l of loreOf(a.m, p).slice(0, 3)) carry(a, b, l, this);
     p.pop -= 6;
     m.B.push(
       { k: 'fire', x: q.x, y: q.y, b: this.n, d: 1, p: q.lineage },

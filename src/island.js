@@ -1,7 +1,8 @@
 // One island. Same seed + same hour = same world on every machine: that is why this file only uses + - * / and sqrt.
 import { BIOMES, rnd } from './shape.js';
 import { invent, custom } from './words.js';
-import { HANDS_FROM, ROOM_FROM, SKY_FROM } from './config.js';
+import { did, dig, way } from './legends.js';
+import { LORE_FROM, HANDS_FROM, ROOM_FROM, SKY_FROM } from './config.js';
 import { attempt, described, inherit, learn, lightning, line, means, newCraft, strange, wonderWhy } from './matter.js';
 export const DAY = 24; // simulation steps per real day: one step is one real hour
 const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
@@ -102,6 +103,7 @@ export class Island {
   stir(v) {
     for (let i = 0; i < 4; i++) this.s[i] = (this.s[i] ^ Math.imul(v[i], this.geo.k * 2 + 1)) | 0;
     this.r2[0] = (this.r2[0] ^ Math.imul(v[4], this.geo.k * 2 + 1)) | 0;
+    if (this.r4) this.r4[0] = (this.r4[0] ^ Math.imul(v[2], this.geo.k * 2 + 1)) | 0;
     if (this.r3) this.r3[0] = (this.r3[0] ^ Math.imul(v[3], this.geo.k * 2 + 1)) | 0;
   }
   // Chance alone can leave an island without anyone for months. So luck grows with every roll that finds nobody:
@@ -409,6 +411,13 @@ export class Island {
     if (p) this.collapse(p);
   }
   // ---------- a people ----------
+  // what they believe changes what they do
+  way(p, act) {
+    return this.n < LORE_FROM ? 1 : way(this, p, act);
+  }
+  did(p, act) {
+    if (this.n >= LORE_FROM) did(p, act, this.n);
+  }
   civilise(dt) {
     const r = () => this.f();
     let p = this.people;
@@ -458,8 +467,12 @@ export class Island {
         (p.comfort || 0) +
         (S.field ? (this.ground === undefined ? 4 : 2 + this.ground * 5) : 0) +
         (S.mill ? 6 : 0) +
+        (this.n < LORE_FROM ? 0 : Math.max(0, this.way(p, 'beasts') - 1) * 2.5) +
         (S.boats ? 4 : 0);
-    const st = Math.max(0, this.dust * 0.9 + Math.max(0, -this.T - 0.5) * (S.fire ? 0.25 : 1) * (S.hut ? 0.4 : 1) - 0.12);
+    const st = Math.max(
+      0,
+      this.dust * 0.9 + Math.max(0, -this.T - 0.5) * (S.fire && this.way(p, 'fire') > 0.4 ? 0.25 : 1) * (S.hut ? 0.4 : 1) - 0.12,
+    );
     p.pop += p.pop * ((1 - p.pop / cap) * 0.13 - st * 0.2) * dt;
     p.max = Math.max(p.max, p.pop);
     l.pop = Math.max(p.pop, l.pop > p.pop * 2 ? l.pop * 0.999 : p.pop);
@@ -482,7 +495,7 @@ export class Island {
         }
     // build when something is needed
     const doing = this.B.some((b) => b.p === p.lineage && !b.r && this.n < b.b + b.d);
-    if (!doing && r() < 0.9 * dt) {
+    if (!doing && r() < 0.9 * dt * this.way(p, 'build')) {
       const houses = home.filter((b) => b.k === 'house').length,
         tents = home.filter((b) => b.k === 'tent').length;
       if (S.hut && p.pop > cap * 0.72 && houses < 17) {
@@ -492,7 +505,8 @@ export class Island {
           o.ub = this.n;
         } else this.place(p, 'house', DAY * (S.masonry ? 1.1 : 1.6));
       } else if (S.tent && !S.hut && tents < 4 && p.pop > cap * 0.6) this.place(p, 'tent', DAY * 0.4);
-      else if (S.field && home.filter((b) => b.k === 'field').length < 1 + p.pop / 15) this.place(p, 'field', DAY * 0.8);
+      else if (S.field && this.way(p, 'field') > 0.45 && home.filter((b) => b.k === 'field').length < 1 + p.pop / 15)
+        this.place(p, 'field', DAY * 0.8);
       else if (S.orchard && home.filter((b) => b.k === 'orchard').length < 2) this.place(p, 'orchard', DAY * 2);
     }
     if (S.hut)
@@ -500,7 +514,8 @@ export class Island {
         if (b.k === 'tent' && this.n - b.b > DAY * 5 && r() < 0.25 * dt) this.B = this.B.filter((o) => o !== b);
     this.beyond(p, l, home, dt);
     if (!p.alive) return;
-    if (S.festival && r() < 0.055 * dt) {
+    if (S.festival && r() < 0.055 * dt * this.way(p, 'party')) {
+      this.did(p, 'party');
       p.festival = this.n;
       p.festivals++;
       if (p.festivals === 1 || r() < 0.2)
@@ -560,7 +575,7 @@ export class Island {
       c = this.craftOf(p),
       S = p.knows;
     if (this.n % 6 === 0) {
-      for (let k = (2 + p.pop * 0.16) * (0.5 + l.g.brain) * HASTE; k > 0; k--) {
+      for (let k = (2 + p.pop * 0.16) * (0.5 + l.g.brain) * HASTE * this.way(p, 'try'); k > 0; k--) {
         if (k < 1 && r() > k) break;
         const o = attempt(this, p, c, r, this.strange);
         if (o && o.o.word !== 'fire')
@@ -613,6 +628,7 @@ export class Island {
     p.power = (p.power || 0) + v.force;
     p.comfort = (p.comfort || 0) + v.comfort;
     this.say('invention', v.t, v.x, p.lineage);
+    this.did(p, 'try');
     const op = this.B.filter((b) => b.p === p.lineage && !b.r && b.k === 'invention');
     if (op.length >= 6) Object.assign(op[0], { v, b: this.n, d: DAY * 3 });
     else this.place(p, 'invention', DAY * 3, v);
@@ -638,7 +654,18 @@ export class Island {
     p.power ??= 0;
     p.comfort ??= 0;
     const age = (this.n - p.born) / DAY;
-    this.cleared = cl(home.filter((b) => b.k === 'house').length * 0.028 + p.power * 0.006, 0, 0.75);
+    this.cleared = cl(
+      (home.filter((b) => b.k === 'house').length * 0.028 + p.power * 0.006) *
+        (this.n < LORE_FROM ? 1 : Math.min(1.5, this.way(p, 'trees'))),
+      0,
+      0.75,
+    );
+    if (this.n >= LORE_FROM) {
+      if (S.fire && this.n % DAY === 21 && this.way(p, 'fire') > 0.4) this.did(p, 'fire');
+      const hunt = this.way(p, 'beasts');
+      if (this.n % (DAY * 3) === 10 && r() < 0.4 * hunt) this.did(p, 'beasts');
+      if (hunt !== 1) for (const o of this.L) if (o !== l && o.g.land > 0.5) o.pop *= 1 - 0.0016 * (hunt - 1);
+    }
     if (this.n < HANDS_FROM && (S.mill || S.writing) && r() < (0.05 + Math.min(0.1, p.pop * 0.0011)) * dt) {
       const v = invent(r, this, p);
       p.inventions.push(v);
@@ -656,7 +683,8 @@ export class Island {
     }
     if (age > 8 && r() < 0.014 * dt) this.say('custom', ...custom(r, this, p), p.lineage);
     const R = this.B.find((b) => b.r && b.p !== p.lineage && !b.read && this.n - b.r > DAY * 6);
-    if (R && S.tools && r() < 0.1 * dt) {
+    if (R && S.tools && r() < 0.1 * dt * this.way(p, 'ruins')) {
+      this.did(p, 'ruins');
       for (const b of this.B) if (b.p === R.p && b.r) b.read = 1;
       const o = this.peoples.find((q) => q.lineage === R.p),
         e = r(),
@@ -664,6 +692,7 @@ export class Island {
           (k) => !S[k] && k !== 'crossing' && TECH.find((t) => t[0] === k)[1].every((a) => S[a]),
         );
       if (o) {
+        if (this.n >= LORE_FROM) dig({ n: this.n }, { m: this, k: this.geo.k }, p, o);
         if (e < 0.45 && miss.length) {
           const k = miss[(r() * miss.length) | 0];
           S[k] = this.n;
@@ -759,6 +788,8 @@ export class Island {
       this.place(p, k === 'writing' ? 'stones' : k, D * (k === 'tower' ? 3.5 : 1));
   }
   place(p, k, d, v) {
+    this.did(p, k === 'field' || k === 'orchard' ? 'field' : 'build');
+    if (k === 'house') this.did(p, 'trees');
     const bridge = !this.geo.br || this.B.some((b) => b.k === 'crossing' && !b.r && this.n > b.b + b.d),
       r = () => this.f();
     let best = null,
