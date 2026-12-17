@@ -1,4 +1,5 @@
 // Shared helpers: read the chronicle and the dice, know what time it is in the world.
+import { rolls } from '../src/dice.js';
 import fs from 'node:fs';
 import { hoursNow } from '../src/time.js';
 import { fileName, readPage } from './rules.mjs';
@@ -22,6 +23,12 @@ files.forEach((file, i) => {
 });
 export const readAll = () => [...good];
 
+// the last hour that is certain: no roll of the dice before it is still missing from this copy
+export const sureHour = (dice) => {
+  const have = new Set(dice.map((d) => d.hour)),
+    gap = rolls(Date.now()).find((r) => !have.has(r.hour));
+  return Math.min(nowHour(), gap ? gap.hour - 1 : Infinity);
+};
 // the first rolls are in dice.json, the ones after in the memory of the world (scripts/keep.mjs)
 export const readDice = (more = []) => {
   let dice = [];

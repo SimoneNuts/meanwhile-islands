@@ -5,8 +5,8 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # Once an hour: the dice, what the world remembers, a fresh save online. GitHub is often late and skips many of these,
-    # so it is asked four times: whoever comes less than forty minutes after the last roll goes home.
+    # Once an hour: what the world remembers, and a fresh save online. GitHub is often late and skips many of these, so it is
+    # asked four times: whoever comes less than forty minutes after the last one goes home. Nothing breaks if nobody comes.
     - cron: '7,22,37,52 * * * *'
 
 permissions:
@@ -33,8 +33,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # If this one fails, the world goes on with the last roll and the last save.
-      - name: Roll the dice
+      # If this one fails, the world goes on from the last save.
+      - name: Write it down
         id: roll
         if: github.event_name != 'pull_request'
         continue-on-error: true

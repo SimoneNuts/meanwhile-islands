@@ -62,9 +62,9 @@ Twelve worlds, 600 days. With a chemistry of its own the world keeps going, with
 
 ## The dice
 
-With a seed alone, anyone could run the code forward and read the future. So every hour a number that did not exist before falls into the world, an hour ahead, and from that moment every random choice goes another way: the weather, who is born, who finds fire, who gets on a boat.
+With a seed alone, anyone could run the code forward and read the future. So every hour a number that did not exist before falls into the world, and from that moment every random choice goes another way: the weather, who is born, who finds fire, who gets on a boat.
 
-The number comes from [drand](https://drand.love), a public source of randomness run by many organisations together. Each roll is written down with its round, so anyone can check that nobody picked it. The past is written down, the future does not exist yet.
+The number comes from [drand](https://drand.love), a public source of randomness run by many organisations together. It makes a new one every three seconds, the same for whoever asks, and nobody can have it before its time. Which one counts is settled in advance ([`src/dice.js`](src/dice.js)): the one that comes out on the hour. Your browser reads it by itself, so there is nobody in the middle, not even us, who could choose another.
 
 What you can check, and what you cannot: from one save to the next, anyone can live those days again and must get the same world. The whole story from the first hour, no: after some time the saves in between are gone, and what is left of them is the diary.
 
@@ -74,12 +74,11 @@ Everything here runs on GitHub, for free, and every piece can disappear without 
 
 | If this stops | This happens |
 | --- | --- |
-| drand | GitHub's machine rolls its own number |
-| The hourly roll | The world goes on with the last one, and the next one catches up |
+| drand | The world goes on with the last roll, and whoever reads the next one catches up |
 | The AI | After some hours without a page, the world writes its own ([`src/wonders.js`](src/wonders.js)) |
 | A bad page | It is left out, the rest goes on |
 | A save that cannot be read | The one before takes its place |
-| Every workflow, for good | The site stays online and the world keeps living in the browsers, but every day there is more to catch up with, and opening it gets slower |
+| Every workflow, for good | The dice keep falling and the world keeps living in the browsers. Only, without fresh saves, every day there is more to catch up with, and opening it gets slower |
 
 ## The purple dots
 
@@ -121,7 +120,8 @@ npm run novelty # does it keep making new things? (takes a few minutes)
 | `src/save.js` | How a world is written down and opened again |
 | `src/forget.js` | What it forgets |
 | `scripts/keep.mjs` | The `world` branch: saves and dice |
-| `scripts/roll.mjs` | What happens every hour |
+| `src/dice.js` | Where the dice come from |
+| `scripts/roll.mjs` | What is written down every hour |
 | `src/matter.js` | Matter, hands, needs, chemistry, words |
 | `src/wonders.js` | What the world writes when nobody writes for it |
 | `src/words.js` | The grammar of inventions and customs |

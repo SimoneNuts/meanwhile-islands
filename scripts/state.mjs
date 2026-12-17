@@ -1,12 +1,13 @@
 // The world in a few lines, for whoever has to write the next page.
 import { DAY } from '../src/archipelago.js';
 import { load, worldAt } from './keep.mjs';
-import { files, fileName, nowHour, readAll, readDice } from './pages.mjs';
+import { files, fileName, nowHour, readAll, readDice, sureHour } from './pages.mjs';
 
 const pages = readAll();
 const now = nowHour();
 const keep = load();
-const world = worldAt(now, keep, pages, readDice(keep.dice));
+const dice = readDice(keep.dice);
+const world = worldAt(sureHour(dice), keep, pages, dice);
 
 console.log(`CURRENT HOUR: ${now} (day ${Math.floor(now / DAY) + 1}).`);
 console.log(

@@ -17,7 +17,7 @@ async function latest() {
   return first === 0 ? new Archipelago(SEED, pages, dice) : null;
 }
 async function start() {
-  await Promise.all([setClock(), listen()]);
+  await listen(setClock());
   let world = await latest();
   for (let k = 1; !world; k++) {
     say('There is fog on the sea. Trying again in a moment.');

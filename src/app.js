@@ -24,7 +24,7 @@ import { islandNames } from './names.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
 import { along, way } from './routes.js';
-import { dice, first, listen, outdated, pages, past, tell } from './news.js';
+import { dice, first, late, listen, outdated, pages, past, tell } from './news.js';
 const $ = (i) => document.getElementById(i),
   cv = $('world'),
   g = cv.getContext('2d'),
@@ -1638,10 +1638,11 @@ requestAnimationFrame(loop);
 document.body.classList.remove('waking');
 // the time again, after a sleep and now and then. If this device had run ahead, the page starts over from the right hour
 const again = async () => {
-  await Promise.all([setClock(), listen()]);
+  await listen(setClock());
   if (outdated || !tell(w, byHour, start) || worldNow() < w.n - 2) location.reload();
 };
 setInterval(again, 6e5);
+setInterval(() => late() && again(), 2e4); // the dice have just been rolled
 document.addEventListener('visibilitychange', () => document.hidden || again());
 globalThis.__a = {
   w,

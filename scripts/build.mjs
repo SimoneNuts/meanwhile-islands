@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { nowHour, readAll, readDice } from './pages.mjs';
+import { nowHour, readAll, readDice, sureHour } from './pages.mjs';
 import { DAY } from '../src/archipelago.js';
 import { write } from '../src/save.js';
 import { load, textOf, worldAt } from './keep.mjs';
@@ -20,7 +20,7 @@ for (const s of keep.saves) {
   fs.writeFileSync(at('dist/' + file), textOf(s));
   saves.past.push({ n: s.n, file });
 }
-const n = nowHour() - 5 * DAY;
+const n = Math.min(nowHour() - 5 * DAY, sureHour(full));
 if (n > 0) {
   const text = write(worldAt(n, keep, readAll(), full)),
     file = `now-${createHash('sha1').update(text).digest('hex').slice(0, 10)}.json`;

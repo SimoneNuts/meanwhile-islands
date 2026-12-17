@@ -12,3 +12,5 @@ export const FORGET_FROM = 482;
 export const OPEN_FROM = 482;
 // From this hour on an island really has room for eight species only. Before, two births in the same hour let one more in.
 export const ROOM_FROM = 560;
+// From this real hour after EPOCH the dice are read from drand, once an hour, by whoever is watching (src/dice.js).
+export const ROLLS_FROM = 11;

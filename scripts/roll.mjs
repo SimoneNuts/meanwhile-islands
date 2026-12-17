@@ -1,9 +1,8 @@
-// Once an hour, a number nobody could know. It falls into the world an hour from now, and from there on everything changes.
-// It comes from drand, the public dice of the League of Entropy: each round can be checked by anyone, for ever.
-// If drand does not answer, this machine rolls its own. If nothing rolls at all, the world goes on with the last one.
-// Then the world is brought to this moment, and what happened is written down: a save now and then, a diary once a day.
+// Brings the world to this moment and writes it down: the rolls of the dice so far, a save now and then, a diary once a day.
+// Nothing depends on it happening on time. The dice are read by every browser on its own (src/dice.js), and without a fresh
+// save a page only takes a little longer to open.
 import fs from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { fill, rolls } from '../src/dice.js';
 import { worldHours } from '../src/time.js';
 import { EPOCH, SEED } from '../src/config.js';
 import { DAY } from '../src/archipelago.js';
@@ -11,30 +10,22 @@ import { islandNames } from '../src/names.js';
 import { nowHour, readAll, readDice } from './pages.mjs';
 import { EVERY, add, forget, git, load, push, worldAt } from './keep.mjs';
 
-const QUICKNET = '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971';
-const HOSTS = ['https://api.drand.sh', 'https://drand.cloudflare.com', 'https://api2.drand.sh', 'https://api3.drand.sh'];
 const DRY = process.argv.includes('--dry'); // try it without writing anything outside this folder
 const keep = load();
 const now = Date.now();
 const all = readDice(keep.dice);
-const due = now - Date.parse(all.at(-1)?.at ?? 0) > 40 * 6e4;
+const have = new Set(all.map((d) => d.hour)),
+  missing = rolls(now).filter((r) => !have.has(r.hour)),
+  found = [];
+await fill(missing, (r) => found.push(r));
+// with a number missing in the middle, what comes after would be another world: better to try again later
+if (found.length < missing.length) throw new Error(`${missing.length - found.length} rolls cannot be read`);
+for (const { hour, round, at, roll } of found) all.push({ hour, roll, from: `drand round ${round}`, at: new Date(at).toISOString() });
+all.sort((a, b) => a.hour - b.hour);
+// is it worth a new save online?
+const due = now - (keep.at ?? 0) > 40 * 6e4;
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `rolled=${due ? 'yes' : 'no'}\n`);
-if (due) {
-  let roll, from;
-  for (const host of HOSTS) {
-    try {
-      const a = await fetch(`${host}/${QUICKNET}/public/latest`, { signal: AbortSignal.timeout(8000) });
-      const { round, randomness } = await a.json();
-      if (!/^[0-9a-f]{64}$/.test(randomness)) continue;
-      [roll, from] = [randomness, `drand round ${round}`];
-      break;
-    } catch {}
-  }
-  if (!roll) [roll, from] = [randomBytes(32).toString('hex'), 'this machine'];
-  const hour = Math.max(Math.ceil(worldHours((now - EPOCH) / 36e5 + 1)), (all.at(-1)?.hour ?? 0) + 1);
-  all.push({ hour, roll, from, at: new Date(now).toISOString() });
-  console.log(`Hour ${hour}, ${from}: ${roll}`);
-} else console.log('Already rolled this hour.');
+if (due) keep.at = now;
 keep.dice = all;
 
 // up to now, writing down what is worth telling
