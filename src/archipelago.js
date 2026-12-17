@@ -3,14 +3,22 @@ import { Island, DAY, The, the } from './island.js';
 import { island, position, rnd } from './shape.js';
 import { Lives } from './lives.js';
 import { Visits } from './visits.js';
+import { wonder } from './wonders.js';
 export { DAY };
 const LOOK = { thing: 'c', color: 'col', floors: 'h', top: 'top', extra: 'extra', width: 'wide', hue: 'hue' },
   pick = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [LOOK[k], v]));
+// hour -> eight whole numbers
+export const byHour = (dice) =>
+  new Map(dice.map((d) => [d.hour, Array.from({ length: 8 }, (_, i) => parseInt(d.roll.slice(i * 8, i * 8 + 8), 16) | 0)]));
 export class Archipelago {
-  constructor(seed, chronicle = []) {
+  constructor(seed, chronicle = [], dice = []) {
     this.seed = seed;
     this.n = 0;
     this.I = [];
+    this.dice = byHour(dice);
+    this.quiet = 0; // rolls since the last page
+    this.sights = []; // whales, lights, fog: everything that has been seen so far
+    this.told = [];
     this.routes = [];
     this.phenomena = [];
     this.r = rnd((seed * 977) | 0);
@@ -27,6 +35,11 @@ export class Archipelago {
     const lives = new Lives(m, k, this.seed, this.recent);
     lives.step();
     while (m.n < this.n) {
+      const v = this.dice.get(m.n + 1);
+      if (v) {
+        m.stir(v);
+        lives.r.stir(Math.imul(v[5], k * 2 + 1));
+      }
       m.step();
       lives.step();
     }
@@ -35,9 +48,18 @@ export class Archipelago {
   }
   step() {
     this.n++;
-    const dt = 1 / DAY;
+    const dt = 1 / DAY,
+      v = this.dice.get(this.n);
+    if (v) this.roll(v);
     for (const i of this.I) i.m.step();
-    while (this.cr.length && this.cr[0].hour <= this.n) this.apply(this.cr.shift());
+    while (this.cr.length && this.cr[0].hour <= this.n) {
+      const c = this.cr.shift();
+      try {
+        this.apply(c);
+      } catch {} // a page that does not fit is a page that did not happen
+      this.quiet = 0;
+    }
+    if (v && this.quiet > 8 && v[7] % 4 === 0) this.wonder(rnd(v[6]));
     this.phenomena = this.phenomena.filter((f) => this.n < f.a);
     const vis = this.I.filter((i) => i.seen >= 0).length;
     for (const a of this.I) {
@@ -149,14 +171,45 @@ export class Archipelago {
       n.id,
     );
   }
+  // Once a day a number that nobody could know falls into the world, and all its random numbers go another way.
+  // No roll, no problem: everything goes on with the last one.
+  roll(v) {
+    this.quiet++;
+    this.r.stir(v[6]);
+    this.visits.r.stir(v[7]);
+    for (const { k, m, lives } of this.I) {
+      m.stir(v);
+      lives.r.stir(Math.imul(v[5], k * 2 + 1));
+      if (this.I[k].seen >= 0) m.hope();
+    }
+  }
+  // no page for more than a week: the world writes its own
+  wonder(r) {
+    const known = this.I.filter((i) => i.seen >= 0),
+      i = known[(r() * known.length) | 0],
+      o = wonder(
+        r,
+        i.m,
+        this.told,
+        this.phenomena.some((f) => f.island === i.k),
+      );
+    if (!o) return;
+    if (o.genes) {
+      o.name = i.m.makeName({ brain: 0, hand: 0, diet: 0, armor: 0, fur: 0, ...o.genes });
+      o.text = o.text.replace('{name}', o.name);
+    }
+    this.apply({ ...o, island: i.k }, 'wonder');
+  }
   // a page written by the AI enters the world
-  apply(c) {
+  apply(c, kind = 'mystery') {
     const i = this.I[c.island] || this.I[0],
       m = i.m;
     i.lives.about = c.about || null;
     if (c.type === 'phenomenon') {
-      this.phenomena.push({ ...c, from: this.n, a: this.n + c.days * DAY });
-      m.say('mystery', c.title, c.text);
+      const f = { ...c, from: this.n, a: this.n + c.days * DAY };
+      this.phenomena.push(f);
+      this.sights.push(f);
+      m.say(kind, c.title, c.text);
     } else if (c.type === 'creature') {
       const l = m.lineage(
         { brain: 0.2, hand: 0.1, soc: 0.4, armor: 0, neck: 0, tail: 0.5, ears: 0.3, fur: 0.3, pat: 0.3, ...c.genes },
@@ -164,8 +217,8 @@ export class Archipelago {
         -1,
       );
       if (c.name && !m.names.includes(c.name)) l.name = c.name;
-      l.ai = 1;
-      m.say('mystery', c.title, c.text, l.id);
+      l.ai = kind === 'mystery' ? 1 : 2;
+      m.say(kind, c.title, c.text, l.id);
     } else if (c.type === 'invention') {
       const p = m.people;
       if (p) {
@@ -175,8 +228,8 @@ export class Archipelago {
         p.power = (p.power || 0) + 1;
         m.place(p, 'invention', DAY * 3, v);
       }
-      m.say('mystery', c.title, c.text);
-    } else m.say('mystery', c.title, c.text);
+      m.say(kind, c.title, c.text);
+    } else m.say(kind, c.title, c.text);
   }
   events() {
     const o = [];

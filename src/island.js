@@ -92,6 +92,26 @@ export class Island {
     q[2] = (q[2] + t) | 0;
     return (t >>> 0) / 4294967296;
   }
+  // a roll of the dice: nothing that has happened changes, everything that comes after does
+  stir(v) {
+    for (let i = 0; i < 4; i++) this.s[i] = (this.s[i] ^ Math.imul(v[i], this.geo.k * 2 + 1)) | 0;
+    this.r2[0] = (this.r2[0] ^ Math.imul(v[4], this.geo.k * 2 + 1)) | 0;
+  }
+  // Chance alone can leave an island without anyone for months. So luck grows with every roll that finds nobody:
+  // the cleverest of the small ones gets a little cleverer. After a collapse it waits much longer, or ruins would mean nothing.
+  hope() {
+    if (this.people) return void (this.wait = 0);
+    this.wait = (this.wait || 0) + 1;
+    const push = this.wait - (this.peoples.length ? 25 : 0),
+      on = this.L.filter((l) => l.g.land > 0.6 && l.pop > 3).sort(
+        (a, b) => b.g.brain + b.g.hand - b.g.size - a.g.brain - a.g.hand + a.g.size,
+      );
+    if (push <= 0 || !on.length) return;
+    const g = on[0].g;
+    g.brain = Math.max(g.brain, Math.min(0.56, g.brain + 0.06 * push));
+    g.hand = Math.max(g.hand, Math.min(0.52, g.hand + 0.06 * push));
+    if (g.size > 0.45) g.size = Math.max(0.45, g.size - 0.05 * push);
+  }
   q() {
     const s = this.r2;
     s[0] = (s[0] + 0x6d2b79f5) | 0;

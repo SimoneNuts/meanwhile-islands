@@ -16,7 +16,7 @@ It starts with a bare rock and something swimming. After that, nobody decides: c
 
 ## How can it be the same for everyone without a server?
 
-The world is a function of two numbers: a seed and the time. Your browser replays every hour since day one in a moment, and lands exactly where everybody else does.
+The world is a function of three things: a seed, the time, and the dice that have fallen so far. Your browser replays every hour since day one in a moment, and lands exactly where everybody else does.
 
 For this to work, the simulation only uses `+ - * /` and `sqrt`, with integer random numbers and a home-made sine, because `Math.sin` is allowed to differ between browsers. `npm run check` runs two worlds for 400 days and compares them.
 
@@ -29,13 +29,30 @@ Two small things keep it honest and quick:
 
 Deep time runs fast, history runs slow. The first three hours were a sprint through two weeks of bare rock. After that, one of our hours is a whole day of theirs. Then their time slows down, and after two months their days are our days. The curve is in [`src/time.js`](src/time.js).
 
+## The dice
+
+With a seed alone, anyone could run the code forward and read the future. So once a day a number that did not exist before falls into the world, an hour ahead, and from that moment every random choice goes another way: the weather, who is born, who finds fire, who gets on a boat.
+
+The number comes from [drand](https://drand.love), a public source of randomness run by many organisations together. Each roll is written in [`dice.json`](dice.json) with its round, so anyone can check that nobody picked it. The past is written down, the future does not exist yet.
+
+## It goes on by itself
+
+Everything here runs on GitHub, for free, and every piece can disappear without stopping the world:
+
+| If this stops | This happens |
+| --- | --- |
+| drand | GitHub's machine rolls its own number |
+| The daily roll | The world goes on with the last one |
+| The AI | After a week or so without a page, the world starts writing its own ([`src/wonders.js`](src/wonders.js)) |
+| A bad page | It is left out, the rest goes on |
+| The daily save | The page starts from the bare rock and takes a moment longer |
+| Every commit, for good | The site stays online and the world keeps living in the browsers |
+
 ## The purple dots
 
 Once a day, a scheduled [Claude](https://claude.com) session wakes up, rolls a die and, most of the time, goes back to sleep. Every four or five days on average, it reads the state of the world and writes one page in [`chronicle/`](chronicle): a creature, an invention, a custom, something in the sky. It never explains why.
 
 Those commits are written by an AI, and they are part of the world: the git log is its diary. Each page goes through [`validate.mjs`](scripts/validate.mjs), which checks it and rehearses it on a copy of the world before it can enter the real one. The full instructions are in [`AGENT.md`](AGENT.md).
-
-This is also why nobody can read the future in the code. You can compute it, but only until the next page.
 
 ## What can happen
 
@@ -49,7 +66,7 @@ This is also why nobody can read the future in the code. You can compute it, but
 
 ## Grow your own
 
-Fork it, change the two numbers in [`src/config.js`](src/config.js), empty `chronicle/`, and you have a different world.
+Fork it, change the two numbers in [`src/config.js`](src/config.js), empty `chronicle/` and `dice.json` (leave `[]`), and you have a different world.
 
 ```sh
 npm install
@@ -67,6 +84,7 @@ npm run state   # the world right now, in words
 | `src/visits.js` | The space age and first contact |
 | `src/time.js` | What time it is, and how fast their time goes |
 | `src/save.js` | The daily save |
+| `src/wonders.js` | What the world writes when nobody writes for it |
 | `src/words.js` | The grammar of inventions and customs |
 | `src/shape.js` | The shape of each island |
 | `src/draw.js` | All the drawing, on a 2D canvas, with no images |

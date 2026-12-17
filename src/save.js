@@ -1,7 +1,7 @@
 // A shortcut, not a source of truth. Once a day the whole history is worked out from the beginning and the result
 // is written down, so that a page opened years from now does not have to live through all of it again.
 // Starting from here or from hour zero gives the same world: scripts/same-world.mjs checks it at every build.
-import { Archipelago } from './archipelago.js';
+import { Archipelago, byHour } from './archipelago.js';
 import { Island } from './island.js';
 import { Lives } from './lives.js';
 import { Visits } from './visits.js';
@@ -9,6 +9,9 @@ import { island, rnd } from './shape.js';
 
 const KINDS = { Archipelago, Island, Lives, Visits };
 const special = (kind, v, id) => ({ $: kind, v, ...(id ? { id } : {}) });
+
+// the pages and the dice are not part of the save: they are read again every time
+const given = (o, k) => o instanceof Archipelago && (k === 'cr' || k === 'dice' || k === 'heard');
 
 export function write(world) {
   // things that are mentioned more than once must stay one thing
@@ -19,7 +22,7 @@ export function write(world) {
     times.set(o, (times.get(o) || 0) + 1);
     if (times.get(o) > 1) return;
     if (o instanceof Map) for (const [k, v] of o) (count(k), count(v));
-    else for (const k in o) count(o[k]);
+    else for (const k in o) if (!given(o, k)) count(o[k]);
   };
   count(world);
   const ids = new Map();
@@ -44,14 +47,14 @@ export function write(world) {
       return id ? special('one', a, id) : a;
     }
     const plain = {};
-    for (const k in o) plain[k] = put(o[k]);
+    for (const k in o) if (!given(o, k)) plain[k] = put(o[k]);
     const kind = Object.keys(KINDS).find((k) => o.constructor === KINDS[k]);
     return kind || id ? special(kind || 'one', plain, id) : plain;
   };
   return JSON.stringify({ seed: world.seed, n: world.n, world: put(world) });
 }
 
-export function read(text, seed, pages) {
+export function read(text, seed, pages, dice) {
   const save = JSON.parse(text),
     ones = [];
   if (save.seed !== seed) throw new Error('another world');
@@ -80,15 +83,16 @@ export function read(text, seed, pages) {
     land = (k) => (lands[k] ??= island(k, seed));
   const world = get(save.world);
   world.cr = pages.filter((c) => c.hour > world.n).sort((a, b) => a.hour - b.hour);
+  world.dice = byHour(dice);
   return world;
 }
 
 // the world as it was when the page was built, if there is one to start from
 export let saved = null;
-export async function open(file, seed, pages) {
+export async function open(file, seed, pages, dice) {
   if (!file) return;
   try {
     const a = await fetch(file, { signal: AbortSignal.timeout(15000) });
-    if (a.ok) saved = read(await a.text(), seed, pages);
+    if (a.ok) saved = read(await a.text(), seed, pages, dice);
   } catch {} // then we start from the bare rock, as always
 }

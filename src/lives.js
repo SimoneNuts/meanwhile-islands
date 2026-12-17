@@ -567,7 +567,7 @@ export class Lives {
     } else if (e.k === 'meeting') {
       p = one();
       if (p) this.note(p, 'Spent the evening with the people from the boats. Nobody understood a word. It went well.');
-    } else if (e.k === 'mystery') {
+    } else if (e.k === 'mystery' || e.k === 'wonder') {
       const a = this.about;
       this.about = null;
       p = (a && this.cast().find((q) => q.name === a)) || (!a && one(this.cast()));

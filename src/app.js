@@ -1,4 +1,4 @@
-import { Archipelago, DAY } from './archipelago.js';
+import { Archipelago, DAY, byHour } from './archipelago.js';
 import { rnd } from './shape.js';
 import {
   beginFrame,
@@ -22,7 +22,7 @@ import { hoursNow as worldNow, paceNow, setClock, wall } from './time.js';
 import { saved } from './save.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
-import CR from './chronicle.js';
+import { dice, listen, pages, tell } from './news.js';
 const $ = (i) => document.getElementById(i),
   cv = $('world'),
   g = cv.getContext('2d'),
@@ -36,7 +36,7 @@ const $ = (i) => document.getElementById(i),
   esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 const plural = (d) => (d === 1 ? '1 day' : d + ' days'),
   hoursNow = () => Math.max(1, worldNow()),
-  w = saved || new Archipelago(SEED, CR),
+  w = saved || new Archipelago(SEED, pages, dice),
   total = Math.floor(hoursNow()),
   stride = Math.max(4, Math.ceil(total / 240)),
   opened = w.n, // the hour of the save, or zero: before this, the past has to be worked out again
@@ -78,6 +78,7 @@ const islandName = (() => {
   return (k) =>
     k === 0 ? 'First Island' : a[(k - 1) % a.length] + (k > a.length ? ' ' + (1 + Math.floor((k - 1) / a.length)) : '');
 })();
+w.heard = pages;
 let snapshots = [];
 const snap = (world = w, into = snapshots) => {
     for (const i of world.I)
@@ -102,7 +103,7 @@ const remember = (n, f) => {
   wish = { n, f };
   ult = '';
   if (memory) return;
-  const old = new Archipelago(SEED, CR);
+  const old = new Archipelago(SEED, pages, dice);
   memory = [];
   snap(old, memory);
   const some = () => {
@@ -372,7 +373,7 @@ function paint(n) {
       const [x, y] = tr(i.x, i.y);
       g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
       coasts(g, i.geo, { sea2: SHALLOW, foam: '#dff0e4' });
-      for (const f of w.I[i.k] === i ? allPhenomena : [])
+      for (const f of w.I[i.k] === i ? w.sights : [])
         if (f.island === i.k && f.shape === 'whale' && n >= f.from && n < f.a) whale(f, i, n);
     }
   // sea routes
@@ -448,8 +449,7 @@ function paint(n) {
         for (const l of p.l) L.push([x + l[0] * z, y + l[1] * z, l[2] * z, l[3]]);
       }
       g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
-      for (const f of allPhenomena)
-        if (f.island === i.k && f.shape !== 'whale' && n >= f.from && n < f.a) drawPhenomenon(f, i, n);
+      for (const f of w.sights) if (f.island === i.k && f.shape !== 'whale' && n >= f.from && n < f.a) drawPhenomenon(f, i, n);
       if (v.dust > 0.02) {
         const q = g.createRadialGradient(680, 500, 200 * i.geo.s, 680, 500, 760 * i.geo.s);
         q.addColorStop(0, `rgba(105,90,102,${v.dust * 0.5})`);
@@ -599,7 +599,6 @@ function paint(n) {
   }
 }
 // ---------- words on the page ----------
-const allPhenomena = CR.filter((c) => c.type === 'phenomenon').map((c) => ({ ...c, from: c.hour, a: c.hour + c.days * DAY }));
 const hour = () => {
     const p = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Europe/Rome',
@@ -630,6 +629,7 @@ const KIND_COLOR = {
   relic: '#c9b18a',
   custom: '#d8c3e6',
   mystery: '#a78bd0',
+  wonder: '#7fb8a4',
   life: '#e58fa2',
   visit: '#6d84d1',
 };
@@ -928,7 +928,7 @@ function page() {
       ['Size', G.size],
       ['Has', esc(G.body)],
       ['Mind', G.mind],
-      ['Comes from', from ? go(from) : l.ai ? 'nobody knows' : 'the beginning'],
+      ['Comes from', from ? go(from) : l.ai === 2 ? 'across the sea' : l.ai ? 'nobody knows' : 'the beginning'],
       ['Became', names(became)],
       ['You may know', known.map(link).join(', ')],
     ].filter((r) => r[1]);
@@ -1156,7 +1156,20 @@ try {
 const fresh = E.filter(
   (e) =>
     e.n > lastSeen &&
-    ['discovery', 'invention', 'people', 'voyage', 'mystery', 'meteor', 'end', 'meeting', 'relic', 'leap', 'visit'].includes(e.k),
+    [
+      'discovery',
+      'invention',
+      'people',
+      'voyage',
+      'mystery',
+      'wonder',
+      'meteor',
+      'end',
+      'meeting',
+      'relic',
+      'leap',
+      'visit',
+    ].includes(e.k),
 );
 const markSeen = () => {
   try {
@@ -1473,8 +1486,8 @@ requestAnimationFrame(loop);
 document.body.classList.remove('waking');
 // the time again, after a sleep and now and then. If this device had run ahead, the page starts over from the right hour
 const again = async () => {
-  await setClock();
-  if (worldNow() < w.n - 2) location.reload();
+  await Promise.all([setClock(), listen()]);
+  if (!tell(w, byHour) || worldNow() < w.n - 2) location.reload();
 };
 setInterval(again, 6e5);
 document.addEventListener('visibilitychange', () => document.hidden || again());

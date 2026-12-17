@@ -16,6 +16,7 @@ export const rnd = (s) => {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
   next.at = () => s; // where it has got to: rnd(next.at()) goes on from here
+  next.stir = (v) => void (s = (s ^ v) | 0); // and from now on, another story
   return next;
 };
 export const BIOMES = {
