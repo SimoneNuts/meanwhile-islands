@@ -22,7 +22,7 @@ For this to work, the simulation only uses `+ - * /` and `sqrt`, with integer ra
 
 ## Time
 
-Deep time runs fast, history runs slow. For the first 15 days, one of our days is six of theirs, because bare rock is not much to look at. Then their time slows down a little every day, and after two months their days are our days. The curve is in [`src/time.js`](src/time.js).
+Deep time runs fast, history runs slow. At the beginning one of our hours is a whole day of theirs, because bare rock is not much to look at. Then their time slows down, and after two months their days are our days. The curve is in [`src/time.js`](src/time.js).
 
 ## The purple dots
 

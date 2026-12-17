@@ -1,18 +1,30 @@
 // Deep time runs fast, history runs slow.
-// For the first 15 days, one of our days is six of theirs: bare rock would take months otherwise.
-// Then their time slows down a little every day, until day 60. From there on, their days are our days.
+// At the beginning one of our hours is a whole day of theirs: bare rock is not much to look at.
+// Then their time slows down, first quickly, then gently, until day 60. From there on, their days are our days.
 import { EPOCH } from './config.js';
 
-const FAST = 6;
-const YOUNG = 15; // real days at full speed
-const GROWN = 60; // real days until their time matches ours
+// [real days since the beginning, how many of their days fit in one of ours]; straight lines in between
+const PACE = [
+  [0, 24],
+  [2, 24],
+  [7, 4],
+  [60, 1],
+];
 
 // hours of the world after `t` real hours
 export const worldHours = (t) => {
   const d = t / 24;
-  if (d <= YOUNG) return t * FAST;
-  const u = Math.min(d, GROWN) - YOUNG;
-  const slowing = FAST * u - ((FAST - 1) / (2 * (GROWN - YOUNG))) * u * u;
-  return (FAST * YOUNG + slowing + Math.max(0, d - GROWN)) * 24;
+  let days = 0;
+  for (let i = 0; i < PACE.length; i++) {
+    const [a, va] = PACE[i],
+      [b, vb] = PACE[i + 1] || [Infinity, va],
+      u = Math.min(d, b) - a;
+    if (u <= 0 && i) break;
+    days += va * u + (b === Infinity ? 0 : ((vb - va) * u * u) / (2 * (b - a)));
+  }
+  return days * 24;
 };
-export const hoursNow = () => worldHours((Date.now() - EPOCH) / 36e5);
+const real = () => (Date.now() - EPOCH) / 36e5;
+export const hoursNow = () => worldHours(real());
+// days of theirs in one of our days, right now
+export const paceNow = () => worldHours(real() + 1) - worldHours(real());

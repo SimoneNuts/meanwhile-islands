@@ -16,7 +16,7 @@ import {
   inventionPortrait,
 } from './draw.js';
 import { SEED } from './config.js';
-import { hoursNow as worldNow } from './time.js';
+import { hoursNow as worldNow, paceNow } from './time.js';
 import { guide, place } from './guide.js';
 import CR from './chronicle.js';
 const $ = (i) => document.getElementById(i),
@@ -1217,6 +1217,14 @@ function promise() {
     x.drawImage(inventionPortrait({ c: 'tower', col: '#cfc8bb', h: 3, top: 2, extra: 1, wide: 1, hue: 0.1 }), -110, -176);
   });
 }
+const pace = () => {
+  const v = paceNow();
+  return v > 18
+    ? 'an hour here is a whole day there'
+    : v > 1.5
+      ? `a day here is ${Math.round(v)} days there`
+      : 'a day here is a day there';
+};
 const welcome = (open) => {
   $('welcome').hidden = !open;
   document.body.classList.toggle('welcoming', open);
@@ -1229,6 +1237,8 @@ const welcome = (open) => {
   $('away').hidden = true;
   $('began').hidden = w.n < 2 * DAY; // nothing to show yet
   promise();
+  $('pace').textContent = `Right now, ${pace()}.`;
+  $('back').textContent = paceNow() > 18 ? 'Come back in a few hours.' : 'Come back tomorrow.';
   $('welcome').focus({ preventScroll: true });
 };
 // one small nudge, until the first creature is met
