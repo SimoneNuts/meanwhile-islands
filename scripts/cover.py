@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).parent.parent
 PAGE = (ROOT / 'dist/index.html').as_uri()
-HIDE = '#where,.zoom,#away,#welcome,#tip{display:none!important}#world{height:640px!important}'
+HIDE = '#where,#zoom,#dock,#voice,#today,#away,#welcome{display:none!important}'
 FONT = ''.join(
     f"@font-face{{font-family:Fredoka;font-weight:{w};src:url(data:font/woff2;base64,"
     + base64.b64encode((ROOT / f'node_modules/@fontsource/fredoka/files/fredoka-latin-{w}-normal.woff2').read_bytes()).decode() + ')}' for w in (500, 600))
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     g.add_style_tag(content=HIDE + FONT)
     g.wait_for_timeout(1200)
     g.evaluate('__a.stop(); __a.goTo(1e9); const [x, y] = [680, 500]; __a.flyTo({x: x - 440, y: y + 20, z: 0.57}, true)')
-    g.evaluate('h => document.querySelector("header").insertAdjacentHTML("beforeend", h)', TITLE)
+    g.evaluate('h => document.body.insertAdjacentHTML("beforeend", h)', TITLE)
     g.wait_for_timeout(1500)
     g.screenshot(path=str(ROOT / 'brand/cover.png'))
 

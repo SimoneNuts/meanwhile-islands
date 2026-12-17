@@ -164,7 +164,13 @@ const resize = () => {
   cv.width = VW * dpr;
   cv.height = VH * dpr;
 };
-const zI = (s) => Math.min(VW / (1330 * s + 60), VH / (900 * s + 70));
+// the panel covers a part of the world: what matters stays in the middle of the rest
+let pad = { x: 0, y: 0 };
+const zI = (s) => {
+  const a = VW - pad.x,
+    b = VH - pad.y;
+  return Math.min(a / (1330 * s + 60), b / (900 * s + 70), 1.15) * (a < 560 && b > a * 1.3 ? 1.2 : 1);
+};
 const fit = (I) => {
   let a = 1e9,
     b = -1e9,
@@ -178,7 +184,8 @@ const fit = (I) => {
     c = Math.min(c, y - 470 * s);
     d = Math.max(d, y + 540 * s);
   }
-  return { x: (a + b) / 2, y: (c + d) / 2, z: Math.min(VW / (b - a + 120), VH / (d - c + 120), 1.4) };
+  const z = Math.max(0.07, Math.min((VW - pad.x) / (b - a + (VW < 560 ? 420 : 120)), (VH - pad.y - 100) / (d - c + 120), 1.1));
+  return { x: (a + b) / 2 + pad.x / 2 / z, y: (c + d) / 2 + (pad.y / 2 + 24) / z, z };
 };
 const flyTo = (t, instantly) => {
     if (instantly) {
@@ -189,8 +196,9 @@ const flyTo = (t, instantly) => {
     } else tx = t;
   },
   flyToIsland = (i, s) => {
-    const [x, y] = centreOf(i);
-    flyTo({ x, y: y + 8, z: zI(i.geo.s) }, s);
+    const [x, y] = centreOf(i),
+      z = zI(i.geo.s);
+    flyTo({ x: x + pad.x / 2 / z, y: y + 8 + pad.y / 2 / z, z }, s);
   };
 const zoomA = (x, y, k) => {
   const nz = cl(z * k, 0.07, 2.2),
@@ -548,7 +556,7 @@ function paint(n) {
   }
   tags();
   // names
-  if (z < 0.5 && N_.length > 1) {
+  if (z < Math.min(0.5, zI(1) * 0.75) && N_.length > 1) {
     g.textAlign = 'center';
     g.font = '600 15px Fredoka,"Trebuchet MS",sans-serif';
     for (const i of N_) {
@@ -606,7 +614,7 @@ const nearest = (n) => {
     d = 1e9;
   for (const i of known(n)) {
     const [x, y] = centreOf(i),
-      q = Math.hypot(x - cx, y - cy) / i.geo.s;
+      q = Math.hypot(x - cx + pad.x / 2 / z, y - cy + pad.y / 2 / z) / i.geo.s;
     if (q < d) {
       d = q;
       b = i;
@@ -720,13 +728,12 @@ function read(p, follow = true) {
   reading.follow = follow && !still;
   drawnStory = '';
   story();
-  $('story').scrollTop = 0;
+  openPanel('story');
 }
 function closeStory() {
   reading = null;
   species = null;
-  $('story').hidden = true;
-  document.body.classList.remove('reading');
+  if (panel === 'story') closePanel();
 }
 function story() {
   const p = reading;
@@ -750,7 +757,7 @@ function story() {
       .join('');
   $('story').classList.remove('creature');
   $('story-face').replaceChildren(face(p));
-  $('story-name').textContent = p.name;
+  $('sheet-title').textContent = p.name;
   $('story-what').textContent = `${what(p)}, ${islandName(i.k)}`;
   $('story-age').textContent = p.end
     ? `${p.how === 'left' ? 'Left' : 'Here until'} day ${dayOf(p.end)}${p.how === 'old' ? `, ${plural(daysOld(p, p.end))} old` : ''}`
@@ -783,8 +790,6 @@ function story() {
           p.follow = !still;
         }),
     );
-  $('story').hidden = false;
-  document.body.classList.add('reading');
 }
 // ---------- the field guide ----------
 const lineOf = ({ i, id }) => i.m.L.find((l) => l.id === id) || i.m.dead.find((l) => l.id === id),
@@ -808,7 +813,7 @@ function meet(i, v, q) {
   species = { i, v, follow: !still, ...pin(q) };
   drawnStory = '';
   guestPage();
-  $('story').scrollTop = 0;
+  openPanel('story');
 }
 function guestPage() {
   const v = species.v,
@@ -823,7 +828,7 @@ function guestPage() {
   alien(x, v, v.shape === 'tall' ? 36 : v.shape === 'human' ? 46 : 54, 0, false);
   $('story').classList.remove('creature');
   $('story-face').replaceChildren(c);
-  $('story-name').textContent = v.name;
+  $('sheet-title').textContent = v.name;
   $('story-what').textContent = `${aimOf(v)[0]}, from ${v.home}`;
   $('story-age').textContent =
     v.to < w.n
@@ -852,8 +857,6 @@ function guestPage() {
   $('story-diary')
     .querySelectorAll('button')
     .forEach((b) => (b.onclick = () => goTo(+b.dataset.n + 9)));
-  $('story').hidden = false;
-  document.body.classList.add('reading');
 }
 // remembers which one was touched
 const pin = (q) => (q ? { one: q.one, at: { x: cx + (q.x - VW / 2) / z, y: cy + (q.y - VH / 2) / z } } : {});
@@ -862,7 +865,7 @@ function study(i, id, q) {
   species = { i, id, follow: !still, ...pin(q) };
   drawnStory = '';
   page();
-  $('story').scrollTop = 0;
+  openPanel('story');
 }
 function page() {
   const { i, id } = species,
@@ -907,7 +910,7 @@ function page() {
     ].filter((r) => r[1]);
   $('story').classList.add('creature');
   $('story-face').replaceChildren(portrait(l.g, kindOf(i, l)));
-  $('story-name').textContent = l.name;
+  $('sheet-title').textContent = l.name;
   $('story-what').innerHTML =
     `<span class="diet ${G.diet.toLowerCase()}">${G.diet}</span> ${esc(P?.alive ? 'the people' : place(l.g))}`;
   $('story-age').textContent = l.died
@@ -920,10 +923,209 @@ function page() {
   $('story-kin')
     .querySelectorAll('button')
     .forEach((b) => (b.onclick = () => (b.dataset.s ? study(i, +b.dataset.s) : read(i.lives.get(+b.dataset.p)))));
-  $('story').hidden = false;
-  document.body.classList.add('reading');
 }
-$('story-close').onclick = closeStory;
+// ---------- the panel ----------
+const phone = () => VW <= 720;
+let panel = '', // the open one
+  before = '', // where the open story was chosen from
+  opener = null;
+const TITLES = { islands: 'Islands', past: 'What happened', about: 'Meanwhile Islands' };
+// the middle of what can be seen stays the same when something covers a part of it
+const cover = (x, y) => {
+  const t = tx || { x: cx, y: cy, z },
+    a = { x: t.x + (x - pad.x) / 2 / t.z, y: t.y + (y - pad.y) / 2 / t.z, z: t.z };
+  pad = { x, y };
+  still ? flyTo(a, true) : (tx = a);
+};
+const refill = () => {
+  if (panel === 'life') renderCards();
+  if (panel === 'past') renderList();
+  if (panel === 'islands') renderIslands();
+};
+function openPanel(name) {
+  if (name === 'story') {
+    met();
+    if (panel !== 'story') before = panel;
+  } else {
+    before = '';
+    reading = species = null;
+  }
+  const first = !panel;
+  panel = name;
+  if (first) {
+    opener = document.activeElement;
+    $('sheet').style.removeProperty('--h');
+    cover(phone() ? 0 : 406, phone() ? VH / 2 : 0);
+  }
+  for (const c of $('body').children) c.hidden = c.id !== name;
+  if (name !== 'story') $('sheet-title').textContent = TITLES[name] || islandName(focused); // a story has its own name
+  $('back-to').hidden = !before;
+  $('sheet').hidden = false;
+  $('body').scrollTop = 0;
+  $('away').hidden = true;
+  document.body.classList.add('paneled');
+  refill();
+  pressed();
+  if (first) $('sheet').focus({ preventScroll: true });
+}
+function closePanel() {
+  if (!panel) return;
+  panel = before = '';
+  reading = species = null;
+  $('sheet').hidden = true;
+  document.body.classList.remove('paneled');
+  cover(0, 0);
+  pressed();
+  if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+}
+const pressed = () => {
+  for (const b of $('dock').querySelectorAll('[data-open]')) b.setAttribute('aria-pressed', b.dataset.open === panel);
+};
+for (const b of $('dock').querySelectorAll('[data-open]'))
+  b.onclick = () => (panel === b.dataset.open ? closePanel() : openPanel(b.dataset.open));
+$('where').onclick = () => (panel === 'islands' ? closePanel() : openPanel('islands'));
+$('close').onclick = closePanel;
+$('back-to').onclick = () => openPanel(before);
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('welcome').hidden) welcome(false);
+  else closePanel();
+});
+// on a phone the panel can be pulled up, or thrown away
+{
+  const g = $('grip'),
+    S = $('sheet');
+  let y0 = 0,
+    h0 = 0,
+    t0 = 0,
+    h = 0;
+  g.onpointerdown = (e) => {
+    if (!phone() || e.target.closest('button')) return;
+    g.setPointerCapture(e.pointerId);
+    [y0, h0, t0] = [e.clientY, S.offsetHeight, e.timeStamp];
+    h = h0;
+    S.classList.add('dragging');
+  };
+  g.onpointermove = (e) => {
+    if (!S.classList.contains('dragging')) return;
+    h = Math.max(90, Math.min(VH * 0.92, h0 + y0 - e.clientY));
+    S.style.setProperty('--h', h + 'px');
+  };
+  g.onpointerup = g.onpointercancel = (e) => {
+    if (!S.classList.contains('dragging')) return;
+    S.classList.remove('dragging');
+    const v = (h0 - h) / Math.max(1, e.timeStamp - t0), // pixels per millisecond, down is positive
+      big = h0 > VH * 0.7;
+    if (Math.abs(h - h0) < 6) S.style.setProperty('--h', big ? '50dvh' : '90dvh');
+    else if (!big && (v > 0.5 || h < VH * 0.32)) closePanel();
+    else S.style.setProperty('--h', (big ? v > 0.5 || h < VH * 0.7 : v > -0.5 && h < VH * 0.66) ? '50dvh' : '90dvh');
+  };
+}
+// every island anyone has found, for those who would rather read than look for it on the map
+function renderIslands() {
+  $('isles').replaceChildren(
+    ...known(w.n)
+      .sort((a, b) => a.seen - b.seen)
+      .map((i) => {
+        const l = document.createElement('li'),
+          b = document.createElement('button'),
+          P = i.m.people;
+        b.innerHTML = `<b>${esc(islandName(i.k))}</b><span>${esc(i.m.era())}${P ? `, ${Math.round(P.pop)} ${esc(P.name)}` : ''}</span>`;
+        if (i.k === focused) b.setAttribute('aria-current', 'true');
+        b.onclick = () => {
+          if (phone()) closePanel();
+          flyToIsland(i);
+        };
+        l.append(b);
+        return l;
+      }),
+  );
+}
+// the whole world from far away, and back
+const onMap = () => known(now).length > 1 && (tx?.z || z) < fit(known(now)).z * 1.25;
+$('map').onclick = () => {
+  const was = onMap();
+  closePanel();
+  unfollow();
+  was ? flyToIsland(nearest(now)) : flyTo(fit(known(now)));
+};
+// ---------- the voice ----------
+// What is going on, like the subtitles of a documentary: something happens, it is told, and then there is only the picture.
+let told = null, // what is being said: { key, until }
+  heard = w.n; // everything up to this hour has been told
+const LOUD = [
+  'people',
+  'voyage',
+  'end',
+  'meteor',
+  'visit',
+  'mystery',
+  'lost',
+  'relic',
+  'volcano',
+  'frost',
+  'discovery',
+  'invention',
+  'leap',
+  'festival',
+  'wonder',
+  'meeting',
+  'custom',
+];
+function speak(title, text, secs, go) {
+  const v = $('voice'),
+    key = title + text;
+  const since = performance.now();
+  if (told?.key === key) {
+    v.classList.remove('off');
+    return void (told.until = Math.max(told.until, since + secs * 1000));
+  }
+  told = { key, since, until: since + secs * 1000, loud: !!title };
+  v.innerHTML = (title ? `<b>${esc(title)}</b>` : '') + esc(text);
+  v.onclick = go || null;
+  v.classList.toggle('go', !!go);
+  v.tabIndex = go ? 0 : -1;
+  v.classList.remove('off');
+}
+function voice(n, i, e, live) {
+  const t = performance.now();
+  if (wish) return speak('', 'Going back in time…', 1);
+  if (!live) {
+    heard = w.n;
+    if (film && told && t < told.since + 1600) return; // time enough to read it
+    return e ? speak(e.t, film ? '' : e.x, 1.5) : undefined;
+  }
+  if (told && t > told.until) {
+    $('voice').classList.add('off');
+    $('voice').classList.remove('go');
+    $('voice').tabIndex = -1;
+  }
+  if (told && told.loud && t < told.until) return;
+  // the first thing that has not been told yet; near here almost anything, from far away only what matters
+  const o = E.find(
+    (e) => e.n > heard && (e.i === i.k ? LOUD.includes(e.k) || e.who : LOUD.indexOf(e.k) >= 0 && LOUD.indexOf(e.k) < 8),
+  );
+  if (o) {
+    heard = o.n;
+    const far = o.i !== i.k || onMap();
+    return speak(far ? `${o.t}, on ${islandName(o.i)}` : o.t, o.x, 8, far ? () => (closePanel(), flyToIsland(w.I[o.i])) : null);
+  }
+  heard = w.n;
+  if (panel) return;
+  const line = onMap() ? 'Tap an island to go there.' : !keep('meanwhile-met') ? 'Tap anyone to meet them.' : statusLine(i, n);
+  if (told?.line !== line + i.k || (!keep('meanwhile-met') && t > told.until)) {
+    speak('', line, 6);
+    told.line = line + i.k;
+  }
+}
+// nobody is touching anything: the picture is enough
+let idle = 0;
+const awake = () => {
+  idle = performance.now() + 9000;
+  document.body.classList.remove('idle');
+};
+for (const k of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'focusin']) addEventListener(k, awake, { passive: true });
+awake();
 function renderCast() {
   const i = w.I[focused],
     now = i.lives.cast(w.n),
@@ -942,7 +1144,6 @@ function renderCast() {
       b.onclick = () => {
         if (browsing || film) goTo(hoursNow());
         read(p);
-        cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
       };
       return b;
     }),
@@ -957,7 +1158,6 @@ function renderCast() {
           const p = i.lives.get(+b.dataset.p);
           goTo(Math.max(p.came + 2, p.end - DAY)); // the last day they were here
           read(p);
-          cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
         }),
     );
 }
@@ -967,20 +1167,21 @@ function renderHeader(n) {
     v = stateAt(i, n),
     e = E.filter((e) => e.n <= n && e.i === i.k).pop(),
     era = typeof v.era === 'string' ? v.era : i.m.era(), // snapshots keep the name, the live island computes it
-    waiting = !!wish,
-    k = [i.k, era, dayOf(n), e?.t, live, N > 0.6, waiting].join();
+    k = [i.k, era, dayOf(n), live, onMap(), panel, known(n).length].join();
+  voice(n, i, e, live);
   if (k === ult) return;
   ult = k;
-  $('place').textContent = islandName(i.k);
-  $('era').textContent = era;
-  $('day').textContent = `Day ${dayOf(n)}${live ? ', right now' : ''}`;
-  $('line').textContent = waiting ? 'Going back in time…' : live ? statusLine(i, n) : e ? e.t + '. ' + e.x : '';
+  const far = onMap(),
+    many = known(n).length;
+  $('place').textContent = far ? 'The whole world' : islandName(i.k);
+  $('day').textContent = `Day ${dayOf(n)}, ${far ? `${many} islands` : era[0].toLowerCase() + era.slice(1)}`;
   $('today').hidden = live;
-  tip();
+  $('map').setAttribute('aria-pressed', far && !panel);
   if (focused !== i.k) {
     focused = i.k;
     old = 0;
-    if (!film) renderCards();
+    if (!film) refill();
+    if (panel === 'life') $('sheet-title').textContent = islandName(i.k);
   }
 }
 let old = 0; // how many of the vanished ones are on the page
@@ -993,7 +1194,6 @@ function renderCards() {
     m = i.m,
     P = m.people;
   renderCast();
-  $('living-title').textContent = `Who lives on ${islandName(i.k)}`;
   const card = (l) => {
     const p = P && P.lineage === l.id,
       b = document.createElement('button');
@@ -1013,7 +1213,6 @@ function renderCards() {
       if (!l.died && (browsing || film)) goTo(hoursNow());
       if (l.died) goTo(Math.max(l.born + 2, l.died - DAY)); // the last day they were here
       study(i, l.id);
-      cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
     };
     return b;
   };
@@ -1040,11 +1239,6 @@ function renderCards() {
     ),
   );
 }
-// First Island and the four latest discoveries: the others are one tap away, on the map of the whole world
-const shortcuts = () => {
-  const [first, ...others] = known(w.n).sort((a, b) => a.seen - b.seen);
-  return [first, ...others.slice(-4)];
-};
 const PAGE = 40;
 let shown = PAGE; // how far back the history goes before "Show older"
 function renderList() {
@@ -1062,35 +1256,18 @@ function renderList() {
     .forEach(
       (b) =>
         (b.onclick = () => {
+          reading = species = null;
           goTo(+b.dataset.n + (b.dataset.v ? 9 : 4)); // visitors need a moment to land
           flyToIsland(w.I[+b.dataset.i]);
+          // whoever it happened to stays in the middle, without opening their page
           const p = +b.dataset.w && w.I[+b.dataset.i].lives.get(+b.dataset.w);
-          const v = +b.dataset.v && w.visits.visitors[+b.dataset.v - 1];
-          p ? read(p) : v ? meet(w.I[v.i], v) : closeStory();
-          cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+          if (phone()) closePanel();
+          if (p) {
+            reading = p;
+            p.follow = !still;
+          }
         }),
     );
-  $('islands').replaceChildren(
-    ...shortcuts().map((i) => {
-      const b = document.createElement('button');
-      b.textContent = islandName(i.k);
-      b.onclick = () => {
-        closeStory();
-        flyToIsland(i);
-      };
-      return b;
-    }),
-  );
-  if (known(w.n).length > 1) {
-    const b = document.createElement('button');
-    b.textContent = 'The whole world';
-    b.className = 'all';
-    b.onclick = () => {
-      closeStory();
-      flyTo(fit(known(now)));
-    };
-    $('islands').append(b);
-  }
 }
 // ---------- time ----------
 // `whole`: a film needs everything from there to now, a single moment only itself
@@ -1105,7 +1282,7 @@ const far = (n, f, whole) => {
       browsing = n < w.n - 2;
       now = n;
       ult = '';
-      renderCards();
+      refill();
     }),
   playFrom = (from, sec, to = Infinity) =>
     far(
@@ -1158,9 +1335,9 @@ if (lastSeen && realAway >= 3 && fresh.length) {
   const gg = Math.round(realAway / 24);
   $('away').hidden = false;
   $('away-title').textContent = gg < 1 ? 'In the last few hours' : gg === 1 ? 'Since yesterday' : `In the last ${gg} days`;
-  $('away-list').innerHTML = fresh
+  $('away-list').innerHTML = [...new Set(fresh.map((e) => e.t))]
     .slice(-3)
-    .map((e) => `<li>${esc(e.t)}</li>`)
+    .map((t) => `<li>${esc(t)}</li>`)
     .join('');
   $('away-show').onclick = () => {
     $('away').hidden = true;
@@ -1186,8 +1363,7 @@ function loop(t) {
   if (ticked) {
     tidy();
     events();
-    renderList();
-    renderCards();
+    refill();
     markSeen();
     ult = '';
   }
@@ -1198,7 +1374,7 @@ function loop(t) {
       now = n;
       ult = '';
       markSeen();
-      renderCards();
+      refill();
     } else {
       now = film.from + (Math.min(n, film.to) - film.from) * u;
       n = now;
@@ -1208,32 +1384,27 @@ function loop(t) {
       film.s = s;
     }
   } else if (browsing) n = now;
-  if (reading) story();
+  if (reading && panel === 'story') story();
   if (species) species.v ? guestPage() : page();
+  // whoever is being followed stays in the middle of what can be seen
+  const after = (q) => ({
+    x: cx + (q.x - VW / 2 + pad.x / 2) / z,
+    y: cy + (q.y - q.h / 2 - VH / 2 + pad.y / 2) / z,
+    z: Math.max(z, 1.05),
+  });
   if (species?.follow) {
-    const q = chosen(),
-      side = VW > 640 ? 170 : 0;
-    if (q)
-      tx = {
-        x: cx + (q.x - VW / 2 + side) / z,
-        y: cy + (q.y - q.h / 2 - VH / 2) / z,
-        z: Math.max(z, 1.05),
-      };
+    const q = chosen();
+    if (q) tx = after(q);
     else if (nearest(n) !== species.i) flyToIsland(species.i);
   }
   if (reading?.follow) {
     const q = spots.find((q) => q.p === reading);
-    if (q) {
-      const side = VW > 640 && !$('story').hidden ? 170 : 0;
-      tx = {
-        x: cx + (q.x - VW / 2 + side) / z,
-        y: cy + (q.y - q.h / 2 - VH / 2) / z,
-        z: Math.max(z, 1.05),
-      };
-    } else {
+    if (q) tx = after(q);
+    else {
       const i = islandOf(reading),
         here = reading.came <= n && (!reading.end || reading.end > n);
-      if (here && (Math.abs(cx - i.x - 680) > 900 || Math.abs(cy - i.y - 500) > 700 || z < 0.4)) flyToIsland(i);
+      if (here && (Math.abs(cx - pad.x / 2 / z - i.x - 680) > 900 || Math.abs(cy - pad.y / 2 / z - i.y - 500) > 700 || z < 0.3))
+        flyToIsland(i);
     }
   }
   if (tx) {
@@ -1254,7 +1425,17 @@ function loop(t) {
     const q = (a, b) => Math.round(a + (b - a) * bu);
     document.documentElement.style.setProperty('--sea', `rgb(${q(142, 71)},${q(199, 105)},${q(195, 151)})`);
     document.body.classList.toggle('night', bu > 0.45);
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', `rgb(${q(142, 71)},${q(199, 105)},${q(195, 151)})`);
   }
+  if (
+    performance.now() > idle &&
+    !panel &&
+    !film &&
+    $('welcome').hidden &&
+    $('away').hidden &&
+    !document.querySelector('#dock :focus-visible, #where:focus-visible')
+  )
+    document.body.classList.add('idle');
   requestAnimationFrame(loop);
 }
 // ---------- the first visit ----------
@@ -1330,34 +1511,23 @@ const welcome = (open) => {
   document.body.classList.toggle('welcoming', open);
   if (!open) {
     keep('meanwhile-welcomed', '1');
-    tip();
+    told = null;
     return;
   }
-  closeStory();
   $('away').hidden = true;
-  $('began').hidden = w.n < 2 * DAY; // nothing to show yet
+  $('began-first').hidden = w.n < 2 * DAY; // nothing to show yet
   promise();
-  $('pace').textContent = `Right now, ${pace()}.`;
-  $('back').textContent =
-    paceNow() > 100 ? 'Come back tonight.' : paceNow() > 18 ? 'Come back in a few hours.' : 'Come back tomorrow.';
   $('welcome').focus({ preventScroll: true });
 };
-// one small nudge, until the first creature is met
-const tip = () => ($('tip').hidden = !!keep('meanwhile-met') || !$('welcome').hidden || !$('today').hidden);
-const met = () => {
-  keep('meanwhile-met', '1');
-  tip();
-};
+const met = () => keep('meanwhile-met', '1');
 $('look').onclick = () => welcome(false);
-$('began').onclick = () => {
+$('began').onclick = $('began-first').onclick = () => {
   welcome(false);
+  closePanel();
   flyToIsland(w.I[0]);
   playFrom(0, filmSeconds(), w.n < EARLY * 1.5 ? Infinity : EARLY);
 };
-$('about').onclick = () => {
-  welcome(true);
-  cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-};
+$('pace').textContent = `${pace()[0].toUpperCase()}${pace().slice(1)}.`;
 const unfollow = () => {
   if (reading) reading.follow = false;
   if (species) species.follow = false;
@@ -1419,15 +1589,16 @@ cv.onpointerup = (e) => {
   if (moved <= 5 && z < 0.45) {
     const X = cx + (p.x - VW / 2) / z,
       Y = cy + (p.y - VH / 2) / z,
-      i = known(now).find((i) => Math.hypot(X - i.x - 680, Y - i.y - 500) < 620 * i.geo.s);
-    if (i) flyToIsland(i);
+      d = (i) => Math.hypot(X - i.x - 680, Y - i.y - 500),
+      i = known(now).sort((a, b) => d(a) - d(b))[0];
+    // on a small screen islands are small too: close enough is enough
+    if (d(i) < Math.max(620, 60 / z) && (onMap() || d(i) > 620)) flyToIsland(i);
   }
 };
 cv.onpointercancel = (e) => fingers.delete(e.pointerId);
 cv.addEventListener(
   'wheel',
   (e) => {
-    if (!e.ctrlKey && !e.metaKey && document.activeElement !== cv) return;
     e.preventDefault();
     const p = at(e);
     zoomA(p.x, p.y, Math.exp(-e.deltaY * 0.0016));
@@ -1461,10 +1632,7 @@ const oss = new ResizeObserver(() => {
 oss.observe(cv);
 flyToIsland(w.I[0], true);
 N = nightAt(hour());
-renderList();
-renderCards();
 if (!keep('meanwhile-welcomed')) welcome(true);
-else tip();
 markSeen();
 requestAnimationFrame(loop);
 document.body.classList.remove('waking');
