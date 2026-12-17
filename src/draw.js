@@ -266,13 +266,6 @@ function ground(w, geo) {
     G.beginPath();
     G.ellipse(x + 1, y1 + 2, 44, 18, 0, 0, T);
     G.fill();
-    G.fillStyle = '#a9d9d5';
-    G.beginPath();
-    G.moveTo(x - 18, y0);
-    G.lineTo(x + 18, y0);
-    G.lineTo(x + 25, y1);
-    G.lineTo(x - 25, y1);
-    G.fill();
     const t = geo.top;
     G.strokeStyle = C.wt;
     G.lineWidth = 30;
@@ -280,6 +273,17 @@ function ground(w, geo) {
     G.moveTo(t[0], t[1]);
     G.quadraticCurveTo(t[2], t[3], t[4], t[5]);
     G.stroke();
+    // the stream bends over the edge and becomes the waterfall: one shape, wider and lighter as it drops
+    const water = G.createLinearGradient(0, y0 - 2, 0, y0 + 46);
+    water.addColorStop(0, C.wt);
+    water.addColorStop(1, '#a9d9d5');
+    G.fillStyle = water;
+    G.beginPath();
+    G.moveTo(t[4] - 15, t[5] - 6);
+    G.bezierCurveTo(x - 15, y0 + 6, x - 22, y0 + 14, x - 25, y1);
+    G.lineTo(x + 25, y1);
+    G.bezierCurveTo(x + 22, y0 + 14, x + 15, y0 + 6, t[4] + 15, t[5] - 6);
+    G.fill();
   }
   return o.c;
 }
