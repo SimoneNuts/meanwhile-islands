@@ -420,7 +420,7 @@ const sc = (c) => (snow > 0.04 ? mx(c, '#f4f7f7', snow * 0.75) : c);
 function palm(x, y, r, t) {
   const s = r * out(t),
     k = Math.sin(tk * 0.8 + x) * 3;
-  sh(x, y, s * 0.7, s * 0.2);
+  shade(x, y, s * 0.7, s * 0.2);
   g.strokeStyle = C.wood;
   g.lineWidth = s * 0.17;
   g.lineCap = 'round';
@@ -445,12 +445,35 @@ function palm(x, y, r, t) {
   el(x + s * 0.3 + k, y - s * 2, s * 0.12, s * 0.12, C.wood2);
   el(x + s * 0.48 + k, y - s * 1.97, s * 0.12, s * 0.12, C.wood2);
 }
+// The shadow of something that stands next to the hill stays on its own level: from below it does not climb the side, from the
+// top it does not fall over the edge
+let HILL = null; // the one of the island being drawn
+const edges = new WeakMap();
+function shade(x, y, a, b) {
+  const h = HILL,
+    d = a * 1.4;
+  if (!h || Math.abs(x - h.x) > h.rx * 1.15 + d || y < h.y - h.ry * 1.2 - b * 2 || y > h.y + h.ry * 1.2 + 84 + b * 2)
+    return sh(x, y, a, b);
+  let E = edges.get(h);
+  if (!E) edges.set(h, (E = [-2, 24, 49, 74].map((dy) => scaled(h.P, 1.005, dy, h.x, h.y))));
+  const up = within(E[0], x, y);
+  g.save();
+  for (const P of up ? E.slice(0, 1) : E) {
+    g.beginPath();
+    if (!up) g.rect(x - a * 3, y - b * 4, a * 6, b * 8);
+    P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+    g.closePath();
+    g.clip('evenodd');
+  }
+  sh(x, y, a, b);
+  g.restore();
+}
 function tree(x, y, r, v, t) {
   if ((BIOME === 'desert' && v !== 4) || (BIOME === 'jungle' && v === 2)) return palm(x, y, r, t);
   if (BIOME === 'snowfield' && v !== 4) v = 2;
   const s = r * out(t),
     sw = Math.sin(tk * 0.9 + x) * s * 0.025;
-  sh(x, y, s * 0.8, s * 0.26);
+  shade(x, y, s * 0.8, s * 0.26);
   ln(C.wood2, s * 0.2, [x, y], [x + sw, y - s * 0.9]);
   if (v === 2) {
     (BIOME === 'snowfield'
@@ -2586,6 +2609,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   Z = z;
   snow = w.snow;
   BIOME = geo.b;
+  HILL = geo.hill;
   const TR = geo.TR,
     SP = roomy(geo, w),
     WIDE = roomy(geo, w, 52),
