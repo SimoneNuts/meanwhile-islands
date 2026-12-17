@@ -25,6 +25,8 @@ Two small things keep it honest and quick:
 - **The time is not yours.** The page takes it from the server that sends it, so a wrong clock, or one turned forward to peek, changes nothing.
 - **A save, once a day.** A scheduled build works out the whole history from the beginning and writes down the result. The page starts from there and only lives through the last few days. The save is a shortcut, not a source of truth: the check saves and reopens one of its two worlds along the way, and without a save the page starts from the bare rock. Tap an old moment and your browser lives the past again, on the spot.
 
+The small things are shared too. Who crosses the field, who drinks at the river, who is trying two stones together: it is all worked out from the clock, with nothing remembered from one frame to the next. Two people on two phones see the same one stop to drink.
+
 ## Time
 
 Deep time runs fast, history runs slow. The first three hours were a sprint through two weeks of bare rock. After that, one of our hours is a whole day of theirs. Then their time slows down, and after two months their days are our days. The curve is in [`src/time.js`](src/time.js).
@@ -112,6 +114,7 @@ npm run novelty # does it keep making new things? (takes a few minutes)
 | `src/wonders.js` | What the world writes when nobody writes for it |
 | `src/words.js` | The grammar of inventions and customs |
 | `src/shape.js` | The shape of each island |
+| `src/ways.js` | Where everybody walks, and when: the same for everyone who is watching |
 | `src/draw.js` | All the drawing, on a 2D canvas, with no images |
 | `src/app.js` | Camera, fog, history, page |
 

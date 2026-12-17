@@ -1,0 +1,153 @@
+// Where everybody goes. Nothing is remembered from one frame to the next: the place is worked out from the clock,
+// so whoever is watching, anywhere, sees the same one crossing the same field at the same moment.
+const hs = (a, b) => {
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = Math.imul(h ^ (h >>> 13), 0x297a2d39);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+// paths between places, around the hill and never across the river
+const maps = new Map();
+export function paths(geo, spots, reach) {
+  const key = `${geo.k}:${reach}:${spots.length}:${spots[0]}:${spots.at(-1)}`,
+    o = maps.get(key);
+  if (o && o.spots === spots) return o;
+  const h = geo.hill,
+    n = spots.length,
+    clear = (a, b) => {
+      if (a[2] !== b[2]) return false;
+      if (!h) return true;
+      for (let i = 1; i < 8; i++) {
+        const x = a[0] + ((b[0] - a[0]) * i) / 8,
+          y = a[1] + ((b[1] - a[1]) * i) / 8;
+        if (((x - h.x) / (h.rx + 14)) ** 2 + ((y - h.y - 34) / (h.ry + 52)) ** 2 < 1) return false;
+      }
+      return true;
+    },
+    D = [],
+    next = [];
+  for (let i = 0; i < n; i++) {
+    D.push(new Float64Array(n).fill(1e9));
+    next.push(new Int16Array(n).fill(-1));
+    D[i][i] = 0;
+    for (let j = 0; j < n; j++) {
+      const d = Math.hypot(spots[i][0] - spots[j][0], (spots[i][1] - spots[j][1]) * 1.2);
+      if (i !== j && d < reach && clear(spots[i], spots[j])) {
+        D[i][j] = d;
+        next[i][j] = j;
+      }
+    }
+  }
+  for (let k = 0; k < n; k++)
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++)
+        if (D[i][k] + D[k][j] < D[i][j]) {
+          D[i][j] = D[i][k] + D[k][j];
+          next[i][j] = next[i][k];
+        }
+  const m = { spots, D, next, near: new Map() };
+  maps.set(key, m);
+  if (maps.size > 60) maps.delete(maps.keys().next().value);
+  return m;
+}
+// along a line of points, `u` from 0 to 1
+export function along(P, u) {
+  let L = 0;
+  const l = P.slice(1).map((p, i) => {
+    const d = Math.hypot(p[0] - P[i][0], p[1] - P[i][1]);
+    L += d;
+    return d;
+  });
+  let s = u * L;
+  for (let i = 0; i < l.length; i++) {
+    if (s <= l[i] || i === l.length - 1) {
+      const e = l[i] ? Math.min(1, s / l[i]) : 1;
+      return {
+        x: P[i][0] + (P[i + 1][0] - P[i][0]) * e,
+        y: P[i][1] + (P[i + 1][1] - P[i][1]) * e,
+        d: P[i + 1][0] >= P[i][0] ? 1 : -1,
+      };
+    }
+    s -= l[i];
+  }
+  return { x: P[0][0], y: P[0][1], d: 1 };
+}
+export const long = (P) => P.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - P[i][0], p[1] - P[i][1]), 0);
+// one slot of time: first the way there, then something to do. `w`: walking, `u`: how far into doing it, `s`: its seconds
+export function slot(t, every, speed, from, to, way) {
+  const n = Math.floor(t / every),
+    s = t - n * every,
+    P = way(from(n), to(n)),
+    L = long(P),
+    go = Math.min(every * 0.74, L / speed);
+  if (s < go) {
+    const v = s / go,
+      e = v < 0.08 ? (v * v) / 0.16 : v > 0.92 ? 1 - ((1 - v) * (1 - v)) / 0.16 : v - 0.04 + 0; // starts and stops softly
+    const a = along(P, Math.min(1, Math.max(0, v < 0.08 || v > 0.92 ? e : (v - 0.04) / 0.92)));
+    return { ...a, n, w: true, u: 0, s: 0, left: go - s };
+  }
+  const a = along(P, 1);
+  return { ...a, n, w: false, u: (s - go) / (every - go), s: s - go, left: every - s };
+}
+// an animal: it has a home, and wanders around it
+export function wander(map, id, k, t, every, speed, range) {
+  const { spots, D, next } = map,
+    home = (hs(id, k) * spots.length) | 0,
+    key = home * 10000 + range;
+  let pool = map.near.get(key);
+  if (!pool) {
+    pool = spots.map((_, i) => i).filter((i) => D[home][i] < range);
+    map.near.set(key, pool);
+  }
+  const T = t + hs(id, k + 60) * every,
+    at = (n) => pool[(hs(id * 131 + k, n) * pool.length) | 0],
+    point = (i, n) => [spots[i][0] + (hs(k + id, n) - 0.5) * 22, spots[i][1] + (hs(n, k + id) - 0.5) * 14],
+    m = slot(
+      T,
+      every,
+      speed,
+      (n) => [at(n - 1), n - 1],
+      (n) => [at(n), n],
+      ([a, p], [b, q]) => {
+        const P = [point(a, p)];
+        for (let i = a, g = 0; i !== b && g++ < 30;) {
+          i = next[i][b];
+          if (i < 0) break;
+          if (i !== b) P.push(spots[i]);
+        }
+        P.push(point(b, q));
+        return P;
+      },
+    );
+  return { ...m, spot: at(m.n), dice: (i) => hs(id * 17 + k * 7 + i, m.n) };
+}
+// nobody stands inside somebody else: those too close take half a step aside
+export function apart(L) {
+  for (let q = 0; q < 2; q++)
+    for (let i = 0; i < L.length; i++)
+      for (let j = i + 1; j < L.length; j++) {
+        const a = L[i],
+          b = L[j],
+          R = a.r + b.r,
+          dx = b.x - a.x || 0.01,
+          dy = (b.y - a.y) * 2.2,
+          d = Math.hypot(dx, dy);
+        if (d >= R) continue;
+        if ((a.fixed && b.fixed) || ((a.kid || b.kid) && a.l && a.l === b.l)) continue; // a little one may stay close
+        // those who stand still make room; those who walk pass by, without being thrown from one side to the other
+        const rest = (o) => (o.fixed ? 1 : o.m.s === undefined ? 1 : o.m.w ? 0 : Math.min(1, o.m.s / 3, o.m.left / 3)),
+          c = Math.min(rest(a), rest(b)),
+          soft = Math.min(1, d / (R * 0.6)),
+          f = ((R - d) / (a.fixed || b.fixed ? 1 : 2) / (d || 1)) * (c + (1 - c) * soft * 0.12);
+        if (!a.fixed) {
+          a.x -= dx * f;
+          a.y -= (dy * f) / 2.2;
+        }
+        if (!b.fixed) {
+          b.x += dx * f;
+          b.y += (dy * f) / 2.2;
+        }
+      }
+  return L;
+}
+export { hs as chance };
