@@ -1,71 +1,9 @@
-// The things nobody can explain. They never touch the rules of the world: they are seen, talked about,
-// and sometimes change the life of someone with a name. Own random numbers, like the lives.
+// Visitors. They come only if someone on the islands has looked at the sky for long enough, or has sent something up.
+// They never touch the rules of the world: they are seen, talked about, and sometimes change the life of someone with a name.
+// Own random numbers, like the lives.
 import { rnd } from './shape.js';
 
 const DAY = 24;
-// [title, text, days it lasts, when it makes sense, what is said at the end]
-const WONDERS = {
-  up: [
-    'The waterfall is going up',
-    'Nobody can say where the water goes. The river seems fine with it.',
-    6,
-    (c) => c.geo.fall,
-    ['It came back down', 'All of it, all at once. Everyone got wet.'],
-  ],
-  skyfish: ['Fish, above the trees', 'They took a shortcut. They looked as surprised as everyone else.', 4, (c) => c.fish],
-  trees: [
-    'The trees have moved',
-    'Only a little. Only when nobody looks straight at them.',
-    6,
-    (c) => c.m.tree > 0.4,
-    ['The trees are back', 'Not all in the same place. Nobody is sure enough to say it.'],
-  ],
-  big: [
-    '{s} are enormous today',
-    'They do not seem to know. The others are being polite about it.',
-    5,
-    (c) => c.s,
-    ['{s} are small again', 'They keep trying to step over the hill.'],
-  ],
-  egg: [
-    'There is an egg on the beach',
-    'Nobody here lays eggs that big.',
-    13,
-    () => true,
-    ['The egg is open', 'Empty, and still warm. Whoever it was walked towards the sea.'],
-  ],
-  door: [
-    'A door, standing on the beach',
-    'There is nothing behind it. Someone knocks every morning, from the other side.',
-    16,
-    () => true,
-    ['The door is gone', 'It left a dry rectangle in the sand.'],
-  ],
-  moon: [
-    'There are two moons',
-    'The second one is smaller, and a little late.',
-    10,
-    () => true,
-    ['One moon again', 'Nobody saw which one left.'],
-  ],
-  rain: ['It is raining upwards', 'The sea is getting lighter. The clouds are not happy.', 4, () => true],
-  float: [
-    'The houses are floating',
-    'About as high as a knee. Dinner was served as usual.',
-    4,
-    (c) => c.houses > 1,
-    ['The houses came down', 'Two of them swapped places. Both families like it better.'],
-  ],
-  ride: [
-    'Someone lives on a giant',
-    'A house, a chimney, a small garden. The address keeps changing.',
-    30,
-    (c) => c.p && c.giant,
-    ['The house on the giant has moved', 'To another giant. This one had grown attached.'],
-  ],
-  twice: ['Today happened twice', 'The second time, everyone knew what to say.', 1, (c) => c.p],
-  still: ['They all looked up at once', 'Every single one. Then they went on with what they were doing.', 1, () => true],
-};
 const SHIPS = ['plate', 'teapot', 'umbrella', 'stone'];
 const SHAPES = ['blob', 'tall', 'cube', 'jelly', 'egg'];
 const pick3 = {
@@ -146,45 +84,24 @@ const ENDS = [
   ['They walked into the sea', 'In a line, holding hands. The ship followed, a bit later, looking embarrassed.'],
 ];
 
-export class Strange {
+export class Visits {
   constructor(world, seed) {
     this.w = world;
     this.r = rnd((Math.imul(seed, 3571) + 99991) | 0);
-    this.seen = []; // {k, i, from, to, s}
     this.visitors = [];
     this.tales = [];
     this.next = []; // what is going to happen: {n, f, ...}
-    this.last = 0;
     this.lastVisit = -999;
-    this.moon = 0; // 0 nothing, 1 closer, 2 cracked, 3 hatched
-    this.used = [];
     this.told = [];
   }
   pick(a) {
     return a[(this.r() * a.length) | 0];
   }
   tell(i, t, x, who, extra) {
-    this.tales.push({ n: this.w.n, k: 'strange', t, x, i, ...(who ? { who } : {}), ...extra });
-  }
-  // what is strange about this island at hour n
-  on(k, n) {
-    return this.seen.filter((s) => s.i === k && s.from <= n && s.to > n);
+    this.tales.push({ n: this.w.n, k: 'visit', t, x, i, ...(who ? { who } : {}), ...extra });
   }
   here(k, n) {
     return this.visitors.filter((v) => v.i === k && v.from <= n && v.to + 8 > n);
-  }
-  look(i) {
-    const m = i.m,
-      land = m.L.filter((l) => l.g.land > 0.5 && l.g.size < 0.4 && l.pop > 3 && l.id !== m.people?.lineage);
-    return {
-      m,
-      geo: i.geo,
-      p: m.people,
-      fish: m.L.some((l) => l.g.land < 0.5 && l.pop > 5),
-      giant: m.L.some((l) => l.g.land > 0.5 && l.g.size > 0.55 && l.pop > 3),
-      s: land.length ? this.pick(land) : null,
-      houses: m.B.filter((b) => b.k === 'house' && !b.r).length,
-    };
   }
   someone(i) {
     const a = i.lives.cast().filter((p) => p.kind === 'folk' && (this.w.n - p.born) / DAY > 13);
@@ -199,67 +116,13 @@ export class Strange {
     this.next = this.next.filter((e) => e.n > w.n);
     if (w.n % 6 || w.n < 8 * DAY) return;
     const r = () => this.r(),
-      known = w.I.filter((i) => (i.seen >= 0 && w.n - i.seen > 3 * DAY) || i.k === 0),
-      now = this.seen.filter((s) => s.to > w.n);
-    if (now.length < 2 && w.n - this.last > 4 * DAY && r() < 0.25 * 0.16) this.wonder(this.pick(known), now);
+      known = w.I.filter((i) => (i.seen >= 0 && w.n - i.seen > 3 * DAY) || i.k === 0);
     if (w.n - this.lastVisit > 24 * DAY && !this.next.some((e) => e.f === 'arrive' || e.f === 'again')) {
       const up = known.find((i) => i.m.people?.knows.rocket && w.n - i.m.people.knows.rocket > 10 * DAY),
         eyes = up || known.find((i) => i.m.people?.knows.stars && w.n - i.m.people.knows.stars > 9 * DAY);
       if (eyes && r() < 0.25 * (up ? 0.14 : 0.05)) this.signal(eyes, up);
     }
-    if (!this.moon && this.visitors.length && w.n > 110 * DAY && r() < 0.25 * 0.02) {
-      this.moon = 1;
-      this.seen.push({ k: 'egghatch', i: 0, from: w.n, to: w.n + 400 * DAY, at: [w.n, 0, 0] });
-      this.tell(0, 'The moon is closer tonight', 'You can see that it is breathing.');
-      this.after(7 + r() * 5, 'crack', {});
-    }
   }
-  wonder(i, now) {
-    const c = this.look(i),
-      can = Object.keys(WONDERS).filter(
-        (k) => WONDERS[k][3](c) && !this.used.slice(-6).includes(k) && !now.some((s) => s.k === k),
-      );
-    if (!can.length) return;
-    const k = this.pick(can),
-      [t, x, d, , end] = WONDERS[k],
-      name = (s) => s.replace('{s}', c.s ? 'The ' + c.s.name : ''),
-      to = this.w.n + Math.round(d * (0.8 + this.r() * 0.5) * DAY);
-    this.last = this.w.n;
-    this.used.push(k);
-    this.seen.push({ k, i: i.k, from: this.w.n, to, ...(k === 'big' ? { s: c.s.id } : {}), h: this.r() });
-    const p = this.someone(i);
-    if (p)
-      i.lives.note(
-        p,
-        this.pick([
-          'Saw it first, and was not believed until lunch.',
-          'Has decided not to have an opinion about it.',
-          'Went to have a closer look. Came back with a different hat.',
-          'Says it used to happen all the time.',
-        ]),
-      );
-    this.tell(i.k, name(t), x, p?.id);
-    if (end) this.next.push({ n: to, f: 'over', i: i.k, t: name(end[0]), x: end[1] });
-  }
-  over(e) {
-    this.tell(e.i, e.t, e.x);
-  }
-  crack() {
-    this.moon = 2;
-    this.seen.find((s) => s.k === 'egghatch').at[1] = this.w.n;
-    this.tell(0, 'The moon has a crack', 'Something tapped, three times, from the inside.');
-    this.after(6 + this.r() * 5, 'hatch', {});
-  }
-  hatch() {
-    this.moon = 3;
-    this.seen.find((s) => s.k === 'egghatch').at[2] = this.w.n;
-    this.tell(
-      0,
-      'The moon hatched',
-      'It was an egg, all along. What came out is very large, very polite, and has already laid a new one.',
-    );
-  }
-  // ---------- visitors ----------
   signal(i, up) {
     const P = i.m.people.name;
     this.lastVisit = this.w.n;

@@ -1373,163 +1373,6 @@ function swim(geo, l, u, h) {
   }
   g.globalAlpha = 1;
 }
-// ---------- things nobody can explain ----------
-const onTop = (s) => {
-  const n = lights.length;
-  g.save();
-  g.translate(-s * 0.1, -s * 1.28);
-  house({ x: 0, y: 0, s: s / 72, v: 1, b: 3 }, 1, 0, false, 5);
-  g.restore();
-  lights.length = n; // the lamps would end up somewhere else
-};
-const beach = (geo, i, m = 0.9) => [680 + (geo.P[i][0] - 680) * m, 500 + (geo.P[i][1] - 500) * m];
-function egg(geo, s, now) {
-  const [x, y] = beach(geo, 47),
-    left = (s.to - now) / (s.to - s.from),
-    z = out(cl((now - s.from) / 6));
-  return [
-    y,
-    () => {
-      const r = Math.sin(tk * 5) * 0.05 * (left < 0.4 ? 1 : Math.sin(tk * 0.5) > 0.9 ? 1 : 0);
-      sh(x, y, 40 * z, 12 * z);
-      g.save();
-      g.translate(x, y);
-      g.rotate(r);
-      g.scale(z, z);
-      g.fillStyle = '#f7ecd9';
-      g.beginPath();
-      g.moveTo(0, 4);
-      g.bezierCurveTo(-52, 4, -40, -96, 0, -98);
-      g.bezierCurveTo(40, -96, 52, 4, 0, 4);
-      g.fill();
-      for (const [a, b, c] of [
-        [-14, -30, 8],
-        [12, -52, 10],
-        [-6, -74, 6],
-        [18, -20, 6],
-      ])
-        el(a, b, c, c * 0.8, '#a9b8dc');
-      if (left < 0.35) ln('#8b7a68', 2.6, [-20, -60], [-8, -52], [-12, -42], [4, -36], [0, -24]);
-      g.restore();
-    },
-  ];
-}
-function door(geo, a) {
-  const [x, y] = beach(geo, 26);
-  return [
-    y,
-    () => {
-      g.globalAlpha = a;
-      sh(x, y, 30, 8);
-      rr(x - 25, y - 92, 50, 92, [25, 25, 2, 2], C.wood2);
-      rr(x - 19, y - 85, 38, 85, [19, 19, 0, 0], '#c9705a');
-      el(x + 11, y - 40, 3.4, 3.4, '#f6d27a');
-      const k = Math.sin(tk * 0.4) > 0.75;
-      if (k) {
-        pg('#fff3c4', [x - 19, y], [x - 19, y - 80], [x - 14, y - 84], [x - 14, y]);
-        bubble(x + 34, y - 92, '?', a);
-      }
-      lamp(x, y - 45, 70);
-      g.globalAlpha = 1;
-    },
-  ];
-}
-const moon = (x, y, r, a = 1) => {
-  g.globalAlpha = a * 0.28;
-  el(x, y, r * 1.5, r * 1.5, '#fff6d8');
-  g.globalAlpha = a;
-  el(x, y, r, r, '#f8edcf');
-  for (const [p, q, c] of [
-    [-0.3, -0.2, 0.22],
-    [0.35, 0.15, 0.16],
-    [-0.05, 0.45, 0.13],
-  ])
-    el(x + p * r, y + q * r, c * r, c * r * 0.9, '#e9d9b0');
-  g.globalAlpha = 1;
-  lamp(x, y, r * 3);
-};
-function above(w, geo, is, soft, now) {
-  const S = geo.s,
-    two = is('moon'),
-    hat = is('egghatch');
-  if (two) {
-    const a = soft(two);
-    moon(680 + 540 * S, 110, 44, a);
-    moon(680 + 640 * S, 178 + Math.sin(tk * 0.3) * 8, 25, a);
-  }
-  if (hat) {
-    const [near, crack, open] = hat.at,
-      past = (n) => n && n <= now,
-      x = 680 - 600 * S,
-      y = 70;
-    if (!past(open)) {
-      const r = 46 + 26 * ease((now - near) / 48) + Math.sin(tk * 0.9) * 1.6;
-      moon(x, y, r, ease((now - near) / 8));
-      if (past(crack))
-        ln(
-          '#7d6a58',
-          3,
-          [x - r * 0.5, y - r * 0.6],
-          [x - r * 0.15, y - r * 0.2],
-          [x - r * 0.35, y + r * 0.1],
-          [x + r * 0.1, y + r * 0.35],
-          [x, y + r * 0.8],
-        );
-    } else {
-      moon(x, y, 24);
-      const a = tk * 0.05,
-        X = 680 + Math.cos(a) * 620 * S,
-        Y = 330 + Math.sin(a) * 300 * S,
-        d = -Math.sin(a) > 0 ? 1 : -1,
-        f = Math.sin(tk * 1.4) * 26;
-      g.globalAlpha = 0.14;
-      el(X, Y + 170, 80, 20, '#4b4a6b');
-      g.globalAlpha = 1;
-      g.save();
-      g.translate(X, Y);
-      g.scale(d, 1);
-      pg('#e9d9b0', [-70, 6], [-112, -14], [-108, 18]);
-      el(0, 0, 78, 34, '#f8edcf');
-      el(8, 12, 54, 18, '#fffaf0');
-      el(70, -22, 26, 23, '#f8edcf');
-      pg('#f0b44c', [93, -26], [116, -18], [93, -12]);
-      el(76, -28, 3.4, 4.4, C.ink);
-      pg('#e9d9b0', [-22, -10], [26, -10], [-20, -70 - f]);
-      g.restore();
-    }
-  }
-  const sky = is('skyfish');
-  if (sky) {
-    const l = w.L.find((o) => o.g.land < 0.5);
-    if (l)
-      for (let i = 0; i < 9; i++) {
-        const v = (tk * 0.018 + i * 0.075 + hs(i, 4) * 0.03) % 1.15,
-          x = 680 + (v - 0.56) * 1250 * S,
-          y = 250 + hs(i, 2) * 200 + Math.sin(tk * 0.9 + i) * 14,
-          s = 27 + l.g.size * 24;
-        g.globalAlpha = 0.13 * soft(sky);
-        el(x, y + 190, s, s * 0.3, '#4b4a6b');
-        g.globalAlpha = soft(sky);
-        g.save();
-        g.translate(x, y);
-        g.rotate(Math.sin(tk * 0.9 + i + 1) * 0.12);
-        fish(g, l.g, s, tk * 5 + i);
-        g.restore();
-        crowd.push({ id: l.id, x: OX + x * Z, y: OY + y * Z, h: s * Z });
-      }
-    g.globalAlpha = 1;
-  }
-  const rain = is('rain');
-  if (rain)
-    for (let i = 0; i < 80; i++) {
-      const v = (tk * (0.16 + hs(i, 3) * 0.1) + hs(i, 1)) % 1,
-        x = 680 + (hs(i, 2) - 0.5) * 1300 * S,
-        y = 900 - v * 820;
-      g.globalAlpha = soft(rain) * Math.sin(v * Math.PI) * 0.8;
-      ln('#f1fbf4', 3, [x, y], [x, y + 15]);
-    }
-  g.globalAlpha = 1;
-}
 // ---------- visitors ----------
 export function alien(ctx, v, s, ph, walk) {
   g = ctx;
@@ -1760,14 +1603,7 @@ export function beginFrame(night, time) {
   spots = [];
   crowd = [];
 }
-export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], guests = []) {
-  const is = (k) => odd.find((s) => s.k === k),
-    soft = (s) => (s ? ease((now - s.from) / 8) * ease((s.to - now) / 8) : 0), // comes and goes in a few hours
-    up = !!is('up'),
-    walking = soft(is('trees')),
-    lift = soft(is('float')),
-    big = is('big'),
-    ride = is('ride');
+export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = []) {
   OX = ox;
   OY = oy;
   Z = z;
@@ -1787,18 +1623,12 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], gue
   if (geo.fall) {
     const [x, y0, y1] = geo.fall;
     for (let i = 0; i < 4; i++) {
-      const u = up ? 1 - ((tk * 0.5 + i / 4) % 1) : (tk * 0.5 + i / 4) % 1;
+      const u = (tk * 0.5 + i / 4) % 1;
       g.globalAlpha = 0.7 * (1 - u);
       ln('#f1fbf4', 4, [x - 15 + i * 9, y0 + 2 + u * 66], [x - 16 + i * 9, y0 + 16 + u * 66]);
     }
     g.globalAlpha = 0.8;
     for (let i = 0; i < 5; i++) el(x - 19 + i * 10, y1 + 2 + Math.sin(tk * 4 + i) * 2, 8, 5, '#eef8f0');
-    if (up)
-      for (let i = 0; i < 9; i++) {
-        const u = (tk * 0.22 + i / 9) % 1;
-        g.globalAlpha = (1 - u) * 0.9;
-        el(x + Math.sin(i * 2.3 + tk * 0.4) * (8 + u * 34), y0 - 12 - u * 150, 5 - u * 2, 6.5 - u * 2, '#dff2f0');
-      }
     g.globalAlpha = 1;
   }
   const O = [],
@@ -1858,9 +1688,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], gue
   for (const b of w.B) if (b.k === 'field' && !b.r) B.field(b, (now - b.b) / b.d);
   if (act.some((b) => b.k === 'crossing')) drawBridge(prog(act.find((b) => b.k === 'crossing')), ...geo.br);
   if (dk) dock(prog(dk), ...geo.dock);
-  TR.forEach(([x0, y0, r, v], i) => {
-    const x = x0 + Math.sin(tk * 0.09 + i * 1.7) * 34 * walking,
-      y = y0 + Math.cos(tk * 0.07 + i) * 10 * walking - Math.abs(Math.sin(tk * 1.6 + i)) * 5 * walking;
+  TR.forEach(([x, y, r, v], i) => {
     const th = hs(i, 77);
     const t = (w.tree * 1.04 - th * 0.97) * 7,
       f = (w.fern * 1.05 - hs(i, 5)) * 5;
@@ -1885,11 +1713,6 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], gue
     const t = prog(b);
     if (b.k === 'house')
       A(b.y, () => {
-        g.save();
-        if (lift) {
-          sh(b.x, b.y + 4, 58, 15);
-          g.translate(0, -lift * (34 + Math.sin(tk * 0.8 + b.x) * 8));
-        }
         house(
           b,
           t,
@@ -1897,7 +1720,6 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], gue
           w.peoples.find((p) => p.lineage === b.p)?.knows.masonry,
           (now - b.b) / DAY,
         );
-        g.restore();
       });
     else A(b.y, () => B[b.k](b, t));
   }
@@ -1931,11 +1753,10 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], gue
           Math.min(bg_ ? 3.2 : 6, Math.sqrt(l.pop) * (bg_ ? 0.8 : 0.95)) *
           (P ? cl(1 - act.length * (bg_ ? 0.07 : 0.035), bg_ ? 0 : 0.25, 1) : 1),
         n = Math.max(who ? 1 : 0, few),
-        s0 = 11 + q.size * (bg_ ? 46 : 26),
+        s = 11 + q.size * (bg_ ? 46 : 26),
         up = q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5;
       for (let k = 0; k < n; k++) {
-        const s = big && big.s === l.id && !k ? s0 * (1 + soft(big) * 2.6) : s0,
-          i = (hs(l.id, k) * SP.length) | 0,
+        const i = (hs(l.id, k) * SP.length) | 0,
           j = NE[i][(hs(l.id, k + 30) * 4) | 0],
           m = pace(SP[i], SP[j ?? 0] || SP[i], hs(l.id, k + 60) * 40, (bg_ ? 0.012 : 0.024) + hs(l.id, k + 7) * 0.012, 30);
         if (act.some((b) => b.k !== 'crossing' && Math.abs(b.x - m.x) < 46 && Math.abs(b.y - m.y) < 20)) m.y += 34;
@@ -1948,9 +1769,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], gue
           g.translate(m.x, m.y - (m.w && !bg_ ? Math.abs(Math.sin(tk * 7 + k)) * 3 : 0));
           g.scale(m.d * z, z);
           up ? folk(g, q, s * 1.1, tk * 7 + k, m.w) : beast(g, q, s, tk * (bg_ ? 2.6 : 7) + k, m.w);
-          if (ride && bg_ && !k) onTop(s);
           g.restore();
-          if (is('still') && k < 2) bubble(m.x, m.y - s * (up ? 2.5 : 2) - 14, '!');
         });
       }
     }
@@ -2024,13 +1843,6 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], gue
           g.save();
           g.translate(m.x, m.y - hop);
           g.scale(m.d * z, z);
-          if (is('twice')) {
-            g.globalAlpha = 0.32;
-            g.translate(-s * 0.9, -4);
-            folk(g, q, s, tk * 8 + k + 1, m.w, {});
-            g.translate(s * 0.9, 4);
-            g.globalAlpha = 1;
-          }
           folk(g, q, s, tk * 8 + k, m.w, {
             j,
             sc: P.knows.tent && !child ? SC[(r(12) * 5) | 0] : 0,
@@ -2045,8 +1857,6 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], gue
   }
   scenes(A, w, geo, P, act, SP);
   for (const v of guests) welcomeGuests(A, v, w, geo, P, SP, now);
-  if (is('egg')) A(...egg(geo, is('egg'), now));
-  if (is('door')) A(...door(geo, soft(is('door'))));
   O.sort((a, b) => a[0] - b[0]);
   for (const o of O) o[1]();
   if (P && P.knows.boats && dk && prog(dk) >= 1) {
@@ -2071,7 +1881,6 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], odd = [], gue
     g.globalAlpha = 1;
     lamp(HX, HY - 2, 160);
   }
-  above(w, geo, is, soft, now);
   if (snow > 0.12) {
     g.fillStyle = '#fff';
     for (let i = 0; i < 70; i++) {

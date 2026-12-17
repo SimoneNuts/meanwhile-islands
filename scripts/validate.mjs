@@ -5,7 +5,7 @@ import { SEED } from '../src/config.js';
 import { files, fileName, nowHour, raw } from './pages.mjs';
 
 const GENES = ['size', 'land', 'diet', 'brain', 'hand', 'soc', 'fur', 'neck', 'tail', 'ears', 'armor', 'hue', 'pat'];
-const SHAPES = ['whale', 'stones', 'lights', 'ring', 'lanterns', 'fog'];
+const SHAPES = ['whale', 'lights', 'lanterns', 'fog'];
 const THINGS = ['tower', 'wheel', 'bell', 'dome', 'machine', 'fountain', 'staircase', 'arch', 'organ', 'mirror', 'garden', 'well', 'loom', 'nest', 'beacon'];
 const EXTRA = { phenomenon: ['shape', 'color', 'days'], creature: ['name', 'genes'], invention: ['look'], custom: [] };
 const LOOK = { floors: [1, 3], top: [0, 5], extra: [0, 5], width: [0.7, 1.2], hue: [0, 1] };

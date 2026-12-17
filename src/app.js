@@ -191,28 +191,7 @@ function drawPhenomenon(f, i, n) {
     c = f.color,
     s = i.geo.s;
   g.globalAlpha = u;
-  if (f.shape === 'stones')
-    for (let k = 0; k < 3; k++) {
-      const b = i.geo.br || [600, 560],
-        x = b[0] + [-30, 22, 70][k],
-        y = b[1] + [95, 130, 82][k] - 58 - Math.sin(t * 0.7 + k * 2) * 7,
-        r = [15, 11, 13][k];
-      g.globalAlpha = u * 0.18;
-      g.fillStyle = '#4b4a6b';
-      g.beginPath();
-      g.ellipse(x, y + 66, r * 1.1, r * 0.35, 0, 0, T);
-      g.fill();
-      g.globalAlpha = u;
-      g.fillStyle = '#a59c90';
-      g.beginPath();
-      g.ellipse(x, y, r * 1.35, r, 0.2, 0, T);
-      g.fill();
-      g.fillStyle = c;
-      g.beginPath();
-      g.ellipse(x - 3, y - 3, r, r * 0.65, 0.2, 0, T);
-      g.fill();
-    }
-  else if (f.shape === 'lights')
+  if (f.shape === 'lights')
     for (let k = 0; k < 3; k++) {
       g.globalAlpha = u * (0.12 + 0.3 * N);
       g.strokeStyle = c;
@@ -226,14 +205,7 @@ function drawPhenomenon(f, i, n) {
       }
       g.stroke();
     }
-  else if (f.shape === 'ring') {
-    g.strokeStyle = c;
-    g.lineWidth = 12;
-    g.globalAlpha = u * 0.7;
-    g.beginPath();
-    g.ellipse(680, 500, 650 * s + Math.sin(t * 0.4) * 14, 395 * s + Math.sin(t * 0.4) * 9, 0, 0, T);
-    g.stroke();
-  } else if (f.shape === 'lanterns')
+  else if (f.shape === 'lanterns')
     for (let k = 0; k < 16; k++) {
       const x = 230 + hs(k, 3) * 900,
         q = (t * 0.012 + hs(k, 4)) % 1;
@@ -412,7 +384,7 @@ function paint(n) {
       ) {
         g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
         beginFrame(N, t);
-        drawIsland(g, v, i.geo, n, x, y, z, i.lives.cast(n), w.strange.on(i.k, n), w.strange.here(i.k, n));
+        drawIsland(g, v, i.geo, n, x, y, z, i.lives.cast(n), w.visits.here(i.k, n));
         L.push(...takeLights());
         spots.push(...takeSpots());
         crowd.push(...takeCrowd().map((q) => ({ ...q, i })));
@@ -430,7 +402,7 @@ function paint(n) {
           q.clearRect(0, 0, 720, 560);
           q.setTransform(0.5, 0, 0, 0.5, 20, 40);
           beginFrame(N, t);
-          drawIsland(q, v, i.geo, n, 0, 0, 1, i.lives.cast(n), w.strange.on(i.k, n), w.strange.here(i.k, n));
+          drawIsland(q, v, i.geo, n, 0, 0, 1, i.lives.cast(n), w.visits.here(i.k, n));
           p.l = takeLights();
           p.t = 1;
         }
@@ -622,7 +594,7 @@ const KIND_COLOR = {
   custom: '#d8c3e6',
   mystery: '#a78bd0',
   life: '#e58fa2',
-  strange: '#6d84d1',
+  visit: '#6d84d1',
 };
 let E = [];
 const events = () => {
@@ -645,8 +617,8 @@ const nearest = (n) => {
 function statusLine(i, n) {
   const m = i.m,
     b = m.B.find((b) => !b.r && n < b.b + b.d && n >= b.b);
-  const guest = w.strange.here(i.k, n).find((v) => v.to > n),
-    odd = w.strange.tales.filter((e) => e.i === i.k && e.n <= n && n - e.n < 2 * DAY).pop();
+  const guest = w.visits.here(i.k, n).find((v) => v.to > n),
+    odd = w.visits.tales.filter((e) => e.i === i.k && e.n <= n && n - e.n < 2 * DAY).pop();
   if (odd) return odd.t + '.';
   if (guest) return `The ${guest.name} are here.`;
   if (b)
@@ -1059,7 +1031,7 @@ function renderList() {
           goTo(+b.dataset.n + (b.dataset.v ? 9 : 4)); // visitors need a moment to land
           flyToIsland(w.I[+b.dataset.i]);
           const p = +b.dataset.w && w.I[+b.dataset.i].lives.get(+b.dataset.w);
-          const v = +b.dataset.v && w.strange.visitors[+b.dataset.v - 1];
+          const v = +b.dataset.v && w.visits.visitors[+b.dataset.v - 1];
           p ? read(p) : v ? meet(w.I[v.i], v) : closeStory();
           cv.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
         }),
@@ -1114,9 +1086,7 @@ try {
 const fresh = E.filter(
   (e) =>
     e.n > lastSeen &&
-    ['discovery', 'invention', 'people', 'voyage', 'mystery', 'meteor', 'end', 'meeting', 'relic', 'leap', 'strange'].includes(
-      e.k,
-    ),
+    ['discovery', 'invention', 'people', 'voyage', 'mystery', 'meteor', 'end', 'meeting', 'relic', 'leap', 'visit'].includes(e.k),
 );
 const markSeen = () => {
   try {
