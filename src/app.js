@@ -19,6 +19,7 @@ import {
 import { SEED } from './config.js';
 import { hoursNow as worldNow, paceNow } from './time.js';
 import { guide, place } from './guide.js';
+import { aimOf } from './visits.js';
 import CR from './chronicle.js';
 const $ = (i) => document.getElementById(i),
   cv = $('world'),
@@ -384,7 +385,7 @@ function paint(n) {
       ) {
         g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
         beginFrame(N, t);
-        drawIsland(g, v, i.geo, n, x, y, z, i.lives.cast(n), w.visits.here(i.k, n));
+        drawIsland(g, v, i.geo, n, x, y, z, i.lives.cast(n), w.visits.here(i.k, n), w.visits.station(i.k, n));
         L.push(...takeLights());
         spots.push(...takeSpots());
         crowd.push(...takeCrowd().map((q) => ({ ...q, i })));
@@ -402,7 +403,7 @@ function paint(n) {
           q.clearRect(0, 0, 720, 560);
           q.setTransform(0.5, 0, 0, 0.5, 20, 40);
           beginFrame(N, t);
-          drawIsland(q, v, i.geo, n, 0, 0, 1, i.lives.cast(n), w.visits.here(i.k, n));
+          drawIsland(q, v, i.geo, n, 0, 0, 1, i.lives.cast(n), w.visits.here(i.k, n), w.visits.station(i.k, n));
           p.l = takeLights();
           p.t = 1;
         }
@@ -791,7 +792,7 @@ function meet(i, v) {
 }
 function guestPage() {
   const v = species.v,
-    key = [v.id, v.log.length, v.to].join();
+    key = [v.id, v.log.length, v.to, v.rel].join();
   if (key === drawnStory) return;
   drawnStory = key;
   const c = document.createElement('canvas');
@@ -803,20 +804,22 @@ function guestPage() {
   $('story').classList.remove('creature');
   $('story-face').replaceChildren(c);
   $('story-name').textContent = v.name;
-  $('story-what').textContent = v.human ? 'Visitors, from a place with too much light' : 'Visitors, from very far away';
+  $('story-what').textContent = `${aimOf(v)[0]}, from ${v.home}`;
   $('story-age').textContent =
     v.to < w.n
       ? `Here from day ${dayOf(v.from)} to day ${dayOf(v.to)}`
       : v.stay
         ? `Two of them stayed. Here since day ${dayOf(v.from)}`
         : `Here since day ${dayOf(v.from)}`;
-  $('story-trait').textContent = v.manner;
+  $('story-trait').textContent = v.nature;
   $('story-want').hidden = false;
-  $('story-want').textContent = v.say;
+  $('story-want').textContent = `They came ${aimOf(v)[1]}.`.replace('came they have', 'came, but they have');
   $('story-kin').innerHTML = `<dl>${[
-    ['Pay', v.pay],
-    ['Love', v.like],
-    ['Afraid of', v.fear],
+    [
+      'With the locals',
+      v.ally ? 'allies' : v.war ? (v.to > w.n ? 'at war' : 'enemies') : v.rel > 0 ? 'friendly' : v.rel < 0 ? 'tense' : 'careful',
+    ],
+    ['Brought', v.gifts.join(', ') || 'nothing, so far'],
   ]
     .map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`)
     .join('')}</dl>`;

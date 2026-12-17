@@ -1456,67 +1456,134 @@ export function alien(ctx, v, s, ph, walk) {
   g.restore();
   return s * 2.7;
 }
+// four ways to cross the dark; `up` is 0 on the ground and 1 in the sky
 function vessel(v, x, y, up) {
-  const c = COL[((v.hue * 10 + 4) % 10) | 0],
-    d = mx(c, '#4b4a6b', 0.2),
-    l = mx(c, '#ffffff', 0.45),
-    bob = Math.sin(tk * 0.7) * 6;
-  g.globalAlpha = 0.16 * (1 - up);
-  el(x + 10, y + 120, 84, 24, '#4b4a6b');
-  g.globalAlpha = 1 - up * 0.6;
-  y += bob - up * 620;
-  if (up < 0.5 && v.shape !== 'human') {
-    g.globalAlpha *= 0.3;
-    pg('#fff3c4', [x - 20, y + 16], [x + 20, y + 16], [x + 52, y + 122], [x - 52, y + 122]);
-    g.globalAlpha /= 0.3;
+  const hull = mx('#c9d0d6', COL[(v.hue * 10) | 0], 0.28),
+    d = mx(hull, '#3f4459', 0.38),
+    l = mx(hull, '#ffffff', 0.5),
+    glass = N > 0.3 ? '#ffe9a6' : '#86b7c6',
+    hover = up > 0 ? Math.sin(tk * 0.9) * 3 : 0,
+    legs = (a) => {
+      if (up > 0.15) return;
+      for (const [p, q] of a) {
+        ln(d, 6, [x + p, y - 18], [x + q, y + 26]);
+        el(x + q, y + 27, 10, 4, d);
+      }
+    };
+  g.globalAlpha = 0.18 * (1 - up);
+  el(x + 8, y + 30, 120, 24, '#4b4a6b');
+  g.globalAlpha = 1 - up * 0.5;
+  y += hover - up * 640;
+  if (up > 0.02) {
+    const o = g.globalAlpha;
+    for (let i = 0; i < 3; i++) {
+      g.globalAlpha = o * (0.5 - i * 0.14);
+      const k = 1 + Math.sin(tk * 21 + i) * 0.12;
+      pg(i ? '#f6d27a' : '#fff6da', [x - 24 + i * 5, y + 8], [x + 24 - i * 5, y + 8], [x, y + (64 + i * 30) * k]);
+    }
+    g.globalAlpha = o;
   }
-  if (v.ship === 'teapot') {
-    ln(d, 13, [x + 60, y - 12], [x + 96, y - 26], [x + 90, y + 14], [x + 58, y + 16]);
-    pg(c, [x - 56, y + 14], [x - 108, y - 36], [x - 94, y - 42], [x - 50, y - 16]);
-    el(x, y, 72, 46, c);
-    el(x - 8, y - 12, 50, 24, l);
-    el(x, y - 42, 34, 10, d);
-    el(x, y - 54, 8, 8, '#f6d27a');
-  } else if (v.ship === 'umbrella') {
-    ln(C.wood2, 6, [x, y - 60], [x, y + 46]);
-    g.fillStyle = c;
+  if (v.ship === 'long') {
+    legs([
+      [-74, -90],
+      [60, 78],
+    ]);
+    pg(d, [x - 96, y - 20], [x - 138, y - 62], [x - 104, y - 62], [x - 52, y - 34]);
+    el(x, y - 18, 122, 27, hull);
+    el(x - 6, y - 27, 98, 13, l);
+    el(x + 88, y - 23, 22, 11, glass);
+    for (let i = 0; i < 6; i++) el(x - 66 + i * 22, y - 15, 4.5, 4.5, glass);
+    ln(d, 3, [x - 112, y - 10], [x + 104, y - 10]);
+  } else if (v.ship === 'ring') {
+    legs([
+      [-60, -74],
+      [60, 74],
+    ]);
+    g.strokeStyle = d;
+    g.lineWidth = 24;
     g.beginPath();
-    g.arc(x, y - 6, 92, Math.PI, 0);
-    g.fill();
-    for (let i = -1; i <= 1; i++) el(x + i * 61, y - 6, 31, 13, i ? d : l);
-    el(x, y - 100, 6, 8, d);
-  } else if (v.ship === 'stone') {
-    el(x, y, 96, 42, '#a59c90');
-    el(x - 12, y - 8, 78, 28, '#cfc8bb');
+    g.ellipse(x, y - 24, 98, 34, 0, 0, T);
+    g.stroke();
+    g.strokeStyle = hull;
+    g.lineWidth = 17;
+    g.beginPath();
+    g.ellipse(x, y - 28, 98, 34, 0, 0, T);
+    g.stroke();
+    ln(d, 9, [x - 92, y - 28], [x + 92, y - 28]);
+    el(x, y - 32, 36, 31, hull);
+    el(x - 4, y - 41, 25, 17, l);
+    el(x, y - 33, 13, 9, glass);
+  } else if (v.ship === 'pod') {
+    legs([
+      [-34, -58],
+      [0, 4],
+      [34, 58],
+    ]);
+    pg(hull, [x - 52, y - 6], [x + 52, y - 6], [x + 26, y - 92], [x - 26, y - 92]);
+    pg(d, [x + 14, y - 6], [x + 52, y - 6], [x + 26, y - 92], [x + 8, y - 92]);
+    el(x, y - 92, 26, 12, l);
+    el(x - 8, y - 60, 12, 14, glass);
+    rr(x - 50, y - 14, 100, 10, 5, d);
+    ln(d, 3, [x, y - 102], [x, y - 124]);
+    el(x, y - 126, 3.5, 3.5, Math.sin(tk * 3) > 0 ? '#e5736b' : d);
   } else {
-    g.fillStyle = l;
+    legs([
+      [-58, -76],
+      [58, 76],
+    ]);
+    el(x, y - 18, 116, 25, d);
+    el(x, y - 25, 112, 22, hull);
+    g.fillStyle = glass;
     g.beginPath();
-    g.arc(x, y - 8, 42, Math.PI, 0);
+    g.ellipse(x, y - 36, 40, 32, 0, Math.PI, 0);
     g.fill();
-    el(x, y, 96, 24, d);
-    el(x, y - 6, 92, 20, c);
+    el(x - 12, y - 52, 10, 6, '#ffffff99');
+    for (let i = 0; i < 7; i++) el(x - 84 + i * 28, y - 17 + Math.abs(i - 3) * -1.6, 4.5, 3.5, glass);
   }
-  for (let i = 0; i < 5; i++)
-    el(x - 60 + i * 30, y + 6 + (i % 4 ? 5 : 0), 5, 5, Math.sin(tk * 3 + i) > 0 ? '#ffe08f' : '#fff6e2');
+  const warn = v.war && v.to > 1e8;
+  if (up < 0.15 && !warn) pg('#8d949d', [x - 10, y - 6], [x + 14, y - 6], [x + 34, y + 30], [x + 4, y + 30]);
+  if (warn && Math.sin(tk * 6) > 0) el(x, y - 70, 8, 8, '#e5736b');
   g.globalAlpha = 1;
-  lamp(x, y, 150);
+  lamp(x, y - 24, 150);
+}
+// their own station, crossing the sky once every minute and a half
+function orbiter(geo) {
+  const u = (tk / 90) % 1,
+    x = 680 + (u * 2 - 1) * 900 * geo.s,
+    y = 120 + Math.sin(u * Math.PI) * -70;
+  g.save();
+  g.translate(x, y);
+  g.rotate(-0.12 + u * 0.24);
+  for (const k of [-1, 1]) {
+    rr(k * 30 - 17, -9, 34, 18, 3, '#4f6f96');
+    ln('#8fb1d0', 1.6, [k * 30 - 17, 0], [k * 30 + 17, 0]);
+    ln('#8fb1d0', 1.6, [k * 30, -9], [k * 30, 9]);
+  }
+  ln('#aeb6bd', 4, [-16, 0], [16, 0]);
+  rr(-9, -15, 18, 30, 8, '#eef1f2');
+  el(0, -4, 4, 4, N > 0.3 ? '#ffe9a6' : '#86b7c6');
+  g.restore();
+  lamp(x, y, 60);
 }
 function welcomeGuests(A, v, w, geo, P, SP, now) {
   const gone = v.to < now,
     up = gone ? ease((now - v.to) / 8) : 1 - ease((now - v.from) / 8),
     n = v.stay && v.stay <= now ? 2 : v.count,
     home = P ? [P.x, P.y] : SP[(v.hue * SP.length) | 0] || [680, 500];
-  if (!v.stay || v.stay > now) A(2000, () => vessel(v, 680 - 470 * geo.s, 300, up));
+  // the ship stands on the shore; if some of them stay, only their shelter is left
+  const X = 680 - 480 * geo.s,
+    Y = 470;
+  if (!v.stay || v.stay > now) A(up > 0.05 ? 2000 : Y + 30, () => vessel(v, X, Y, up));
   else
-    A(home[1] + 70, () => {
-      const x = home[0] - 96,
-        y = home[1] + 70;
-      sh(x, y, 40, 11);
-      ln(C.wood2, 5, [x, y], [x, y - 92]);
-      g.fillStyle = COL[(v.hue * 10) | 0];
+    A(Y + 20, () => {
+      sh(X, Y + 12, 60, 15);
+      g.fillStyle = mx('#c9d0d6', COL[(v.hue * 10) | 0], 0.28);
       g.beginPath();
-      g.arc(x, y - 74, 46, Math.PI, 0);
+      g.ellipse(X, Y + 12, 52, 50, 0, Math.PI, 0);
       g.fill();
+      rr(X - 11, Y - 16, 22, 28, [11, 11, 0, 0], '#4a4768');
+      el(X + 26, Y - 12, 7, 7, N > 0.3 ? '#ffe9a6' : '#86b7c6');
+      lamp(X, Y - 8, 70);
     });
   if (up > 0.3) return;
   const open = ([x, y]) =>
@@ -1546,7 +1613,7 @@ function welcomeGuests(A, v, w, geo, P, SP, now) {
       g.restore();
       crowd.push({ v, x: OX + m.x * Z, y: OY + m.y * Z, h: h * Z });
       const talk = (tk / 9 + r(9) * 4) % 4;
-      if (talk < 0.5) bubble(m.x, m.y - h - 12, ['?', '!', '♪', '%', 'heart'][((r(10) * 5 + Math.floor(tk / 36)) % 5) | 0]);
+      if (talk < 0.5) bubble(m.x, m.y - h - 12, v.war ? '!' : v.ally ? 'heart' : ['?', '!', '♪', '?'][(r(10) * 4) | 0]);
     });
   }
 }
@@ -1603,7 +1670,7 @@ export function beginFrame(night, time) {
   spots = [];
   crowd = [];
 }
-export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = []) {
+export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], station = false) {
   OX = ox;
   OY = oy;
   Z = z;
@@ -1856,6 +1923,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = []) 
     }
   }
   scenes(A, w, geo, P, act, SP);
+  if (station) A(2100, () => orbiter(geo));
   for (const v of guests) welcomeGuests(A, v, w, geo, P, SP, now);
   O.sort((a, b) => a[0] - b[0]);
   for (const o of O) o[1]();

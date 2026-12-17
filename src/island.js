@@ -8,7 +8,7 @@ export const the = (n) => 'the ' + n,
 const join = (a, b) => (a.at(-1) === b[0] ? a + b.slice(1) : a + b); // Claw + wicks = Clawicks
 export const GENES = ['size', 'land', 'diet', 'brain', 'hand', 'soc', 'fur', 'neck', 'tail', 'ears', 'armor', 'hue', 'pat'];
 // What can be discovered: [key, requirements, chance per day, when it is needed most]
-const TECH = [
+export const TECH = [
   ['fire', [], 0.2, (w) => (w.T < -0.15 ? 2.4 : 1)],
   ['tools', ['fire'], 0.22],
   ['tent', ['fire'], 0.5],
