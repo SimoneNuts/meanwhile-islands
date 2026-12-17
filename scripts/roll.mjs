@@ -17,7 +17,9 @@ const DRY = process.argv.includes('--dry'); // try it without writing anything o
 const keep = load();
 const now = Date.now();
 const all = readDice(keep.dice);
-if (now - Date.parse(all.at(-1)?.at ?? 0) > 40 * 6e4) {
+const due = now - Date.parse(all.at(-1)?.at ?? 0) > 40 * 6e4;
+if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `rolled=${due ? 'yes' : 'no'}\n`);
+if (due) {
   let roll, from;
   for (const host of HOSTS) {
     try {
