@@ -252,12 +252,13 @@ export function position(k, seed) {
 }
 // Once the dice are rolling, where an island is comes from them: somewhere in the open sea, not on top of another one.
 export function berth(r, others) {
+  const wide = Math.max(1, Math.sqrt(others.length / 14)); // the more islands there are, the larger the sea
   const apart = (x, y) => others.reduce((a, [u, v]) => Math.min(a, (x - u) * (x - u) + ((y - v) * (y - v)) / 0.55), 1e12);
   let best = [0, 0],
     most = -1;
   for (let i = 0; i < 60; i++) {
     const a = r() * T,
-      d = 1500 + (i / 60) * 4200 + r() * 600,
+      d = 1500 + ((i / 60) * 4200 + r() * 600) * wide,
       x = Math.round(dcos(a) * d),
       y = Math.round(dsin(a) * d * 0.74),
       q = apart(x, y);

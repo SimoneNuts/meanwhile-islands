@@ -1,11 +1,20 @@
 // What nobody can work out in advance: the rolls of the dice, the pages, and where the saves are. They come with the page
 // and, if they can, fresh from the server. The latest rolls are not even there: those are read where they are made.
-import CR, { DICE } from './chronicle.js';
+import CR, { ASKS, DICE } from './chronicle.js';
 import { fill, rolls } from './dice.js';
 import { wall } from './time.js';
+import { KEEPERS } from './config.js';
 
+function local() {
+  try {
+    return JSON.parse(localStorage.getItem('meanwhile-asks')) || [];
+  } catch {
+    return [];
+  }
+}
 export let pages = CR,
   dice = DICE,
+  asks = KEEPERS === 'try' ? [...ASKS, ...local()] : ASKS, // what the keepers of the islands have asked for
   save = SAVES.save, // the latest one: { n, file }
   past = SAVES.past, // the ones before, from the oldest
   first = SAVES.first, // the oldest hour that can still be visited. Before it there are only stories
@@ -32,7 +41,7 @@ async function news() {
     const o = await a.json();
     if (!Array.isArray(o.pages) || !Array.isArray(o.dice) || last(o.dice) < newest) return; // older than ours
     outdated = !!o.build && o.build !== BUILD;
-    ({ pages, dice, save = null, past = [], first = 0 } = o);
+    ({ pages, dice, asks = [], save = null, past = [], first = 0 } = o);
     newest = last(dice);
     dice = merge(dice);
   } catch {} // the world goes on with what it already knows
@@ -41,9 +50,19 @@ async function news() {
 export function tell(world, byHour, since) {
   const from = Math.max(since, first),
     hours = (a) => a.filter((h) => h > from && h <= world.n).join(),
-    before = hours([...world.dice.keys()]) + '|' + hours(world.heard.map((c) => c.hour));
+    all = (d, p, a) => [hours(d), hours(p.map((c) => c.hour)), hours((a || []).map((c) => c.hour))].join('|'),
+    before = all([...world.dice.keys()], world.heard, world.asked);
   world.dice = byHour(dice);
   world.cr = pages.filter((c) => c.hour > world.n).sort((a, b) => a.hour - b.hour);
   world.heard = pages;
-  return before === hours(dice.map((d) => d.hour)) + '|' + hours(pages.map((c) => c.hour));
+  world.asks = asks.filter((a) => a.hour > world.n).sort((a, b) => a.hour - b.hour);
+  world.asked = asks;
+  return (
+    before ===
+    all(
+      dice.map((d) => d.hour),
+      pages,
+      asks,
+    )
+  );
 }

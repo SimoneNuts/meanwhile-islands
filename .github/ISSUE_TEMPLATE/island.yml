@@ -1,0 +1,17 @@
+name: Found an island
+description: Ask for an island of your own. It rises from the sea by itself, nobody has to approve it.
+title: An island, please
+labels: [island]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Press the button below, and in a few minutes something will rise from the sea: a bare rock, somewhere in the fog.
+        You will be its Keeper. You cannot choose it, or tell it what to become. You can watch.
+
+        One island each, for accounts that are at least a week old. Your GitHub name will be shown next to it.
+        To let it go, close the issue.
+  - type: input
+    attributes:
+      label: Nothing to fill in
+      description: Whatever you write here is not read.

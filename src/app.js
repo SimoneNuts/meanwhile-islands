@@ -17,14 +17,14 @@ import {
   hs,
   inventionPortrait,
 } from './draw.js';
-import { SEED } from './config.js';
+import { SEED, KEEPERS } from './config.js';
 import { hoursNow as worldNow, paceNow, setClock, wall } from './time.js';
 import { open } from './save.js';
 import { islandNames } from './names.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
 import { along, way } from './routes.js';
-import { dice, first, late, listen, outdated, pages, past, tell } from './news.js';
+import { asks, dice, first, late, listen, outdated, pages, past, tell } from './news.js';
 const $ = (i) => document.getElementById(i),
   cv = $('world'),
   g = cv.getContext('2d'),
@@ -46,18 +46,45 @@ const plural = (d) => (d === 1 ? '1 day' : d + ' days'),
 const naming = islandNames(SEED),
   islandName = (k) => naming(w.I[k]);
 w.heard = pages;
+w.asked = asks;
+// Whose island is it? The link that a keeper gets says it once, and this browser remembers. A link without `mine` is for friends:
+// it shows an island that may still be hidden in the fog, and nothing is remembered.
+const ask = new URLSearchParams(location.search),
+  asked = /^[a-z\d-]{1,39}$/i.test(ask.get('keeper') || '') ? ask.get('keeper').toLowerCase() : '',
+  store = (k, v) => {
+    try {
+      return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v);
+    } catch {
+      return null;
+    }
+  };
+if (asked && ask.has('mine')) {
+  store('meanwhile-keeper', asked);
+  try {
+    history.replaceState(null, '', `?keeper=${asked}`); // what gets copied from the address bar is the link for friends
+  } catch {}
+}
+let keeper = (store('meanwhile-keeper') || '').toLowerCase();
+const of = (i, name) => !!name && i.keeper?.name.toLowerCase() === name,
+  own = (i) => of(i, keeper) || of(i, asked),
+  // since when can it be seen from here? For everyone, since a boat found it. For its keeper, since it rose from the sea
+  since = (i) => (own(i) ? i.keeper.from : i.seen),
+  myIsland = () => w.I.find((i) => of(i, keeper)),
+  friend = () => w.I.find((i) => of(i, asked));
+// how much of the fog around an island is gone. A keeper does not have to wait for it
+const clear = (i, n) => ease((own(i) ? 0.62 : 0) + (n - since(i)) / (DAY * 1.2));
 let snapshots = [],
   opened = start; // the first hour this page has seen with its own eyes: what came before has to be lived again
 const snap = (world = w, into = snapshots) => {
     for (const i of world.I)
-      if (i.seen >= 0) {
+      if (since(i) >= 0) {
         const { history, dead, names, s, r2, geo, craft, strange, ...k } = i.m;
         (into[i.k] ??= []).push({ ...structuredClone(k), era: i.m.era() });
       }
   },
   advance = (world = w, into = snapshots, every = stride) => {
     world.step();
-    if (world.n % every === 0 || world.I.some((i) => i.seen === world.n)) snap(world, into);
+    if (world.n % every === 0 || world.I.some((i) => since(i) === world.n)) snap(world, into);
   };
 snap();
 while (w.n < total) advance();
@@ -82,9 +109,9 @@ const remember = async (n, end, f) => {
   let old = null;
   if (s)
     try {
-      old = await open(s.file, SEED, pages, dice);
+      old = await open(s.file, SEED, pages, dice, asks);
     } catch {}
-  if (!old && (first === 0 || n <= EARLY)) old = new Archipelago(SEED, pages, dice);
+  if (!old && (first === 0 || n <= EARLY)) old = new Archipelago(SEED, pages, dice, asks);
   if (wish !== me) return;
   if (!old) return (wish = null);
   while (old.n < n - 2 * DAY) {
@@ -155,7 +182,7 @@ let VW = 0,
   reading = null, // the one whose story is open
   species = null; // or the creature whose page is open: {i, id}
 const centreOf = (i) => [i.x + 680, i.y + 500],
-  known = (n) => w.I.filter((i) => i.seen >= 0 && i.seen <= n);
+  known = (n) => w.I.filter((i) => since(i) >= 0 && since(i) <= n);
 const resize = () => {
   const r = cv.getBoundingClientRect();
   dpr = Math.min(2, devicePixelRatio || 1);
@@ -184,7 +211,7 @@ const fit = (I) => {
     c = Math.min(c, y - 470 * s);
     d = Math.max(d, y + 540 * s);
   }
-  const z = Math.max(0.07, Math.min((VW - pad.x) / (b - a + (VW < 560 ? 420 : 120)), (VH - pad.y - 100) / (d - c + 120), 1.1));
+  const z = Math.max(0.04, Math.min((VW - pad.x) / (b - a + (VW < 560 ? 420 : 120)), (VH - pad.y - 100) / (d - c + 120), 1.1));
   return { x: (a + b) / 2 + pad.x / 2 / z, y: (c + d) / 2 + (pad.y / 2 + 24) / z, z };
 };
 const flyTo = (t, instantly) => {
@@ -201,7 +228,7 @@ const flyTo = (t, instantly) => {
     flyTo({ x: x + pad.x / 2 / z, y: y + 8 + pad.y / 2 / z, z }, s);
   };
 const zoomA = (x, y, k) => {
-  const nz = cl(z * k, 0.07, 2.2),
+  const nz = cl(z * k, 0.04, 2.2),
     wx = cx + (x - VW / 2) / z,
     wy = cy + (y - VH / 2) / z;
   z = nz;
@@ -362,7 +389,7 @@ function paint(n) {
     return Math.abs(x - W2) < W2 + 760 * s * z && Math.abs(y - H2) < H2 + 600 * s * z;
   });
   for (const i of vis)
-    if (i.seen >= 0 && i.seen <= n) {
+    if (since(i) >= 0 && since(i) <= n) {
       const [x, y] = tr(i.x, i.y);
       g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
       coasts(g, i.geo, { sea2: SHALLOW, foam: '#dff0e4' });
@@ -397,7 +424,7 @@ function paint(n) {
     .sort((a, b) => a.y - b.y)
     .forEach((i, ix) => {
       const [x, y] = tr(i.x, i.y);
-      if (i.seen < 0 || i.seen > n) return;
+      if (since(i) < 0 || since(i) > n) return;
       const v = stateAt(i, n);
       if (
         (reading && islandOf(reading) === i) ||
@@ -491,7 +518,7 @@ function paint(n) {
     ng.fillRect(x / k - r, y / k - r, r * 2, r * 2);
   };
   const N_ = known(n);
-  for (const i of N_) hole(i.x + 680, i.y + 500, (1010 * i.geo.s + 150) * (i.k ? ease((n - i.seen) / (DAY * 1.2)) : 1));
+  for (const i of N_) hole(i.x + 680, i.y + 500, (1010 * i.geo.s + 150) * (i.k ? clear(i, n) : 1));
   for (const [r, W] of ways)
     for (let q = 1; W && q < 11; q++) {
       if ((n - r.n) / DAY < q / 11 - 0.3) continue;
@@ -505,7 +532,7 @@ function paint(n) {
       let m = 1e9;
       for (const i of N_) {
         const s = i.geo.s,
-          q = Math.hypot(X - i.x - 680, (Y - i.y - 500) * 1.05) - (960 * s + 90) * (i.k ? ease((n - i.seen) / (DAY * 1.2)) : 1);
+          q = Math.hypot(X - i.x - 680, (Y - i.y - 500) * 1.05) - (960 * s + 90) * (i.k ? clear(i, n) : 1);
         m = Math.min(m, q);
       }
       return m;
@@ -560,7 +587,7 @@ function paint(n) {
     g.textAlign = 'center';
     g.font = '600 15px Fredoka,"Trebuchet MS",sans-serif';
     for (const i of N_) {
-      if (i.seen + DAY * 0.6 > n) continue;
+      if (!own(i) && since(i) + DAY * 0.6 > n) continue;
       const [x, y] = tr(i.x + 680, i.y + 500 + 400 * i.geo.s + 70);
       g.fillStyle = N > 0.5 ? '#fff3dc' : '#1f4443';
       g.fillText(islandName(i.k), x, y + 6);
@@ -606,7 +633,9 @@ const KIND_COLOR = {
 };
 let E = [];
 const events = () => {
-  E = w.events().filter((e) => e.k !== 'farewell' && (e.i === 0 || e.n >= w.I[e.i].seen));
+  E = w
+    .events(w.I.filter((i) => i.seen < 0 && own(i)))
+    .filter((e) => e.k !== 'farewell' && (e.i === 0 || e.n >= since(w.I[e.i])));
 };
 events();
 const nearest = (n) => {
@@ -988,7 +1017,8 @@ $('close').onclick = closePanel;
 $('back-to').onclick = () => openPanel(before);
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!$('welcome').hidden) welcome(false);
+  if (!$('born').hidden) born(false);
+  else if (!$('welcome').hidden) welcome(false);
   else closePanel();
 });
 // on a phone the panel can be pulled up, or thrown away
@@ -1025,12 +1055,12 @@ addEventListener('keydown', (e) => {
 function renderIslands() {
   $('isles').replaceChildren(
     ...known(w.n)
-      .sort((a, b) => a.seen - b.seen)
+      .sort((a, b) => own(b) - own(a) || since(a) - since(b))
       .map((i) => {
         const l = document.createElement('li'),
           b = document.createElement('button'),
           P = i.m.people;
-        b.innerHTML = `<b>${esc(islandName(i.k))}</b><span>${esc(i.m.era())}${P ? `, ${Math.round(P.pop)} ${esc(P.name)}` : ''}</span>`;
+        b.innerHTML = `<b>${esc(islandName(i.k))}</b><span>${i.keeper ? `${own(i) && of(i, keeper) ? 'Yours' : `Kept by ${esc(i.keeper.name)}`}. ` : ''}${esc(i.m.era())}${P ? `, ${Math.round(P.pop)} ${esc(P.name)}` : ''}</span>`;
         if (i.k === focused) b.setAttribute('aria-current', 'true');
         b.onclick = () => {
           if (phone()) closePanel();
@@ -1112,7 +1142,16 @@ function voice(n, i, e, live) {
   }
   heard = w.n;
   if (panel) return;
-  const line = onMap() ? 'Tap an island to go there.' : !keep('meanwhile-met') ? 'Tap anyone to meet them.' : statusLine(i, n);
+  const wait = keeper && !myIsland() && w.asked.some((a) => a.do === 'found' && a.name.toLowerCase() === keeper);
+  const line = wait
+    ? 'Something is about to rise from the sea.'
+    : onMap()
+      ? 'Tap an island to go there.'
+      : own(i) && !i.m.L.some((l) => l.g.land > 0.5)
+        ? 'Only a rock and a few fish, for now.'
+        : !keep('meanwhile-met')
+          ? 'Tap anyone to meet them.'
+          : statusLine(i, n);
   if (told?.line !== line + i.k || (!keep('meanwhile-met') && t > told.until)) {
     speak('', line, 6);
     told.line = line + i.k;
@@ -1134,6 +1173,7 @@ function renderCast() {
       .slice(-8)
       .reverse();
   $('cast-section').hidden = !now.length && !gone.length;
+  renderKept();
   $('cast').replaceChildren(
     ...now.map((p) => {
       const b = document.createElement('button'),
@@ -1622,7 +1662,7 @@ cv.onkeydown = (e) => {
   }
 };
 $('zoom-in').onclick = () => unfollow() || flyTo({ x: cx, y: cy, z: Math.min(2.2, (tx?.z || z) * 1.6) });
-$('zoom-out').onclick = () => unfollow() || flyTo({ x: cx, y: cy, z: Math.max(0.07, (tx?.z || z) / 1.6) });
+$('zoom-out').onclick = () => unfollow() || flyTo({ x: cx, y: cy, z: Math.max(0.04, (tx?.z || z) / 1.6) });
 resize();
 const oss = new ResizeObserver(() => {
   const a = z / zI(1);
@@ -1630,9 +1670,98 @@ const oss = new ResizeObserver(() => {
   if (a > 0.9 && a < 1.1) z = zI(1) * a;
 });
 oss.observe(cv);
-flyToIsland(w.I[0], true);
+// ---------- keepers ----------
+// An island with a keeper says so. Whoever keeps it also reads whether anyone knows about it
+function renderKept() {
+  const i = w.I[focused],
+    k = i.keeper,
+    m = of(i, keeper);
+  $('kept').hidden = !k;
+  if (!k) return;
+  const t = [
+    `${m ? 'You are its Keeper' : `Kept by ${esc(k.name)}`} since day ${dayOf(k.from)}.`,
+    k.gone ? 'Its Keeper has let it go. Nobody knows when, or how, it will end.' : '',
+    i.seen >= 0
+      ? k.first
+        ? `Nobody found it: on day ${dayOf(i.seen)} its people sailed out of the fog by themselves.`
+        : `The first boat found it on day ${dayOf(i.seen)}.`
+      : m
+        ? 'Nobody else knows it is here. No boat has found it yet.'
+        : 'No boat has found it yet. You can see it because someone told you where to look.',
+  ];
+  $('kept-text').innerHTML = t.filter(Boolean).join(' ');
+  $('let-go').hidden = !m || KEEPERS === 'no';
+  $('let-go').textContent = k.gone ? 'Keep it after all' : 'Let it go';
+}
+const ISSUES = 'https://github.com/SimoneNuts/meanwhile-islands/issues';
+// in a world of its own, for trying, everything happens here, and at once
+const pretend = (what) => {
+  const l = JSON.parse(store('meanwhile-asks') || '[]');
+  l.push({ hour: w.n + 2, id: -1, name: 'you', do: what });
+  store('meanwhile-asks', JSON.stringify(l));
+  w.asks.push(l.at(-1));
+  w.asked = [...w.asked, l.at(-1)];
+  asks.push(l.at(-1));
+};
+$('let-go').onclick = () => {
+  const i = myIsland();
+  if (KEEPERS === 'try') pretend(i.keeper.gone ? 'stay' : 'leave');
+  else open_(`${ISSUES}?q=label%3Aisland+author%3A${keeper}`);
+};
+const open_ = (u) => globalThis.open(u, '_blank', 'noopener');
+$('found-island').onclick = () => {
+  if (myIsland()) return (closePanel(), flyToIsland(myIsland()));
+  if (KEEPERS !== 'try') return open_(`${ISSUES}/new?template=island.yml`);
+  pretend('found');
+  risen = false;
+  keeper = 'you';
+  store('meanwhile-keeper', keeper);
+  closePanel();
+};
+$('my-island').onclick = () => {
+  unfollow();
+  closePanel();
+  if (myIsland()) flyToIsland(myIsland());
+};
+let risen = !keeper || !!myIsland();
+const keepers = () => {
+  const i = myIsland();
+  $('my-island').hidden = !i;
+  $('founding').hidden = KEEPERS === 'no';
+  $('found-island').textContent = i ? 'Go to my island' : 'Found an island';
+  if (risen || !i) return;
+  // it was not there a moment ago
+  risen = true;
+  snap();
+  flyToIsland(i);
+  born(true);
+};
+const born = (open) => {
+  $('born').hidden = !open;
+  document.body.classList.toggle('welcoming', open);
+  if (open) $('born').focus({ preventScroll: true });
+  else store('meanwhile-born', keeper);
+};
+$('born-look').onclick = () => {
+  born(false);
+  told = null;
+  flyToIsland(myIsland());
+};
+// the link can arrive before the island does: look again now and then
+setInterval(async () => {
+  if ((keeper && !myIsland()) || (asked && !friend())) {
+    if (KEEPERS === 'yes') {
+      await listen();
+      if (!tell(w, byHour, start)) location.reload();
+    }
+  }
+}, 15000);
+setInterval(keepers, 500);
+flyToIsland(friend() || myIsland() || w.I[0], true);
 N = nightAt(hour());
-if (!keep('meanwhile-welcomed')) welcome(true);
+keepers();
+if (myIsland() && store('meanwhile-born') !== keeper) born(true);
+else if (!keep('meanwhile-welcomed')) welcome(true);
 markSeen();
 requestAnimationFrame(loop);
 document.body.classList.remove('waking');

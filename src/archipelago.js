@@ -21,7 +21,8 @@ const alive = (f) => {
 export const byHour = (dice) =>
   new Map(dice.map((d) => [d.hour, Array.from({ length: 8 }, (_, i) => parseInt(d.roll.slice(i * 8, i * 8 + 8), 16) | 0)]));
 export class Archipelago {
-  constructor(seed, chronicle = [], dice = []) {
+  // `asks`: what keepers have asked for, each with its hour (see found and leaving)
+  constructor(seed, chronicle = [], dice = [], asks = []) {
     this.seed = seed;
     this.n = 0;
     this.I = [];
@@ -35,6 +36,7 @@ export class Archipelago {
     this.r = rnd((seed * 977) | 0);
     this.recent = []; // names in use
     this.cr = [...chronicle].sort((a, b) => a.hour - b.hour);
+    this.asks = [...asks].sort((a, b) => a.hour - b.hour);
     for (let k = 0; k < 4; k++) this.addIsland();
     this.I[0].seen = 0;
     this.visits = new Visits(this, seed);
@@ -64,6 +66,10 @@ export class Archipelago {
     const dt = 1 / DAY,
       v = this.dice.get(this.n);
     if (v) this.roll(v);
+    while (this.asks.length && this.asks[0].hour <= this.n) {
+      const a = this.asks.shift();
+      alive(() => this.ask(a));
+    }
     for (const i of this.I) alive(() => i.m.step());
     while (this.cr.length && this.cr[0].hour <= this.n) {
       const c = this.cr.shift();
@@ -74,19 +80,26 @@ export class Archipelago {
     }
     if (v && this.quiet > 8 && v[7] % 4 === 0) this.wonder(rnd(v[6]));
     this.phenomena = this.phenomena.filter((f) => this.n < f.a);
-    const vis = this.I.filter((i) => i.seen >= 0).length;
+    const vis = this.I.filter((i) => i.seen >= 0).length,
+      wild = this.I.filter((i) => i.seen >= 0 && !i.keeper).length,
+      waiting = this.I.filter((i) => i.seen < 0 && i.keeper).length; // more islands out there, more chances to run into one
     for (const a of this.I) {
-      if (a.seen < 0) continue;
+      if (a.seen < 0) {
+        if (a.keeper) alive(() => this.appear(a, dt));
+        continue;
+      }
       const p = a.m.people;
       if (!p || !p.knows.boats) continue;
       const e = (this.n - p.knows.boats) / DAY,
         d = (b) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
       if (
         e > 3 &&
-        (this.n < FORGET_FROM || vis < KNOWN) &&
-        this.r() < ((0.05 + Math.min(0.1, p.pop * 0.0018)) * dt * 1.5) / (vis * vis * 0.62)
+        (this.n < FORGET_FROM || wild < KNOWN || vis < this.I.length) &&
+        this.r() < ((0.05 + Math.min(0.1, p.pop * 0.0018)) * dt * 1.5 * (1 + Math.min(7, waiting))) / (vis * vis * 0.62)
       ) {
-        const b = this.I.filter((b) => b.seen < 0).sort((u, v) => d(u) - d(v))[0];
+        const b = this.I.filter((b) => b.seen < 0 && (b.keeper || wild < KNOWN || this.n < FORGET_FROM)).sort(
+          (u, v) => d(u) - d(v),
+        )[0];
         if (b && d(b) < 2600 + e * 25) {
           b.seen = this.n;
           b.from = a.k;
@@ -113,7 +126,8 @@ export class Archipelago {
             0,
           );
           b.last = this.n;
-          while (this.I.filter((i) => i.seen < 0).length < 3 && (this.n < FORGET_FROM || this.I.length < MOST)) this.addIsland();
+          const free = (seen) => this.I.filter((i) => !i.keeper && (seen || i.seen < 0)).length;
+          while (free() < 3 && (this.n < FORGET_FROM || free(true) < MOST)) this.addIsland();
         }
       }
       for (const R of this.routes) {
@@ -159,6 +173,12 @@ export class Archipelago {
   fog() {
     for (const i of this.I) {
       if (!i.k) continue;
+      if (i.keeper) {
+        // an island that has a keeper is never forgotten. Unless the keeper lets it go
+        i.last = this.n;
+        if (i.keeper.gone && this.r() < 0.004) this.leaving(i);
+        continue;
+      }
       const guests = this.visits.visitors.some((v) => v.i === i.k && v.to > this.n);
       if (i.m.people || guests) i.last = this.n;
       const alone = (this.n - (i.last ?? this.n)) / DAY;
@@ -181,10 +201,10 @@ export class Archipelago {
     return this.visits.next.some((e) => e.i === i.k);
   }
   // an island nobody has seen yet: which one, and where, nobody could have known. It is as old as it can be, up to 150 days
-  raise(k, born) {
+  raise(k, born, from = Math.max(0, this.n - 150 * DAY)) {
     const land = 1000 + ((this.r() * 1e9) | 0),
       geo = island(land, this.seed),
-      m = new Island((this.r() * 4294967296) | 0, geo, Math.max(0, this.n - 150 * DAY)),
+      m = new Island((this.r() * 4294967296) | 0, geo, from),
       lives = new Lives(m, k, (this.r() * 1e9) | 0, this.recent),
       [x, y] = berth(
         this.r,
@@ -201,6 +221,87 @@ export class Archipelago {
   }
   renew(i, gen = (i.gen || 0) + 1) {
     Object.assign(i, this.raise(i.k, i.lives.born ?? i.lives.all.length), gen ? { gen } : {});
+  }
+  // ---------- keepers ----------
+  // Someone asked for an island. Nobody chooses which one: where it is, what it looks like and who will live there come
+  // from the dice. It begins as everything began, a bare rock with a few fish, and only its keeper knows that it is there.
+  ask(a) {
+    const mine = this.I.find((i) => i.keeper?.id === a.id);
+    if (a.do === 'found' && !mine) {
+      const old = this.I.find((i) => i.free && i.seen < 0 && !i.keeper && !this.next(i)),
+        i = old || { k: this.I.length };
+      Object.assign(i, this.raise(i.k, old && (i.lives.born ?? i.lives.all.length), this.n), {
+        seen: -1,
+        free: 0,
+        keeper: { id: a.id, name: a.name, from: this.n },
+      });
+      if (old) i.gen = (i.gen || 0) + 1;
+      else this.I.push(i);
+    } else if (mine) {
+      if (a.do === 'leave') mine.keeper.gone = this.n;
+      if (a.do === 'stay') delete mine.keeper.gone;
+      if (a.do === 'name') mine.keeper.name = a.name;
+    }
+  }
+  // Or it goes the other way round: nobody has found them, and one day they are the ones who arrive
+  appear(a, dt) {
+    const p = a.m.people;
+    if (!p?.knows.boats || this.n - p.knows.boats < 3 * DAY || this.r() > 0.04 * dt) return;
+    const d = (o) => (o.x - a.x) * (o.x - a.x) + (o.y - a.y) * (o.y - a.y),
+      b = this.I.filter((o) => o.seen >= 0).sort((u, v) => d(u) - d(v))[0],
+      q = b.m.people;
+    a.seen = this.n;
+    a.from = b.k;
+    a.keeper.first = 1; // they came out by themselves
+    this.routes.push({ a: a.k, b: b.k, n: this.n });
+    a.lives.sail();
+    a.m.say('voyage', 'There is someone else', `${The(p.name)} always thought they were alone. They are not.`, p.lineage);
+    b.m.say(
+      'voyage',
+      'A sail out of the fog',
+      q
+        ? `${The(p.name)} landed, from an island nobody had ever heard of. ${The(q.name)} did not know what to say.`
+        : `${The(p.name)} landed, from an island nobody had ever heard of. There was no one to tell.`,
+      0,
+    );
+  }
+  // The keeper let it go. How it ends, nobody decided: whoever lives there tries to get away, and takes along what they know.
+  leaving(i) {
+    const d = (o) => (o.x - i.x) * (o.x - i.x) + (o.y - i.y) * (o.y - i.y),
+      p = i.m.people,
+      near = this.I.filter((o) => o !== i && o.seen >= 0).sort((a, b) => d(a) - d(b)),
+      away = p?.knows.boats ? near.find((o) => !o.m.people) || near[0] : null,
+      how = (this.r() * 3) | 0;
+    if (away && i.seen >= 0) {
+      const q = away.m.people;
+      if (!q) this.settle(i, away, p);
+      else {
+        for (const k in p.knows) q.knows[k] ??= this.n;
+        away.m.taught(q, p, i.m.craft?.[keyOf(p)]);
+        away.m.say(
+          'people',
+          'Boats full of people',
+          `${The(p.name)} came with everything they could carry. ${The(q.name)} made room. They know things now that nobody here knew.`,
+          q.lineage,
+        );
+      }
+    }
+    if (i.seen >= 0)
+      (away || this.I[0]).m.say(
+        'lost',
+        ['The sea took it back', 'Nobody remembers the way', 'The hill opened'][how],
+        [
+          'There was an island. The water rose a little every day, and one morning there was only water.',
+          'There was an island. The fog closed on it, and the boats that went to look came back with nothing.',
+          'There was an island. The smoke was seen from everywhere, for days. Then the sea was flat again.',
+        ][how],
+      );
+    this.routes = this.routes.filter((r) => r.a !== i.k && r.b !== i.k);
+    for (const v of this.visits.visitors) if (v.i === i.k && v.to > this.n) v.to = this.n;
+    delete i.keeper;
+    i.seen = -1;
+    i.free = 1;
+    this.renew(i);
   }
   settle(a, b, p) {
     const l = a.m.L.find((o) => o.id === p.lineage);
@@ -317,10 +418,11 @@ export class Archipelago {
       m.say(kind, c.title, c.text);
     } else m.say(kind, c.title, c.text);
   }
-  events() {
+  // `too`: islands that only whoever is looking knows about
+  events(too = []) {
     const o = [];
     for (const i of this.I)
-      if (i.seen >= 0) {
+      if (i.seen >= 0 || too.includes(i)) {
         for (const e of i.m.history) o.push({ ...e, i: i.k, who: i.lives.who.get(e) });
         for (const e of i.lives.tales) o.push({ ...e, i: i.k });
       }

@@ -1,7 +1,7 @@
 // First the time, the news and the last save, all from the server. Then the world, up to now.
 import { Archipelago, byHour } from './archipelago.js';
 import { SEED } from './config.js';
-import { dice, first, listen, pages, past, save } from './news.js';
+import { asks, dice, first, listen, pages, past, save } from './news.js';
 import { open } from './save.js';
 import { hoursNow, setClock } from './time.js';
 
@@ -12,9 +12,9 @@ async function latest() {
   for (const s of [save, ...[...past].reverse()])
     if (s && s.n <= hoursNow())
       try {
-        return await open(s.file, SEED, pages, dice);
+        return await open(s.file, SEED, pages, dice, asks);
       } catch {} // the one before will do: it only takes a little longer
-  return first === 0 ? new Archipelago(SEED, pages, dice) : null;
+  return first === 0 ? new Archipelago(SEED, pages, dice, asks) : null;
 }
 async function start() {
   await listen(setClock());

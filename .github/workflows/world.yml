@@ -4,6 +4,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # someone asks for an island, or lets it go
+  issues:
+    types: [opened, closed, reopened]
   schedule:
     # Once an hour: what the world remembers, and a fresh save online. GitHub is often late and skips many of these, so it is
     # asked four times: whoever comes less than forty minutes after the last one goes home. Nothing breaks if nobody comes.
@@ -22,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
     outputs:
       go: ${{ github.event_name != 'schedule' || steps.roll.outputs.rolled == 'yes' }}
     steps:
@@ -39,8 +43,10 @@ jobs:
         if: github.event_name != 'pull_request'
         continue-on-error: true
         run: node scripts/roll.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Check
-        if: github.event_name != 'schedule'
+        if: github.event_name != 'schedule' && github.event_name != 'issues'
         run: npm run check
       - if: github.event_name != 'schedule' || steps.roll.outputs.rolled == 'yes'
         run: npm run build

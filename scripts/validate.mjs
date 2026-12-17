@@ -27,7 +27,7 @@ if (!errors.length && c) {
   // twice from here to twenty days after the page: with it and without it
   const then = write(today);
   const [withPage, without] = [pages, pages.slice(0, -1)].map((p) => {
-    const w = read(then, SEED, p, dice);
+    const w = read(then, SEED, p, dice, keep.asks);
     while (w.n < c.hour + 20 * DAY) w.step();
     return w;
   });

@@ -4,7 +4,8 @@
 import fs from 'node:fs';
 import { fill, rolls } from '../src/dice.js';
 import { worldHours } from '../src/time.js';
-import { EPOCH, SEED } from '../src/config.js';
+import { EPOCH, KEEPERS, SEED } from '../src/config.js';
+import { listen as hear, tell as inform } from './keepers.mjs';
 import { DAY } from '../src/archipelago.js';
 import { islandNames } from '../src/names.js';
 import { nowHour, readAll, readDice } from './pages.mjs';
@@ -27,6 +28,28 @@ const due = now - (keep.at ?? 0) > 40 * 6e4;
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `rolled=${due ? 'yes' : 'no'}\n`);
 if (due) keep.at = now;
 keep.dice = all;
+// the keepers of the islands. If GitHub does not answer, they will be heard next time
+const gh = async (method, path, body) => {
+  const a = await fetch('https://api.github.com' + (path[0] === '/' ? path : `/repos/${process.env.GITHUB_REPOSITORY}/${path}`), {
+    method,
+    headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json' },
+    body: body && JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (a.status === 404) return null;
+  if (!a.ok) throw new Error(`${method} ${path}: ${a.status}`);
+  return a.json();
+};
+let after = [];
+if (KEEPERS === 'yes' && process.env.GITHUB_TOKEN) {
+  const was = structuredClone(keep);
+  try {
+    after = await hear(keep, gh, now);
+  } catch (e) {
+    Object.assign(keep, was);
+    console.error(`Keepers: ${e.message}`);
+  }
+}
 
 // up to now, writing down what is worth telling
 const TELL = ['people', 'ruins', 'end', 'voyage', 'meteor', 'mystery', 'visit', 'beginning', 'lost', 'relic'];
@@ -57,7 +80,15 @@ const when = (n) => {
 const date = (d) => d.toISOString().slice(0, 10),
   today = date(new Date(now));
 for (const e of keep.diary) e.d ??= date(when(e.n));
+after.push(...inform(keep, w, name));
 if (!DRY) push(keep); // from here on it has happened
+for (const { issue, text, close } of DRY ? [] : after)
+  try {
+    await gh('POST', `issues/${issue}/comments`, { body: text });
+    if (close) await gh('PATCH', `issues/${issue}`, { state: 'closed', state_reason: 'not_planned' });
+  } catch (e) {
+    console.error(e.message);
+  }
 console.log(`Day ${Math.floor(here / DAY) + 1}. ${keep.saves.length} saves, ${keep.dice.length} rolls.`);
 
 // the days that are over, one file each. The world forgets, this does not

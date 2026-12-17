@@ -94,17 +94,25 @@ function find(A, B, all) {
   const S = soft(way);
   return S.some(([x, y]) => all.some((i) => ashore(i, x, y))) ? way : S;
 }
-const known = new Map();
-// the way from A to B when these islands are known: its points, and how long it is up to each of them
+const known = new Map(), // the way of each pair, for the islands that were known when it was found
+  latest = new Map();
+let busy = 0;
+// the way from A to B when these islands are known: its points, and how long it is up to each of them. Finding one takes a
+// moment, so there is at most one every few frames: until then the old way will do, or none
 export function way(A, B, all) {
-  const key = [A, B, ...all].map((i) => `${i.k}:${i.x}:${i.y}`).join();
+  const pair = `${A.k} ${B.k}`,
+    key = [A, B, ...all].map((i) => `${i.k}:${i.x}:${i.y}`).join();
   if (!known.has(key)) {
-    if (known.size > 200) known.clear();
+    const t = performance.now();
+    if (t < busy) return latest.get(pair);
+    if (known.size > 300) known.clear();
     const P = find(A, B, all),
       L = [0];
     for (let i = 1; P && i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     known.set(key, P && { P, L });
+    busy = performance.now() + 60;
   }
+  latest.set(pair, known.get(key));
   return known.get(key);
 }
 // where you are after a part u of the way, and whether you are going right

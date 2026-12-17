@@ -18,7 +18,7 @@ export const git = (args, o = {}) =>
 
 const WORLD = `${SEED} ${EPOCH}`;
 export let base = ''; // the commit it was read from
-const empty = () => ({ world: WORLD, first: 0, told: 0, saves: [], dice: [], diary: [] });
+const empty = () => ({ world: WORLD, first: 0, told: 0, saves: [], dice: [], diary: [], asks: [], keepers: {} });
 export function load() {
   fs.rmSync(DIR, { recursive: true, force: true });
   fs.mkdirSync(DIR, { recursive: true });
@@ -40,12 +40,12 @@ export const textOf = (s) => gunzipSync(fs.readFileSync(new URL(s.file, DIR))).t
 export function worldAt(hour, keep, pages, dice) {
   for (const s of keep.saves.filter((s) => s.n <= hour).reverse())
     try {
-      return until(read(textOf(s), SEED, pages, dice), hour);
+      return until(read(textOf(s), SEED, pages, dice, keep.asks), hour);
     } catch (e) {
       console.error(`${s.file}: ${e.message}`);
     }
   if (keep.first > 0) throw new Error('no save can be read');
-  return until(new Archipelago(SEED, pages, dice), hour);
+  return until(new Archipelago(SEED, pages, dice, keep.asks), hour);
 }
 const until = (w, hour) => {
   while (w.n < hour) w.step();
@@ -61,6 +61,7 @@ export function forget(keep) {
     fs.rmSync(new URL(keep.saves.shift().file, DIR), { force: true });
     keep.first = keep.saves[0].n;
   }
+  keep.asks = keep.asks.filter((a) => a.hour > keep.first);
   keep.dice = keep.dice.filter((d) => d.hour <= EARLY || d.hour > keep.first);
 }
 export function push(keep) {

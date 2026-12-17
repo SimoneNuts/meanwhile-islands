@@ -11,7 +11,8 @@ const KINDS = { Archipelago, Island, Lives, Visits };
 const special = (kind, v, id) => ({ $: kind, v, ...(id ? { id } : {}) });
 
 // the pages and the dice are not part of the save: they are read again every time
-const given = (o, k) => o instanceof Archipelago && (k === 'cr' || k === 'dice' || k === 'heard');
+const given = (o, k) =>
+  o instanceof Archipelago && (k === 'cr' || k === 'dice' || k === 'heard' || k === 'asks' || k === 'asked');
 
 export function write(world) {
   // things that are mentioned more than once must stay one thing
@@ -54,7 +55,7 @@ export function write(world) {
   return JSON.stringify({ seed: world.seed, n: world.n, world: put(world) });
 }
 
-export function read(text, seed, pages, dice) {
+export function read(text, seed, pages, dice, asks = []) {
   const save = JSON.parse(text),
     ones = [];
   if (save.seed !== seed) throw new Error('another world');
@@ -84,12 +85,13 @@ export function read(text, seed, pages, dice) {
   const world = get(save.world);
   world.cr = pages.filter((c) => c.hour > world.n).sort((a, b) => a.hour - b.hour);
   world.dice = byHour(dice);
+  world.asks = asks.filter((a) => a.hour > world.n).sort((a, b) => a.hour - b.hour);
   return world;
 }
 
 // one save, from the server
-export async function open(file, seed, pages, dice) {
+export async function open(file, seed, pages, dice, asks) {
   const a = await fetch(file, { signal: AbortSignal.timeout(20000) });
   if (!a.ok) throw new Error(file);
-  return read(await a.text(), seed, pages, dice);
+  return read(await a.text(), seed, pages, dice, asks);
 }
