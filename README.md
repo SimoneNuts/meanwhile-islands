@@ -82,6 +82,7 @@ Those commits are written by an AI, and they are part of the world: the git log 
 ## What can happen
 
 - **Life.** Species branch, grow, hunt, freeze and vanish. Some change suddenly, for no visible reason.
+- **Weather that nobody schedules.** The sea and the trees fill the air with water, the wind brings more or takes it away, the hill makes it rise. It rains when the air cannot hold it, and stops when there is not enough left. After a dry month the fields give less. After the rain there are more flowers. Lightning can bring the first fire.
 - **Peoples, and no list of inventions.** They try things with what they find, and keep what works. See below.
 - **A field guide that writes itself.** Tap any creature to see what it eats, who it hides from, what it came from and what it became. Nothing is listed in advance: it is read from the genes and from whoever else lives there.
 - **Someone to follow.** A few inhabitants have a name, a character and something they want. Their diary is written by what really happens to the island: whoever dreams of the other side of the river has to wait until there is a bridge. Some never make it, and leave the wish to a child.
@@ -91,7 +92,7 @@ Those commits are written by an AI, and they are part of the world: the git log 
 
 ## Grow your own
 
-Fork it, change the numbers in [`src/config.js`](src/config.js) (`HANDS_FROM` can be 0), empty `chronicle/` and `dice.json` (leave `[]`), and you have a different world.
+Fork it, change the numbers in [`src/config.js`](src/config.js) (`HANDS_FROM` and `SKY_FROM` can be 0), empty `chronicle/` and `dice.json` (leave `[]`), and you have a different world.
 
 ```sh
 npm install

@@ -1,7 +1,7 @@
 // One island. Same seed + same hour = same world on every machine: that is why this file only uses + - * / and sqrt.
 import { BIOMES, rnd } from './shape.js';
 import { invent, custom } from './words.js';
-import { HANDS_FROM } from './config.js';
+import { HANDS_FROM, SKY_FROM } from './config.js';
 import { attempt, described, inherit, learn, lightning, line, means, newCraft, strange, wonderWhy } from './matter.js';
 export const DAY = 24; // simulation steps per real day: one step is one real hour
 const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
@@ -100,6 +100,7 @@ export class Island {
   stir(v) {
     for (let i = 0; i < 4; i++) this.s[i] = (this.s[i] ^ Math.imul(v[i], this.geo.k * 2 + 1)) | 0;
     this.r2[0] = (this.r2[0] ^ Math.imul(v[4], this.geo.k * 2 + 1)) | 0;
+    if (this.r3) this.r3[0] = (this.r3[0] ^ Math.imul(v[3], this.geo.k * 2 + 1)) | 0;
   }
   // Chance alone can leave an island without anyone for months. So luck grows with every roll that finds nobody:
   // the cleverest of the small ones gets a little cleverer. After a collapse it waits much longer, or ruins would mean nothing.
@@ -180,8 +181,11 @@ export class Island {
       light = 1 - this.dust * 0.85;
     this.snow += ((cold > 0.22 ? cl(cold * 1.5) : 0) - this.snow) * 0.5 * dt;
     this.air = cl(this.air + 0.16 * dt);
+    if (this.n >= SKY_FROM) this.sky(light, cold);
+    // plants remember the last rains
+    const soil = this.ground === undefined ? 1 : 0.8 + Math.min(0.25, this.ground * 0.5);
     const gr = (k, c, v) => {
-      const cap = c * light * (1 - cold * 0.55);
+      const cap = Math.min(1.15, c * light * (1 - cold * 0.55) * soil);
       this[k] += (cap - this[k]) * (this[k] < cap ? v : v * 1.4) * dt;
     };
     gr('moss', this.air > 0.6 ? 1 : 0, 0.22);
@@ -440,7 +444,13 @@ export class Island {
     const S = p.knows,
       home = this.B.filter((b) => b.p === p.lineage && !b.r),
       beds = home.reduce((a, b) => a + (this.n < b.b + b.d ? 0 : b.k === 'tent' ? 3 : b.k === 'house' ? 4 + b.up * 3 : 0), 0),
-      cap = 5 + beds + (p.comfort || 0) + (S.field ? 4 : 0) + (S.mill ? 6 : 0) + (S.boats ? 4 : 0);
+      cap =
+        5 +
+        beds +
+        (p.comfort || 0) +
+        (S.field ? (this.ground === undefined ? 4 : 2 + this.ground * 5) : 0) +
+        (S.mill ? 6 : 0) +
+        (S.boats ? 4 : 0);
     const st = Math.max(0, this.dust * 0.9 + Math.max(0, -this.T - 0.5) * (S.fire ? 0.25 : 1) * (S.hut ? 0.4 : 1) - 0.12);
     p.pop += p.pop * ((1 - p.pop / cap) * 0.13 - st * 0.2) * dt;
     p.max = Math.max(p.max, p.pop);
@@ -500,6 +510,41 @@ export class Island {
       if (p.knows.fire) lightning(c, this.n, p.lineage);
     }
     return this.craft[k];
+  }
+  // Nobody decides when it rains. The sea and the trees fill the air, the wind brings more or takes it away, the hill
+  // makes it rise and cool. When the air cannot hold any more it starts to fall, and it stops when there is not enough left.
+  sky(light, cold) {
+    this.r3 ??= [(this.s[0] ^ 0x7a1c3d) | 0];
+    const r = () => {
+      const s = this.r3;
+      s[0] = (s[0] + 0x6d2b79f5) | 0;
+      let t = Math.imul(s[0] ^ (s[0] >>> 15), 1 | s[0]);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    this.air2 ??= 0.45; // water in the air
+    this.wind ??= 0;
+    this.rain ??= 0;
+    this.ground ??= 0.4;
+    const hour = this.n % DAY,
+      sun = hour > 6 && hour < 19 ? light * (1 - Math.abs(hour - 12.5) / 8) : 0,
+      dry = this.geo.b === 'desert' ? 0.45 : this.geo.b === 'jungle' ? 1.35 : 1;
+    this.wind += -this.wind * 0.08 + (r() + r() + r() - 1.5) * 0.14; // wet when it comes from the open sea, dry when it does not
+    const rise = (0.008 + sun * 0.026 * (1 + this.T * 0.5)) * dry * (1 + this.tree * 0.5) + this.wind * 0.04,
+      full = 0.74 - (this.geo.hill ? 0.05 : 0) - (hour < 5 ? 0.04 : 0) - cold * 0.06; // cold air holds less
+    this.air2 = cl(this.air2 + rise * (1 - this.air2 * 0.6) - 0.006, 0.05, 1);
+    if (this.rain > 0) {
+      this.rain = cl(this.rain + (r() - 0.5) * 0.35 + (this.air2 - full + 0.12) * 0.5, 0, 1);
+      this.air2 -= 0.02 + this.rain * 0.075;
+      if (this.air2 < full - 0.3 || this.rain < 0.06 || r() < 0.13) this.rain = 0;
+    } else if (this.air2 > full && r() < (this.air2 - full) * 5) this.rain = 0.12 + r() * r() * 0.9;
+    this.cloud = cl((this.air2 - full + 0.28) * 2.6 + this.rain * 0.5);
+    this.ground = cl(
+      this.ground + this.rain * 0.13 * (1 - this.ground) - this.ground * (0.004 + sun * 0.02 * (1 + this.T * 0.4)),
+      0.02,
+      1,
+    );
+    if (this.rain > 0.7 && r() < 0.12) this.storm = this.n; // and then there is lightning
   }
   // Hands that try things, a few times a day. Nothing here knows what they are going to find.
   hands(p, l) {

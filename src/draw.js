@@ -474,9 +474,10 @@ function tree(x, y, r, v, t) {
   el(x + sw, y - s * 1.35, s * 0.86, s * 0.78, c[0]);
   el(x - s * 0.14 + sw, y - s * 1.5, s * 0.7, s * 0.62, c[1]);
   el(x - s * 0.28 + sw * 1.3, y - s * 1.68, s * 0.36, s * 0.28, c[2]);
-  // on some trees there is fruit: it grows, ripens and falls, in about six minutes
-  if (v < 2 && t > 4 && snow < 0.2 && BIOME !== 'jungle' && hs(x | 0, y | 0) < 0.4) {
-    const u = (tk / 370 + hs(x | 0, 9)) % 1,
+  // on some trees there is fruit: it grows, ripens and falls, each in its own time
+  const fruit = v < 2 && t > 4 && snow < 0.2 && spell((x | 0) * 13 + (y | 0), 1300, BIOME === 'desert' ? 0.1 : 0.42);
+  if (fruit) {
+    const u = fruit.u,
       ripe = ['#cfd98a', '#f0c46a', '#d9664f'][Math.min(2, (u * 4.2) | 0)];
     for (let i = 0; i < 5; i++) {
       const a = (hs(i, x | 0) - 0.5) * 1.1,
@@ -1854,30 +1855,45 @@ function animal({ l, q, s, k, up, bg_, m, x, y, z, kid, sp }, geo, w) {
   else if (what === 'sniff' && m.s % 6 < 2) bubble(hx, top, '?', soft);
   else if (what === 'stomp' && Math.sin(tk * 2.4) < -0.6) bits(x, y, sc('#c9b18a'), 6, s * 1.4, 10, k);
 }
-// Weather of a few minutes, on top of the climate: a shower every now and then, puddles that dry, sometimes a rainbow.
-// Every 22 minutes, on each island at its own time.
-const rainOn = (geo, w) => {
-  if (geo.b === 'desert' || w.snow > 0.2 || w.moss < 0.25) return { rain: 0, wet: 0, bow: 0 };
-  const t = tk + geo.k * 517 + 300,
-    n = Math.floor(t / 1320),
-    s = t - n * 1320,
-    long = 110 + hs(n, geo.k + 5) * 120;
+// What the island's own weather looks like. The simulation says how much it rains in every hour of theirs:
+// here it only comes on and goes away gently in between.
+const before = new WeakMap();
+const rainOn = (geo, w, now) => {
+  if (w.rain === undefined || w.snow > 0.3) return { rain: 0, wet: 0, bow: 0, cloud: 0 };
+  let o = before.get(geo);
+  if (!o || o.n !== w.n) before.set(geo, (o = { n: w.n, from: o && Math.abs(w.n - o.n) < 3 ? o.to : w.rain, to: w.rain }));
+  const u = ease(cl((now - Math.floor(now)) * 1.6)),
+    rain = o.from + (o.to - o.from) * u;
   return {
-    rain: hs(n, geo.k) < 0.8 ? cl(s / 14) * cl((long - s) / 18) : 0,
-    wet: hs(n, geo.k) < 0.8 ? cl(s / 70) * cl((long + 260 - s) / 200) : 0,
-    bow: hs(n, geo.k) < 0.55 ? cl((s - long + 12) / 25) * cl((long + 120 - s) / 40) : 0,
-    n,
+    rain,
+    wet: cl((w.ground - 0.42) * 2.6),
+    cloud: w.cloud || 0,
+    // the sun has to come out while the last drops are still falling, and not be high in the sky
+    bow: o.from > 0.15 && o.to < 0.12 && (w.cloud || 0) < 0.75 && N < 0.5 ? Math.sin(cl(now - Math.floor(now)) * Math.PI) : 0,
+    n: Math.floor(w.born2 || 0),
   };
 };
-function puddles(geo, { wet, rain, n }) {
+// something that happens every now and then, for as long as it wants: how far it has got, or -1
+const spell = (id, every, odds) => {
+  const t = tk / every + hs(id, 71),
+    n = Math.floor(t),
+    a = hs(id, n) * 0.55,
+    b = 0.2 + hs(n, id) * (0.95 - a - 0.2),
+    u = (t - n - a) / b;
+  return hs(id + 7, n) < odds && u > 0 && u < 1 ? { u, n } : null;
+};
+function puddles(geo, { wet, rain }) {
+  const n = 1;
   if (wet <= 0) return;
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 14; i++) {
+    // the lowest places fill up first, and dry last
     const p = geo.SP[(hs(i, n) * geo.SP.length) | 0],
-      z = wet * (0.6 + hs(n, i) * 0.7);
+      z = cl(wet * 1.5 - hs(i, 8) * 0.75) * (0.5 + hs(n, i));
     if (!p) return;
     const x = p[0] + 18,
       y = p[1] + 10;
-    g.globalAlpha = 0.5 * Math.min(1, wet * 2);
+    if (z <= 0.04) continue;
+    g.globalAlpha = 0.5;
     el(x, y, 26 * z, 8 * z, '#8fc3c6');
     el(x - 5 * z, y - 2 * z, 11 * z, 2.6 * z, '#d5eeea');
     if (rain > 0) {
@@ -1904,17 +1920,17 @@ function shower(geo, { rain, bow }) {
       g.stroke();
     });
   }
-  if (rain > 0) {
-    g.globalAlpha = rain * 0.09;
+  if (rain > 0.02) {
+    g.globalAlpha = 0.02 + rain * 0.12;
     g.fillStyle = '#3f5560';
     g.beginPath();
     g.ellipse(680, 500, 700 * geo.s, 480 * geo.s, 0, 0, T);
     g.fill();
-    g.globalAlpha = rain * 0.72;
+    g.globalAlpha = 0.35 + rain * 0.4;
     g.strokeStyle = '#eef8f8';
     g.lineWidth = 2.2;
     g.beginPath();
-    for (let i = 0; i < 170; i++) {
+    for (let i = 0; i < 40 + rain * 260; i++) {
       const u = (tk * (1.5 + hs(i, 3) * 0.5) + hs(i, 4)) % 1,
         x = 40 + hs(i, 1) * 1280,
         y = 60 + hs(i, 2) * 760 + u * 150;
@@ -1928,11 +1944,11 @@ function shower(geo, { rain, bow }) {
 // flowers that open and close, in ten minutes
 function patches(geo, w) {
   if (w.flow < 0.15 || snow > 0.25) return;
-  const n = Math.min(14, w.flow * 18);
-  for (let i = 0; i < n; i++) {
-    const t = tk / 600 + hs(i, 31),
-      k = Math.floor(t),
-      u = t - k,
+  // more of them after the rain
+  for (let i = 0; i < 26; i++) {
+    const f_ = spell(geo.k * 40 + i, 900, w.flow * (0.25 + (w.ground ?? 0.5) * 0.9));
+    if (!f_) continue;
+    const { u, n: k } = f_,
       p = geo.SP[(hs(i + k * 7, geo.k + 3) * geo.SP.length) | 0];
     if (!p) return;
     const z = ease(Math.min(1, u * 5, (1 - u) * 7)),
@@ -1978,7 +1994,7 @@ function ambience(geo, w) {
     g.globalAlpha = 1;
   }
 }
-function above(geo, w) {
+function above(geo, w, { cloud = 0.3 } = {}) {
   if (w.flow > 0.25 && N < 0.4 && snow < 0.25)
     for (let i = 0; i < 9; i++) {
       const b = bugs[i],
@@ -1991,10 +2007,10 @@ function above(geo, w) {
     }
   // a flock, every now and then
   if (w.tree > 0.35 && N < 0.6) {
-    const t = tk / 38 + geo.k * 0.37,
-      n = Math.floor(t),
-      u = (t - n) * 1.9;
-    if (u < 1) {
+    const f_ = spell(geo.k * 3 + 1, 95, 0.75),
+      u = f_ ? f_.u : 2,
+      n = f_?.n;
+    if (f_) {
       const d = hs(n, 1) < 0.5 ? 1 : -1,
         y0 = 180 + hs(n, 2) * 520,
         x0 = 680 + d * (-860 + u * 1720);
@@ -2014,7 +2030,7 @@ function above(geo, w) {
   for (let i = 0; i < 2; i++) {
     const x = ((tk * (9 + i * 4) + i * 1100 + geo.k * 300) % 2300) - 450,
       y = 330 + i * 290 + Math.sin(tk * 0.02 + i) * 60;
-    g.globalAlpha = 0.07 * (1 - N);
+    g.globalAlpha = (0.03 + cloud * 0.08) * (1 - N);
     g.fillStyle = '#3f5560';
     g.beginPath();
     for (const [a, b, c, e] of [
@@ -2591,7 +2607,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     g.globalAlpha = 1;
   }
   ambience(geo, w);
-  const sky = rainOn(geo, w);
+  const sky = rainOn(geo, w, now);
   puddles(geo, sky);
   patches(geo, w);
   const O = [],
@@ -2865,7 +2881,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
           }
         }
         if (j === '' && S.lanterns && k % 8 === 7) j = 'lantern';
-        if (sky.rain > 0.3 && !j && k % 5 !== 2) j = 'leaf'; // and one in five likes it
+        if (!j && sky.rain > 0.05 + r(23) * 0.95) j = 'leaf'; // everyone has their own idea of how much is too much
         crowdOf.push({ who, look, r, child, s, m, j, what, dance, k, x: m.x, y: m.y, r_: r, z: 1 });
       }
       for (const a of crowdOf) a.r = a.s * 0.8;
@@ -2917,7 +2933,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   O.sort((a, b) => a[0] - b[0]);
   for (const o of O) o[1]();
   shower(geo, sky);
-  if (sky.rain < 0.5) above(geo, w);
+  if (sky.rain < 0.5) above(geo, w, sky);
   if (P && P.knows.boats && dk && prog(dk) >= 1) {
     const [X, Y] = geo.dock;
     boat(X + 125, Y + 138, C.roof);

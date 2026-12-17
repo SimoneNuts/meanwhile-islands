@@ -125,7 +125,7 @@ const remember = (n, f) => {
   };
   some();
 };
-const SMOOTH = ['T', 'dust', 'snow', 'moss', 'fern', 'tree', 'flow'];
+const SMOOTH = ['T', 'dust', 'snow', 'moss', 'fern', 'tree', 'flow', 'ground'];
 function stateAt(i, n) {
   const F = (n < opened && memory ? memory : snapshots)[i.k];
   if (!F || n >= w.n - 1) return i.m;
@@ -679,6 +679,8 @@ function statusLine(i, n) {
           tent: 'They are pitching a tent.',
           stones: 'They are raising great stones.',
         }[b.k] || 'They are at work.';
+  if (m.rain > 0.65) return 'It is pouring.';
+  if (m.rain > 0.1 && m.snow < 0.2) return 'It is raining.';
   if (m.dust > 0.35) return 'There is still dust in the sky.';
   if (m.snow > 0.3) return 'It is snowing.';
   return m.people

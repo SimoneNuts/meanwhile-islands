@@ -235,6 +235,11 @@ export function wonder(r, m, told, busy) {
       [/ ice|frost|mitten/, m.snow > 0.05 && !warm],
       [/warm|bees|berries|flower|drought|firefl|moth|frog|grass|turtle|spring/i, !cold],
       [/rain|moss|mushroom|frog|firefl/, m.geo.b !== 'desert'],
+      // the weather has its own mind: these can only be told when they are true
+      [/rain|storm|puddle/, (m.ground ?? 0.5) > 0.5],
+      [/drought|so low/, (m.ground ?? 0.5) < 0.2],
+      [/fog|see from one tree/, (m.air2 ?? 0.6) > 0.5],
+      [/No wind|without wind/, Math.abs(m.wind ?? 0) < 0.12],
       [/tree|woods|bush|leaves/, m.tree > 0.3],
       [/seed|flower|berries/, m.flow > 0.2],
     ],
