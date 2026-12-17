@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).parent.parent
 PAGE = (ROOT / 'dist/index.html').as_uri()
-HIDE = '#where,.zoom,#away{display:none!important}#world{height:640px!important}'
+HIDE = '#where,.zoom,#away,#welcome,#tip{display:none!important}#world{height:640px!important}'
 FONT = ''.join(
     f"@font-face{{font-family:Fredoka;font-weight:{w};src:url(data:font/woff2;base64,"
     + base64.b64encode((ROOT / f'node_modules/@fontsource/fredoka/files/fredoka-latin-{w}-normal.woff2').read_bytes()).decode() + ')}' for w in (500, 600))
