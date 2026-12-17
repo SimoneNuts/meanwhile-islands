@@ -103,7 +103,11 @@ function thing(t, d = 0) {
   if (a && d) return /^[a-z-]+$/.test(s) && G.a ? (a[1].toLowerCase() === 'the' ? G.one(s) : G.a(s)) : null;
   return null;
 }
+// the names of the islands stay as they are, even when they are also the name of a thing
+const NAMES = new Set();
+export const keep = (names) => names.forEach((n) => NAMES.add(n));
 function whole(t, d = 0) {
+  if (NAMES.has(t)) return t;
   if (exact.has(t)) return exact.get(t);
   if (t.endsWith('.') && exact.has(t.slice(0, -1))) return exact.get(t.slice(0, -1)) + '.';
   // a plain list: "thick fur, big ears"

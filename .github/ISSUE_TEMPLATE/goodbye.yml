@@ -1,0 +1,14 @@
+name: Let my island go
+description: The sea will take it back. Nobody knows when, or how.
+title: Goodbye, island
+labels: [goodbye]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Press the button below and you are not its Keeper any more. Nobody decides how it ends: some day soon, the sea will.
+        If you change your mind before then, ask for an island again, and this one stays.
+  - type: input
+    attributes:
+      label: Nothing to fill in
+      description: Whatever you write here is not read.

@@ -70,9 +70,9 @@ What you can check, and what you cannot: from one save to the next, anyone can l
 
 ## Keep an island
 
-Press [Found an island](https://github.com/SimoneNuts/meanwhile-islands/issues/new?template=island.yml) and send the request. Nobody has to approve it. In a few minutes something rises from the sea: a bare rock with a few fish, somewhere in the fog. You cannot choose it, or tell it what to become. You are its Keeper: you watch, and you remember.
+Press [Found an island](https://github.com/SimoneNuts/meanwhile-islands/issues/new?template=island.yml) and send the request. Nobody has to approve it. It closes by itself when the island is yours, and in about three minutes something rises from the sea: a bare rock with a few fish, somewhere in the fog. You cannot choose it, or tell it what to become. You are its Keeper: you watch, and you remember.
 
-Nobody else can see it until a boat finds it, or until its own people sail out of the fog by themselves. It never ends, unless you close the request. Then it does, and nobody knows when, or how.
+Nobody else can see it until someone finds it, or until its own people come out of the fog by themselves. It never ends, unless you [let it go](https://github.com/SimoneNuts/meanwhile-islands/issues/new?template=goodbye.yml). Then it does, and nobody knows when, or how.
 
 One island each, for GitHub accounts that are at least a week old. Where it is, what it looks like and who will live there come from the dice. The rules are in [`scripts/keepers.mjs`](scripts/keepers.mjs), and what people write in the request is never read.
 

@@ -43,6 +43,18 @@ export async function setClock() {
   } catch {} // no network, or a page opened from a folder: the device will do
 }
 const real = () => (wall() - EPOCH) / 36e5;
+// how many of our minutes ago it was that hour there
+export const minutesAgo = (n) => {
+  let a = 0,
+    b = Math.max(real(), 0);
+  const c = b;
+  if (worldHours(b) <= n) return 0;
+  for (let i = 0; i < 40; i++) {
+    const m = (a + b) / 2;
+    worldHours(m) < n ? (a = m) : (b = m);
+  }
+  return (c - a) * 60;
+};
 export const hoursNow = () => worldHours(real());
 // days of theirs in one of our days, right now
 export const paceNow = () => worldHours(real() + 1) - worldHours(real());

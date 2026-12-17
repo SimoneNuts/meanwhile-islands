@@ -82,10 +82,10 @@ const date = (d) => d.toISOString().slice(0, 10),
 for (const e of keep.diary) e.d ??= date(when(e.n));
 after.push(...inform(keep, w, name));
 if (!DRY) push(keep); // from here on it has happened
-for (const { issue, text, close } of DRY ? [] : after)
+for (const { issue, text, why } of DRY ? [] : after)
   try {
-    await gh('POST', `issues/${issue}/comments`, { body: text });
-    if (close) await gh('PATCH', `issues/${issue}`, { state: 'closed', state_reason: 'not_planned' });
+    if (text) await gh('POST', `issues/${issue}/comments`, { body: text });
+    if (why) await gh('PATCH', `issues/${issue}`, { state: 'closed', state_reason: why });
   } catch (e) {
     console.error(e.message);
   }

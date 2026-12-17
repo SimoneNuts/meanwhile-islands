@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   # someone asks for an island, or lets it go
   issues:
-    types: [opened, closed, reopened]
+    types: [opened, reopened]
   schedule:
     # Once an hour: what the world remembers, and a fresh save online. GitHub is often late and skips many of these, so it is
     # asked four times: whoever comes less than forty minutes after the last one goes home. Nothing breaks if nobody comes.

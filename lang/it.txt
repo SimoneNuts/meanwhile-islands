@@ -2887,14 +2887,14 @@ Il suo Custode l’ha lasciata andare. Nessuno sa quando, né come, finirà.
 Nobody found it: on day {1} its people sailed out of the fog by themselves.
 Non l’ha trovata nessuno: il giorno {1} è stato il suo popolo a uscire dalla nebbia.
 
-The first boat found it on day {1}.
-La prima barca l’ha trovata il giorno {1}.
+It was found on day {1}.
+È stata trovata il giorno {1}.
 
-Nobody else knows it is here. No boat has found it yet.
-Nessun altro sa che è qui. Nessuna barca l’ha ancora trovata.
+Nobody else knows it is here. Nobody has found it yet.
+Nessun altro sa che è qui. Nessuno l’ha ancora trovata.
 
-No boat has found it yet. You can see it because someone told you where to look.
-Nessuna barca l’ha ancora trovata. La vedi perché qualcuno ti ha detto dove guardare.
+Nobody has found it yet. You can see it because someone told you where to look.
+Nessuno l’ha ancora trovata. La vedi perché qualcuno ti ha detto dove guardare.
 
 Keep it after all
 Anzi, la tengo
@@ -2965,7 +2965,7 @@ Non c’è una lista di quello che possono scoprire. Provano con quello che trov
 It forgets, as we do. The last weeks are clear, of the years before only what mattered is left.
 Dimentica, come noi. Le ultime settimane sono chiare, degli anni prima resta solo quello che contava.
 
-A purple dot in the story is a page written by an AI.
+A purple mark in the story is a page written by an AI.
 Un punto viola nella storia è una pagina scritta da un’AI.
 
 An island of your own
@@ -2995,8 +2995,8 @@ It is only a rock, for now. You are its Keeper.
 You cannot tell it what to become. You can watch.
 Non puoi dirle cosa diventare. Puoi guardare.
 
-Nobody else knows it is here, until a boat finds it.
-Nessun altro sa che è qui, finché una barca non la trova.
+Nobody else knows it is here, until someone finds it.
+Nessun altro sa che è qui, finché qualcuno non la trova.
 
 See my island
 Vedi la mia isola
@@ -3471,6 +3471,289 @@ nel passato
 
 {1}, {n} days
 {1}, {n} giorni
+
+# Story and Life
+Kept by {1}, that is you.
+Custodita da {1}, cioè tu.
+
+Kept by {1}.
+Custodita da {1}.
+
+It rose from the sea on day {n}.
+È sorta dal mare il giorno {n}.
+
+The island of {1} is on its way
+L’isola di {1} sta arrivando
+
+Are you {1}?
+Sei {1}?
+
+This link is for the Keeper of the island. If it is you, this browser will remember.
+Questo link è per il Custode dell’isola. Se sei tu, questo browser se lo ricorderà.
+
+Yes, it is me
+Sì, sono io
+
+No, just looking
+No, sto solo guardando
+
+This is not me
+Non sono io
+
+Your island is on its way
+La tua isola sta arrivando
+
+Send the request on GitHub and come back here. It rises about three minutes later.
+Invia la richiesta su GitHub e torna qui. Sorge circa tre minuti dopo.
+
+Nothing has arrived from GitHub yet. The request has to be sent, from an account that is at least a week old.
+Da GitHub non è ancora arrivato niente. La richiesta va inviata, da un account che ha almeno una settimana.
+
+Send the request on GitHub: one button, nothing to write.
+Invia la richiesta su GitHub: un bottone, niente da scrivere.
+
+Come back here. The page counts the minutes: about three.
+Torna qui. La pagina conta i minuti: circa tre.
+
+A bare rock rises from the sea, and the page takes you there.
+Una roccia nuda sorge dal mare, e la pagina ti ci porta.
+
+Your GitHub name
+Il tuo nome su GitHub
+
+The account has to be at least a week old.
+L’account deve avere almeno una settimana.
+
+Continue on GitHub
+Continua su GitHub
+
+Not now
+Non adesso
+
+It rises from the sea in about {n} minutes.
+Sorge dal mare tra circa {n} minuti.
+
+It rises from the sea in less than a minute.
+Sorge dal mare tra meno di un minuto.
+
+Stay here, and this page takes you there. The island you see now is Meanwhile, where everything began.
+Resta qui, e questa pagina ti ci porta. L’isola che vedi adesso è Meanwhile, dove tutto è cominciato.
+
+Everywhere
+Ovunque
+
+People
+Popolo
+
+Animals
+Animali
+
+Ideas
+Idee
+
+Hunters
+Cacciatori
+
+On the grass
+Sull’erba
+
+In the sea
+In mare
+
+What they know
+Cosa sanno
+
+Family
+Famiglia
+
+Their life so far
+La sua vita finora
+
+What the {1} are like
+Come sono @i {1}
+
+In the last hour
+Nell’ultima ora
+
+In the last day
+Nell’ultimo giorno
+
+Before
+Prima
+
+The time of the {1}
+Il tempo @di @i {1}
+
+After the {1}
+Dopo @i {1}
+
+Before anyone
+Prima di tutti
+
+{n1} of them today. They know {n2} things.
+Oggi sono {n1}. Sanno fare {n2} cose.
+
+{n1} of them today. They know {n2} thing.
+Oggi sono {n1}. Sanno fare una cosa.
+
+At most {n1} of them, who knew {n2} things.
+Sono stati al massimo {n1}, e sapevano fare {n2} cose.
+
+At most {n1} of them, who knew {n2} thing.
+Sono stati al massimo {n1}, e sapevano fare una cosa.
+
+The houses are empty. Life goes on around them.
+Le case sono vuote. La vita va avanti tutto intorno.
+
+Empty houses, and nobody to ask.
+Case vuote, e nessuno a cui chiedere.
+
+Animals on land, and nobody who talks yet.
+Animali sulla terra, e ancora nessuno che parli.
+
+Bare rock, and something that swims.
+Roccia nuda, e qualcosa che nuota.
+
+First the rock, then the sea, then the grass.
+Prima la roccia, poi il mare, poi l’erba.
+
+Since day {n}, {1}
+Dal giorno {n}, {1}
+
+Nobody remembers much of it.
+Nessuno ne ricorda granché.
+
+All {n} moments
+Tutti e {n} i momenti
+
+just now
+adesso
+
+{n} minutes ago
+{n} minuti fa
+
+an hour ago
+un’ora fa
+
+{n} hours ago
+{n} ore fa
+
+yesterday
+ieri
+
+{n} days ago
+{n} giorni fa
+
+Day {n}, {1}
+Giorno {n}, {1}
+
+{n} {1} live here
+Qui vivono {n} {1}
+
+Nobody lives here any more
+Qui non vive più nessuno
+
+Only animals, for now
+Solo animali, per ora
+
+There are more of them every day. Here since day {n}.
+Ogni giorno sono di più. Qui dal giorno {n}.
+
+There are fewer of them than there were. Here since day {n}.
+Sono meno di prima. Qui dal giorno {n}.
+
+There are about as many as a few days ago. Here since day {n}.
+Sono più o meno quanti erano qualche giorno fa. Qui dal giorno {n}.
+
+One kind of animal, from the sea to the grass.
+Una sola specie, dal mare all’erba.
+
+One kind of animal, all in the sea.
+Una sola specie, tutta in mare.
+
+{n} kinds of animals, from the sea to the grass.
+{n} specie di animali, dal mare all’erba.
+
+{n} kinds of animals, all in the sea.
+{n} specie di animali, tutte in mare.
+
+parent
+genitore
+
+partner
+compagnia
+
+child
+figlio
+
+{n} day old
+{n} giorno
+
+tents
+tende
+
+houses
+case
+
+fields
+campi
+
+boats
+barche
+
+bridges
+ponti
+
+orchards
+frutteti
+
+mills
+mulini
+
+stone walls
+muri di pietra
+
+markets
+mercati
+
+clocks
+orologi
+
+lighthouses
+fari
+
+parties
+feste
+
+flying
+volare
+
+rockets
+razzi
+
+{n} of them
+Sono {n}
+
+Day {n1} to day {n2}
+Dal giorno {n1} al giorno {n2}
+
+at {n} days
+a {n} giorni
+
+at {n} day
+a {n} giorno
+
+toolmaking
+attrezzi
+
+lamps
+lanterne
+
+letters
+scrittura
+
+stargazing
+stelle
 
 # What things are made of
 [things]

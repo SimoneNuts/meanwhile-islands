@@ -18,10 +18,11 @@ import {
   inventionPortrait,
 } from './draw.js';
 import { SEED, KEEPERS } from './config.js';
-import { hoursNow as worldNow, paceNow, setClock, wall } from './time.js';
+import { hoursNow as worldNow, minutesAgo, paceNow, setClock, wall } from './time.js';
+import { KNOWN, chapters, icon, knows, weight } from './chapters.js';
 import { open } from './save.js';
 import { islandNames } from './names.js';
-import { LANGS, choose, lang, legends as W, translate } from './i18n.js';
+import { LANGS, choose, keep as untouched, lang, legends as W, translate } from './i18n.js';
 import { loreOf, telling, titleOf } from './legends.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
@@ -38,7 +39,7 @@ const $ = (i) => document.getElementById(i),
     return t * t * (3 - 2 * t);
   },
   esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
-const plural = (d) => (d === 1 ? '1 day' : d + ' days'),
+const plural = (d, t = 'day') => (d === 1 ? '1 ' + t : d + ` ${t}s`),
   hoursNow = () => Math.max(1, worldNow()),
   w = globalThis.WORLD, // from main.js, a few days behind
   total = Math.floor(hoursNow()),
@@ -47,10 +48,12 @@ const plural = (d) => (d === 1 ? '1 day' : d + ' days'),
   phenomena = [];
 const naming = islandNames(SEED),
   islandName = (k) => naming(w.I[k]);
+untouched(w.I.map((i) => islandName(i.k)));
 w.heard = pages;
 w.asked = asks;
-// Whose island is it? The link that a keeper gets says it once, and this browser remembers. A link without `mine` is for friends:
-// it shows an island that may still be hidden in the fog, and nothing is remembered.
+// Whose island is it? There is no way to sign in, and the link that a keeper gets is on a public page: anyone can open it.
+// So the page asks, once, and this browser remembers the answer. Without a yes it is the link for friends: it shows an island
+// that may still be hidden in the fog, and says whose it is.
 const ask = new URLSearchParams(location.search),
   asked = /^[a-z\d-]{1,39}$/i.test(ask.get('keeper') || '') ? ask.get('keeper').toLowerCase() : '',
   store = (k, v) => {
@@ -60,13 +63,7 @@ const ask = new URLSearchParams(location.search),
       return null;
     }
   };
-if (asked && ask.has('mine')) {
-  store('meanwhile-keeper', asked);
-  try {
-    history.replaceState(null, '', `?keeper=${asked}`); // what gets copied from the address bar is the link for friends
-  } catch {}
-}
-let keeper = (store('meanwhile-keeper') || '').toLowerCase();
+let keeper = (store('meanwhile-mine') || '').toLowerCase();
 const of = (i, name) => !!name && i.keeper?.name.toLowerCase() === name,
   own = (i) => of(i, keeper) || of(i, asked),
   // since when can it be seen from here? For everyone, since a boat found it. For its keeper, since it rose from the sea
@@ -725,14 +722,63 @@ const portrait = (q, type) => {
     f.append(c, k);
     return f;
   };
+// who was there, standing on their own piece of land
+function scene(i, c) {
+  const o = document.createElement('canvas'),
+    x = ((o.width = 640), (o.height = 200), o.getContext('2d')),
+    m = i.m,
+    all = [...m.L, ...m.dead],
+    g = c.p && all.find((l) => l.id === c.p.lineage)?.g,
+    there = all
+      .filter((l) => l.born < c.to && (l.died || Infinity) > c.from && l.id !== c.p?.lineage)
+      .sort((a, b) => (b.g.land > 0.5) - (a.g.land > 0.5) || (b.pop || 0) - (a.pop || 0)),
+    gone = c.to !== Infinity;
+  x.fillStyle = gone ? '#b9d2c6' : '#a9d6d0';
+  x.fillRect(0, 0, 640, 200);
+  x.fillStyle = gone ? '#c3cba6' : '#b9d79a';
+  x.beginPath();
+  x.ellipse(320, 252, 420, 108, 0, 0, 7);
+  x.fill();
+  const put = (X, Y, z, f) => {
+    x.save();
+    x.translate(X, Y);
+    x.scale(z, z);
+    f();
+    x.restore();
+  };
+  if (g)
+    for (const [X, Y, z] of [
+      [196, 168, 0.8],
+      [262, 176, 1.06],
+      [338, 170, 0.92],
+      [404, 178, 1.12],
+      [470, 168, 0.78],
+    ])
+      put(X, Y, z, () => folk(x, g, 44, X, false, { sc: '#d9775a' }));
+  const beasts = there.filter((l) => l.g.land > 0.5).slice(0, g ? 2 : 4),
+    X = g ? [84, 566] : [130, 270, 400, 530];
+  beasts.forEach((l, j) =>
+    put(X[j], 172 + (j % 2) * 6, g ? 0.8 : 1.05, () =>
+      (l.g.hand > 0.42 && l.g.brain > 0.4 && l.g.size <= 0.55 ? folk : beast)(x, l.g, l.g.size > 0.55 ? 36 : 34, 0, false),
+    ),
+  );
+  if (!g && !beasts.length) {
+    x.fillStyle = '#8ec7c3';
+    x.fillRect(0, 96, 640, 104);
+    there.slice(0, 3).forEach((l, j) => put(170 + j * 150, 146 + (j % 2) * 18, 1, () => fish(x, l.g, 36, 1)));
+  }
+  return o;
+}
+// a small face beside every name
+const faces = (box, i) =>
+  box.querySelectorAll('.kin').forEach((b) => {
+    const p = b.dataset.p && i.lives.get(+b.dataset.p),
+      l = b.dataset.s && [...i.m.L, ...i.m.dead].find((o) => o.id === +b.dataset.s);
+    if (p || l) b.prepend(p ? face(p) : portrait(l.g, kindOf(i, l)));
+  });
 // ---------- the ones to know ----------
 const islandOf = (p) => w.I[Math.floor(p.id / (p.id < 1e6 ? 10000 : 1e7))],
-  daysOld = (p, n) => Math.max(0, Math.floor((n - p.born) / DAY)),
-  about = (e) => {
-    const p = e.who && w.I[e.i].lives.get(e.who),
-      t = [p && e.k !== 'life' ? `${p.name} was there` : '', e.i ? islandName(e.i) : ''].filter(Boolean).join(', ');
-    return t ? `<small>${esc(t)}</small>` : '';
-  };
+  daysOld = (p, n) => Math.max(0, Math.floor((n - p.born) / DAY));
 function face(p, n = w.n) {
   const at = p.end || n;
   if (p.kind === 'wild') return portrait(p.g, p.g.land < 0.5 ? 'sea' : 'land');
@@ -781,14 +827,8 @@ function story() {
     par = kin(p.kin.parents),
     kids = kin(p.kin.kids),
     mate = p.kin.partner && L.get(p.kin.partner),
-    family = [
-      par.length && `Child of ${par.map(link).join(' and ')}`,
-      mate && `With ${link(mate)}`,
-      kids.length && `${kids.length > 1 ? 'Children' : 'Child'}: ${kids.map(link).join(', ')}`,
-    ]
-      .filter(Boolean)
-      .map((t) => `<p>${t}</p>`)
-      .join('');
+    tie = (a, t) => a.map((q) => `<div>${link(q)}<small>${t}</small></div>`).join(''),
+    family = tie(par, 'parent') + tie(mate ? [mate] : [], 'partner') + tie(kids, 'child');
   $('story').classList.remove('creature');
   $('story-face').replaceChildren(face(p));
   $('sheet-title').textContent = p.name;
@@ -804,12 +844,14 @@ function story() {
       ? `${W.line.replace('Wants', 'Wanted').replace(/^Is /, 'Was ')} It happened on day ${dayOf(W.done)}.`
       : W.line.replace('Wants', p.end ? 'Wanted' : 'Wants').replace(/^Is /, p.end ? 'Was ' : 'Is ') +
         (W.from ? ` ${W.from} wanted it first.` : '');
-  $('story-kin').innerHTML = family;
+  $('story-kin').innerHTML = family && `<h3>Family</h3><div class="ties">${family}</div>`;
+  faces($('story-kin'), i);
+  $('story-life').hidden = !p.diary.length;
   $('story-diary').innerHTML = [...p.diary]
     .reverse()
     .map(
       (d) =>
-        `<li${d.big ? ' class="big"' : ''}><button data-n="${d.n}"><em>Day ${dayOf(d.n)}</em><span>${esc(d.t)}</span></button></li>`,
+        `<li${d.big ? ' class="big"' : ''}><button data-n="${d.n}"><em>at ${plural(Math.max(1, daysOld(p, d.n)))}</em><span>${esc(d.t)}</span></button></li>`,
     )
     .join('');
   $('story-kin')
@@ -918,7 +960,7 @@ function page() {
   const G = guide(l, m.L, P),
     all = [...m.L, ...m.dead],
     go = (o) => `<button class="kin" data-s="${o.id}">${esc(o.name)}</button>`,
-    names = (a) => a.slice(0, 4).map(go).join(', ') + (a.length > 4 ? ' and others' : ''),
+    names = (a) => a.slice(0, 4).map(go).join(' ') + (a.length > 4 ? ' <span>and others</span>' : ''),
     from = all.find((o) => o.id === l.parent),
     became = all.filter((o) => o.parent === id),
     before = stateAt(i, Math.max(l.born, w.n - 5 * DAY)).L.find((o) => o.id === id)?.pop || l.pop,
@@ -933,14 +975,14 @@ function page() {
             : '',
     known = i.lives.cast().filter((p) => p.line === id),
     rows = [
-      ['Eats', [esc(G.eats.text), names(G.eats.who)].filter(Boolean).join(', and ')],
+      ['Eats', [esc(G.eats.text), names(G.eats.who)].filter(Boolean).join(' ')],
       ['Hides from', G.enemies.length ? names(G.enemies) : l.died ? '' : 'nobody'],
       ['Size', G.size],
       ['Has', esc(G.body)],
       ['Mind', G.mind],
       ['Comes from', from ? go(from) : l.ai === 2 ? 'across the sea' : l.ai ? 'nobody knows' : 'the beginning'],
       ['Became', names(became)],
-      ['You may know', known.map(link).join(', ')],
+      ['You may know', known.map(link).join(' ')],
     ].filter((r) => r[1]);
   $('story').classList.add('creature');
   $('story-face').replaceChildren(portrait(l.g, kindOf(i, l)));
@@ -953,7 +995,9 @@ function page() {
   $('story-trait').textContent = G.note;
   $('story-want').hidden = true;
   $('story-diary').innerHTML = '';
+  $('story-life').hidden = true;
   $('story-kin').innerHTML = `<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  faces($('story-kin'), i);
   $('story-kin')
     .querySelectorAll('button')
     .forEach((b) => (b.onclick = () => (b.dataset.s ? study(i, +b.dataset.s) : read(i.lives.get(+b.dataset.p)))));
@@ -963,7 +1007,7 @@ const phone = () => VW <= 720;
 let panel = '', // the open one
   before = '', // where the open story was chosen from
   opener = null;
-const TITLES = { islands: 'Islands', past: 'What happened', about: 'Meanwhile Islands', settings: 'Settings' };
+const TITLES = { islands: 'Islands', past: 'Story', about: 'Meanwhile Islands', settings: 'Settings' };
 // the middle of what can be seen stays the same when something covers a part of it
 const cover = (x, y) => {
   const t = tx || { x: cx, y: cy, z },
@@ -992,6 +1036,8 @@ function openPanel(name) {
     $('sheet').style.removeProperty('--h');
     cover(phone() ? 0 : 406, phone() ? VH / 2 : 0);
   }
+  if (name === 'past') everywhere = onMap();
+  if (name === 'life') picked = false;
   for (const c of $('body').children) c.hidden = c.id !== name;
   if (name !== 'story' && name !== 'legend') $('sheet-title').textContent = TITLES[name] || islandName(focused); // a story has its own name
   $('back-to').hidden = !before;
@@ -1034,7 +1080,10 @@ $('close').onclick = closePanel;
 $('back-to').onclick = () => openPanel(before);
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!$('born').hidden) born(false);
+  if (!$('claim').hidden) location.replace(location.pathname);
+  else if (!$('how').hidden) founding(false);
+  else if (!$('born').hidden) born(false);
+  else if (!$('soon').hidden) soon(false);
   else if (!$('welcome').hidden) welcome(false);
   else closePanel();
 });
@@ -1069,6 +1118,7 @@ addEventListener('keydown', (e) => {
   };
 }
 // every island anyone has found, for those who would rather read than look for it on the map
+const keptBy = (i) => `Kept by ${esc(i.keeper.name)}${of(i, keeper) ? ', that is you' : ''}`;
 function renderIslands() {
   $('isles').replaceChildren(
     ...known(w.n)
@@ -1077,7 +1127,11 @@ function renderIslands() {
         const l = document.createElement('li'),
           b = document.createElement('button'),
           P = i.m.people;
-        b.innerHTML = `<b>${esc(islandName(i.k))}</b><span>${i.keeper ? `${own(i) && of(i, keeper) ? 'Yours' : `Kept by ${esc(i.keeper.name)}`}. ` : ''}${esc(i.m.era())}${P ? `, ${Math.round(P.pop)} ${esc(P.name)}` : ''}</span>`;
+        b.innerHTML = `<b>${esc(islandName(i.k))}</b><span class="line">${i.keeper ? `<span>${keptBy(i)}.</span> ` : ''}<span>${esc(i.m.era())}</span>${P ? `, ${Math.round(P.pop)} ${esc(P.name)}` : ''}</span>`;
+        const top =
+          (P && i.m.L.find((l) => l.id === P.lineage)) ||
+          [...i.m.L].sort((x, y) => (y.g.land > 0.5) - (x.g.land > 0.5) || y.pop - x.pop)[0];
+        if (top) b.prepend(portrait(top.g, kindOf(i, top)));
         if (i.k === focused) b.setAttribute('aria-current', 'true');
         b.onclick = () => {
           if (phone()) closePanel();
@@ -1159,9 +1213,8 @@ function voice(n, i, e, live) {
   }
   heard = w.n;
   if (panel) return;
-  const wait = keeper && !myIsland() && w.asked.some((a) => a.do === 'found' && a.name.toLowerCase() === keeper);
-  const line = wait
-    ? 'Something is about to rise from the sea.'
+  const line = waiting()
+    ? rises()
     : onMap()
       ? 'Tap an island to go there.'
       : own(i) && !i.m.L.some((l) => l.g.land > 0.5)
@@ -1273,26 +1326,51 @@ function legend(l, i) {
       )
       .join('') || '<li class="one">The story is still as it was told the first time.</li>';
 }
+let tab = 'folk', // what is being looked at: the people, the animals, the ideas
+  picked = false;
+for (const b of document.querySelectorAll('#tabs button'))
+  b.onclick = () => {
+    tab = b.dataset.tab;
+    picked = true;
+    renderCards();
+  };
 function renderCards() {
   const i = w.I[focused],
     m = i.m,
-    P = m.people;
+    P = m.people,
+    alive = m.L.filter((l) => l.pop > 2 && l.id !== P?.lineage).sort((a, b) => b.pop - a.pop),
+    past = [...m.dead].filter((l) => l.died - l.born > 3 * DAY).reverse(),
+    V = m.peoples
+      .flatMap((p) => (p.inventions || []).map((v) => ({ v, p })))
+      .slice(-6)
+      .reverse(),
+    L = P ? m.lore?.[`${P.lineage}.${P.born}`] || [] : [],
+    K = P ? knows(P) : [];
   renderCast();
+  const some = { folk: !!P || !$('cast-section').hidden, beasts: true, ideas: !!(K.length || V.length || L.length) };
+  if (!some[tab] || (!picked && some.folk)) tab = some.folk ? 'folk' : 'beasts';
+  for (const b of document.querySelectorAll('#tabs button')) {
+    b.disabled = !some[b.dataset.tab];
+    b.setAttribute('aria-pressed', b.dataset.tab === tab);
+  }
+  for (const t of ['folk', 'beasts', 'ideas']) $('life-' + t).hidden = t !== tab;
+  // the island at a glance
+  const c = chapters(m, w.n, Math.max(0, since(i)))[0],
+    n = P && Math.round(P.pop),
+    was = P && stateAt(i, Math.max(P.born + 1, w.n - 5 * DAY)).people,
+    before = was && was.born === P.born ? was.pop : n;
+  $('glance-scene').replaceChildren(scene(i, c));
+  $('glance-who').textContent = P ? `${n} ${P.name} live here` : c.after ? 'Nobody lives here any more' : 'Only animals, for now';
+  $('glance-more').textContent = P
+    ? `${n > before * 1.08 ? 'There are more of them every day.' : n < before * 0.92 ? 'There are fewer of them than there were.' : 'There are about as many as a few days ago.'} Here since day ${dayOf(P.born)}.`
+    : `${alive.length === 1 ? 'One kind of animal' : `${alive.length} kinds of animals`}, from the sea to the grass.`.replace(
+        ', from the sea to the grass',
+        alive.some((l) => l.g.land > 0.5) ? ', from the sea to the grass' : ', all in the sea',
+      );
   const card = (l) => {
-    const p = P && P.lineage === l.id,
-      b = document.createElement('button');
+    const b = document.createElement('button');
     b.className = 'beast';
-    b.append(
-      fig(
-        portrait(l.g, kindOf(i, l)),
-        l.name,
-        l.died
-          ? `until day ${dayOf(l.died)}`
-          : p
-            ? `the people, ${Math.round(P.pop)} of them`
-            : `${place(l.g)}, ${plural(Math.max(1, Math.round((w.n - l.born) / DAY)))}`,
-      ),
-    );
+    b.append(fig(portrait(l.g, kindOf(i, l)), l.name, l.died ? `until day ${dayOf(l.died)}` : `${Math.round(l.pop)} of them`));
     b.onclick = () => {
       if (!l.died && (browsing || film)) goTo(hoursNow());
       if (l.died) goTo(Math.max(l.born + 2, l.died - DAY)); // the last day they were here
@@ -1300,23 +1378,38 @@ function renderCards() {
     };
     return b;
   };
-  $('living').replaceChildren(
-    ...m.L.filter((l) => l.pop > 2)
-      .sort((a, b) => (P?.lineage === b.id) - (P?.lineage === a.id) || b.pop - a.pop)
-      .slice(0, 9)
-      .map(card),
-  );
-  const past = [...m.dead].filter((l) => l.died - l.born > 3 * DAY).reverse();
-  $('extinct').replaceChildren(...past.slice(0, old).map(card));
-  $('more-extinct').hidden = past.length <= old;
-  $('more-extinct').textContent = old ? 'Show more' : `Once lived here (${past.length})`;
-  const V = m.peoples
-    .flatMap((p) => (p.inventions || []).map((v) => ({ v, p })))
-    .slice(-6)
-    .reverse();
+  const group = (id, a) => {
+    $(id).hidden = $(id + '-title').hidden = !a.length;
+    $(id).replaceChildren(...a.slice(0, 8).map(card));
+  };
+  if (tab === 'beasts') {
+    const sea = (l) => l.g.land <= 0.5;
+    group(
+      'hunters',
+      alive.filter((l) => !sea(l) && l.g.diet > 0.5),
+    );
+    group(
+      'grazers',
+      alive.filter((l) => !sea(l) && l.g.diet <= 0.5),
+    );
+    group('swimmers', alive.filter(sea));
+    $('extinct').replaceChildren(...past.slice(0, old).map(card));
+    $('more-extinct').hidden = past.length <= old;
+    $('more-extinct').textContent = old ? 'Show more' : `Once lived here (${past.length})`;
+  }
+  const body = P && m.L.find((l) => l.id === P.lineage);
+  $('meet').hidden = !body;
+  if (body) {
+    $('meet').textContent = `What ${the(P.name)} are like`;
+    $('meet').onclick = () => {
+      if (browsing || film) goTo(hoursNow());
+      study(i, body.id);
+    };
+  }
+  if (tab !== 'ideas') return;
+  $('known-section').hidden = !K.length;
+  $('known').innerHTML = K.map((k) => `<li>${KNOWN[k]}</li>`).join('');
   $('inventions-section').hidden = !V.length;
-  // what they believe
-  const L = P ? i.m.lore?.[`${P.lineage}.${P.born}`] || [] : [];
   $('beliefs-section').hidden = !L.length;
   $('beliefs').replaceChildren(
     ...L.map((l) => {
@@ -1336,20 +1429,148 @@ function renderCards() {
     ),
   );
 }
-const PAGE = 40;
-let shown = PAGE; // how far back the history goes before "Show older"
+// how long ago it was for us
+const ago = (n) => {
+  const t = minutesAgo(n),
+    h = Math.round(t / 60),
+    d = Math.round(t / 1440);
+  return t < 2
+    ? 'just now'
+    : t < 55
+      ? `${Math.round(t)} minutes ago`
+      : h < 2
+        ? 'an hour ago'
+        : h < 22
+          ? `${h} hours ago`
+          : d < 2
+            ? 'yesterday'
+            : `${d} days ago`;
+};
+const the = (n) => The(n).replace('The', 'the');
+const PAGE = 30,
+  FEW = 6; // how many moments of a chapter are told before someone asks for all of them
+let shown = PAGE, // how far back the whole world goes before "Show older"
+  everywhere = false, // the story of this island, or of all of them
+  openAt = null, // the chapters somebody opened or closed: from which hour -> is it open
+  full = new Set(), // the ones told in full
+  storyOf = -1,
+  drawnList = '';
+const moment = (e, where) => {
+  const p = e.who && w.I[e.i].lives.get(e.who),
+    here = [p && e.k !== 'life' ? `${p.name} was there` : '', where ? islandName(e.i) : ''].filter(Boolean).join(', '),
+    s = [`Day ${dayOf(e.n)}, ${ago(e.n)}`, here].filter(Boolean);
+  return `<li><button${reach(e.n) ? '' : ' disabled'} data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}" data-v="${e.v || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}">${icon(e.k)}</i><span><b>${esc(e.t)}</b>${esc(e.x)}${s.map((t) => `<small>${esc(t)}</small>`).join('')}</span></button></li>`;
+};
+// in one line, how it went
+const gist = (i, c) => {
+  const p = c.p,
+    k = p && knows(p).length,
+    land = i.m.L.some((l) => l.pop > 2 && l.g.land > 0.5);
+  if (p)
+    return p.alive
+      ? `${Math.round(p.pop)} of them today. They know ${plural(k, 'thing')}.`
+      : `At most ${Math.round(p.max || p.pop)} of them, who knew ${plural(k, 'thing')}.`;
+  if (c.after) return c.to === Infinity ? 'The houses are empty. Life goes on around them.' : 'Empty houses, and nobody to ask.';
+  return c.to === Infinity
+    ? land
+      ? 'Animals on land, and nobody who talks yet.'
+      : 'Bare rock, and something that swims.'
+    : 'First the rock, then the sea, then the grass.';
+};
 function renderList() {
-  $('older').hidden = E.length <= shown;
+  const i = w.I[focused],
+    from = Math.max(0, since(i));
+  if (storyOf !== focused) {
+    storyOf = focused;
+    openAt = new Map();
+    full.clear();
+    drawnList = '';
+  }
+  $('here').textContent = islandName(focused);
+  $('here').setAttribute('aria-pressed', !everywhere);
+  $('everywhere').setAttribute('aria-pressed', everywhere);
+  $('everywhere').parentElement.hidden = known(w.n).length < 2;
   $('hint').hidden = w.n < 2 * DAY; // there is no past to visit yet
-  $('moments').innerHTML = E.slice(-shown)
-    .reverse()
-    .map(
-      (e) =>
-        `<li><button${reach(e.n) ? '' : ' disabled'} data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}" data-v="${e.v || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}"></i><span><b>${esc(e.t)}</b>${esc(e.x)}${about(e)}</span><em>Day ${dayOf(e.n)}</em></button></li>`,
-    )
-    .join('');
+  let html = '';
+  if (everywhere) {
+    const big = E.filter((e) => weight(e) > 4);
+    $('older').hidden = big.length <= shown;
+    let was = '';
+    for (const e of big.slice(-shown).reverse()) {
+      const t = minutesAgo(e.n),
+        is = t < 60 ? 'In the last hour' : t < 1440 ? 'In the last day' : 'Before';
+      if (is !== was) html += `<li class="when"><h3>${(was = is)}</h3></li>`;
+      html += moment(e, true);
+    }
+    html = `<ol class="rows">${html}</ol>`;
+  } else {
+    $('older').hidden = true;
+    const mine = E.filter((e) => e.i === focused);
+    chapters(i.m, w.n, from).forEach((c, a) => {
+      const all = mine.filter((e) =>
+          e.k === 'end' ? c.p && e.n >= c.from && e.n <= c.to + 2 * DAY : e.n >= c.from && e.n < c.to,
+        ),
+        on = openAt.get(c.from) ?? !a,
+        // the ones that matter most, and what has just happened
+        few = full.has(c.from)
+          ? all
+          : [...all]
+              .sort((x, y) => y.n - x.n)
+              .map((e, j) => ({ e, v: weight(e) + (c.to === Infinity && j < 3 ? 9 : 0) }))
+              .sort((x, y) => y.v - x.v || y.e.n - x.e.n)
+              .slice(0, FEW)
+              .map((q) => q.e)
+              .sort((x, y) => x.n - y.n),
+        name = c.p ? `The time of ${the(c.p.name)}` : c.after ? `After ${the(c.after.name)}` : 'Before anyone',
+        when = c.to === Infinity ? `Since day ${dayOf(c.from)}, ${ago(c.from)}` : `Day ${dayOf(c.from)} to day ${dayOf(c.to)}`;
+      html +=
+        `<article class="chapter"><button class="cover" data-c="${c.from}" aria-expanded="${on}"><span class="scene" data-scene="${c.from}"></span><span class="text"><b>${esc(name)}</b><span>${esc(gist(i, c))}</span><small>${esc(when)}</small></span></button>` +
+        (on
+          ? `<ol class="rows">${[...few]
+              .reverse()
+              .map((e) => moment(e))
+              .join('')}</ol>` +
+            (all.length > few.length
+              ? `<button class="quiet more" data-more="${c.from}">All ${all.length} moments</button>`
+              : '') +
+            (all.length ? '' : '<p class="hint">Nobody remembers much of it.</p>')
+          : '') +
+        '</article>';
+    });
+  }
+  if (html === drawnList) return;
+  drawnList = html;
+  const at = $('body').scrollTop;
+  $('moments').innerHTML = html;
+  for (const s of $('moments').querySelectorAll('[data-scene]'))
+    s.append(
+      scene(
+        i,
+        chapters(i.m, w.n, from).find((c) => c.from === +s.dataset.scene),
+      ),
+    );
+  $('body').scrollTop = at;
   $('moments')
-    .querySelectorAll('button')
+    .querySelectorAll('[data-c]')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          openAt.set(+b.dataset.c, b.getAttribute('aria-expanded') !== 'true');
+          renderList();
+          $('moments').querySelector(`[data-c="${b.dataset.c}"]`).focus({ preventScroll: true });
+        }),
+    );
+  $('moments')
+    .querySelectorAll('[data-more]')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          full.add(+b.dataset.more);
+          renderList();
+        }),
+    );
+  $('moments')
+    .querySelectorAll('[data-n]')
     .forEach(
       (b) =>
         (b.onclick = () => {
@@ -1366,6 +1587,16 @@ function renderList() {
         }),
     );
 }
+$('here').onclick = () => {
+  everywhere = false;
+  renderList();
+  $('body').scrollTop = 0;
+};
+$('everywhere').onclick = () => {
+  everywhere = true;
+  renderList();
+  $('body').scrollTop = 0;
+};
 // ---------- time ----------
 // `whole`: a film needs everything from there to now, a single moment only itself
 const far = (n, f, whole) => {
@@ -1736,18 +1967,20 @@ function renderKept() {
   $('kept').hidden = !k;
   if (!k) return;
   const t = [
-    `${m ? 'You are its Keeper' : `Kept by ${esc(k.name)}`} since day ${dayOf(k.from)}.`,
+    `${keptBy(i)}.`,
+    `It rose from the sea on day ${dayOf(k.from)}.`,
     k.gone ? 'Its Keeper has let it go. Nobody knows when, or how, it will end.' : '',
     i.seen >= 0
       ? k.first
         ? `Nobody found it: on day ${dayOf(i.seen)} its people sailed out of the fog by themselves.`
-        : `The first boat found it on day ${dayOf(i.seen)}.`
+        : `It was found on day ${dayOf(i.seen)}.`
       : m
-        ? 'Nobody else knows it is here. No boat has found it yet.'
-        : 'No boat has found it yet. You can see it because someone told you where to look.',
+        ? 'Nobody else knows it is here. Nobody has found it yet.'
+        : 'Nobody has found it yet. You can see it because someone told you where to look.',
   ];
   $('kept-text').innerHTML = t.filter(Boolean).join(' ');
   $('let-go').hidden = !m || KEEPERS === 'no';
+  $('not-me').hidden = !m || KEEPERS !== 'yes';
   $('let-go').textContent = k.gone ? 'Keep it after all' : 'Let it go';
 }
 const ISSUES = 'https://github.com/SimoneNuts/meanwhile-islands/issues';
@@ -1763,16 +1996,16 @@ const pretend = (what) => {
 $('let-go').onclick = () => {
   const i = myIsland();
   if (KEEPERS === 'try') pretend(i.keeper.gone ? 'stay' : 'leave');
-  else open_(`${ISSUES}?q=label%3Aisland+author%3A${keeper}`);
+  else open_(`${ISSUES}/new?template=${i.keeper.gone ? 'island' : 'goodbye'}.yml`);
 };
 const open_ = (u) => globalThis.open(u, '_blank', 'noopener');
 $('found-island').onclick = () => {
   if (myIsland()) return (closePanel(), flyToIsland(myIsland()));
-  if (KEEPERS !== 'try') return open_(`${ISSUES}/new?template=island.yml`);
+  if (KEEPERS !== 'try' || ask.has('how')) return (closePanel(), founding(true));
   pretend('found');
   risen = false;
   keeper = 'you';
-  store('meanwhile-keeper', keeper);
+  store('meanwhile-mine', keeper);
   closePanel();
 };
 $('my-island').onclick = () => {
@@ -1780,13 +2013,33 @@ $('my-island').onclick = () => {
   closePanel();
   if (myIsland()) flyToIsland(myIsland());
 };
-let risen = !keeper || !!myIsland();
+// a request that was never sent is forgotten
+if (
+  keeper &&
+  !myIsland() &&
+  !w.asked.some((a) => a.name.toLowerCase() === keeper) &&
+  !(Date.now() - store('meanwhile-asking') < 36e5)
+)
+  keeper = '';
+let risen = !keeper || !!myIsland(),
+  came = !asked || !!friend();
 const keepers = () => {
   const i = myIsland();
   $('my-island').hidden = !i;
   $('founding').hidden = KEEPERS === 'no';
   $('found-island').textContent = i ? 'Go to my island' : 'Found an island';
+  if (!$('soon').hidden && $('soon-when').textContent !== translate(rises())) $('soon-when').textContent = rises();
+  if (!came && friend()) {
+    // the island of a friend, just risen
+    came = true;
+    if (!of(friend(), keeper)) {
+      snap();
+      if (!$('soon').hidden) soon(false);
+      flyToIsland(friend());
+    }
+  }
   if (risen || !i) return;
+  if (!$('soon').hidden) soon(false);
   // it was not there a moment ago
   risen = true;
   snap();
@@ -1799,6 +2052,71 @@ const born = (open) => {
   if (open) $('born').focus({ preventScroll: true });
   else store('meanwhile-born', keeper);
 };
+// The link arrives before the island does: it has to say so, or it looks like a mistake
+const whose = () => (keeper && !myIsland() ? keeper : asked && !friend() ? asked : ''),
+  pending = () => w.asked.filter((a) => a.name.toLowerCase() === whose()).at(-1),
+  waiting = () => !!whose() && pending()?.do !== 'leave' && (pending()?.hour ?? Infinity) > w.n,
+  rises = () => {
+    const m = Math.ceil((((pending()?.hour ?? Infinity) - worldNow()) / paceNow()) * 60);
+    return !Number.isFinite(m)
+      ? Date.now() - store('meanwhile-asking') < 5 * 6e4
+        ? 'Send the request on GitHub and come back here. It rises about three minutes later.'
+        : 'Nothing has arrived from GitHub yet. The request has to be sent, from an account that is at least a week old.'
+      : m > 1
+        ? `It rises from the sea in about ${m} minutes.`
+        : 'It rises from the sea in less than a minute.';
+  };
+const soon = (open) => {
+  $('soon').hidden = !open;
+  $('soon-title').textContent = whose() === keeper ? 'Your island is on its way' : `The island of ${whose()} is on its way`;
+  document.body.classList.toggle('welcoming', open);
+  if (open) $('soon').focus({ preventScroll: true });
+};
+// What happens, and how long it takes, before leaving for GitHub. With a name the page can do the rest by itself
+const founding = (open) => {
+  $('how').hidden = !open;
+  document.body.classList.toggle('welcoming', open);
+  if (open) $('how-name').focus({ preventScroll: true });
+};
+$('how-back').onclick = () => founding(false);
+$('how').onsubmit = (e) => {
+  e.preventDefault();
+  const name = $('how-name').value.trim().replace(/^@/, '').toLowerCase();
+  if (!/^[a-z\d-]{1,39}$/.test(name)) return $('how-name').focus();
+  open_(`${ISSUES}/new?template=island.yml`);
+  store('meanwhile-mine', (keeper = name));
+  store('meanwhile-asking', Date.now());
+  risen = !!myIsland();
+  founding(false);
+  greet();
+};
+// is it you?
+const claim = (open) => {
+  $('claim').hidden = !open;
+  document.body.classList.toggle('welcoming', open);
+  if (!open) return greet();
+  $('claim-title').textContent = `Are you ${asked}?`;
+  $('claim').focus({ preventScroll: true });
+};
+$('claim-yes').onclick = () => {
+  store('meanwhile-mine', asked);
+  keeper = asked;
+  risen = !!myIsland();
+  keepers();
+  refill();
+  claim(false);
+};
+$('claim-no').onclick = () => location.replace(location.pathname); // the world, then, from its heart
+$('not-me').onclick = () => {
+  store('meanwhile-mine', '');
+  location.reload();
+};
+const greet = () => {
+  if (myIsland() && store('meanwhile-born') !== keeper) born(true);
+  else if (waiting()) soon(true);
+  else if (!keep('meanwhile-welcomed')) welcome(true);
+};
+$('soon-look').onclick = () => soon(false);
 $('born-look').onclick = () => {
   born(false);
   told = null;
@@ -1817,8 +2135,12 @@ setInterval(keepers, 500);
 flyToIsland(friend() || myIsland() || w.I[0], true);
 N = nightAt(hour());
 keepers();
-if (myIsland() && store('meanwhile-born') !== keeper) born(true);
-else if (!keep('meanwhile-welcomed')) welcome(true);
+if (asked && ask.has('mine') && keeper !== asked) claim(true);
+else greet();
+if (ask.has('mine'))
+  try {
+    history.replaceState(null, '', `?keeper=${asked}`); // what gets copied from the address bar is the link for friends
+  } catch {}
 markSeen();
 requestAnimationFrame(loop);
 document.body.classList.remove('waking');
@@ -1827,7 +2149,7 @@ const again = async () => {
   await listen(setClock());
   if (outdated || !tell(w, byHour, start) || worldNow() < w.n - 2) location.reload();
 };
-setInterval(again, 6e5);
+setInterval(() => document.hidden || again(), 6e4);
 setInterval(() => late() && again(), 2e4); // the dice have just been rolled
 document.addEventListener('visibilitychange', () => document.hidden || again());
 globalThis.__a = {
