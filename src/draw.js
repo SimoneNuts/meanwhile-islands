@@ -1275,7 +1275,7 @@ function scenes(A, w, geo, P, act, SP, taken) {
     // giants only play where there is room for two of them
     const large = land.filter((l) => l.g.size > 0.55),
       wide =
-        large.length && h(9) < 0.5
+        large.length && !P && taken.length < 3 && h(9) < 0.25
           ? roomy(geo, w, 120).filter(([x, y]) => !taken.some((o) => Math.abs(o[0] - x) < 260 && Math.abs(o[1] - y) < 90))
           : [],
       who = wide.length ? land : land.filter((l) => l.g.size <= 0.55),
@@ -1629,7 +1629,7 @@ function welcomeGuests(A, v, w, geo, P, SP, now) {
       a = spot(r, 20),
       to = [a[0] + (r(3) - 0.5) * 60, a[1] + (r(4) - 0.5) * 16],
       m = pace(a, to, r(6) * 40, 0.02 + r(7) * 0.012, 0),
-      s = ((v.shape === 'human' ? 18 : v.shape === 'tall' ? 17 : 23) + r(8) * 4) * ALIVE;
+      s = ((v.shape === 'human' ? 12 : v.shape === 'tall' ? 11 : 19) + r(8) * 4) * ALIVE;
     A(m.y, () => {
       sh(m.x, m.y, s, s * 0.3);
       g.save();
@@ -1869,11 +1869,14 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       bunt(P.x, P.y - 92, P.x + 105, P.y - 62);
     });
   // animals on land
+  // giants are a rare sight: three at most while the island is theirs, a single one next to a village
   let giants = 0;
+  const most = Math.min(WIDE.length, P ? 1 : 3),
+    first = (l) => (cast.some((p) => p.kind === 'wild' && p.line === l.id) ? 0 : 1);
   if (SP.length > 1)
-    for (const l of w.L) {
+    for (const l of [...w.L].sort((a, b) => first(a) - first(b))) {
       const q = l.g;
-      if (q.land < 0.5 || (P && P.lineage === l.id) || (q.size > 0.55 && giants >= WIDE.length)) continue;
+      if (q.land < 0.5 || (P && P.lineage === l.id) || (q.size > 0.55 && giants >= most)) continue;
       const who = cast.find((p) => p.kind === 'wild' && p.line === l.id),
         bg_ = q.size > 0.55,
         few =
@@ -1883,8 +1886,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
         s = (11 + q.size * (bg_ ? 46 : 26)) * ALIVE,
         up = q.hand > 0.42 && q.brain > 0.4 && q.size < 0.5;
       for (let k = 0; k < n; k++) {
+        if (bg_ && giants >= most) break;
         const home = bg_ && WIDE[giants++];
-        if (bg_ && !home) break;
         const i = (hs(l.id, k) * SP.length) | 0,
           j = NE[i][(hs(l.id, k + 30) * 4) | 0],
           m = home
