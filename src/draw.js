@@ -2885,6 +2885,69 @@ function offshore(geo, d) {
     skiff(H.end[0] + H.u[0] * go + a, H.end[1] + H.u[1] * go + b, H.u[0] > 0 ? 1 : -1, false);
   g.globalAlpha = 1;
 }
+// What a village lives on, carried home: someone walks to the wood, cuts, and comes back with a log on the shoulder; with
+// boats, someone brings the fish up from the dock. A village that works is a village that can be read
+function haul(A, geo, w, P, act, now) {
+  const l = w.L.find((o) => o.id === P.lineage);
+  if (!l || P.pop < 6) return;
+  const q = l.g,
+    s = 20 * ALIVE,
+    h = HILL,
+    hill = (x, y) => h && [0, 37, 74].some((dy) => within(scaled(h.P, 1.1, dy, h.x, h.y), x, y)),
+    home = [P.x, P.y + 30],
+    trees = geo.TR.map((t, i) => [t, i]).filter(([[x, y, , , side], i]) => {
+      const d = Math.hypot(x - P.x, (y - P.y) * 1.3);
+      return (
+        side === P.side &&
+        d > 170 &&
+        d < 560 &&
+        (w.tree * 1.04 - hs(i, 77) * 0.97) * 7 > 0.4 &&
+        !hill(x, y) &&
+        !act.some((b) => Math.abs(b.x - x) < 74 && y - b.y < 62 && b.y - y < 44)
+      );
+    }),
+    jobs = [];
+  for (let k = 0; k < Math.min(3, Math.floor(P.pop / 8)) && trees.length; k++) {
+    const [[x, y]] = trees[(hs(P.lineage + k, 41) * trees.length) | 0];
+    jobs.push({ k, from: [x + 22, y + 8], load: 'log' });
+  }
+  // the fish only if the dock is on this side of the river: nobody walks on water
+  const near = geo.SP.reduce(
+    (m, p) => (Math.hypot(p[0] - geo.dock[0], p[1] - geo.dock[1]) < Math.hypot(m[0] - geo.dock[0], m[1] - geo.dock[1]) ? p : m),
+    geo.SP[0],
+  );
+  if (P.knows.boats && act.some((b) => b.k === 'dock' && now >= b.b + b.d) && near && (near[2] === P.side || !geo.br))
+    jobs.push({ k: 7, from: geo.dock, load: 'fish' });
+  for (const { k, from, load } of jobs) {
+    const per = 38 + k * 9,
+      u = (tk / per + hs(k, P.lineage)) % 1,
+      back = u >= 0.5,
+      f = cl(((back ? u - 0.5 : u) * 2 - 0.12) / 0.76),
+      [a, b] = back ? [from, home] : [home, from],
+      x = a[0] + (b[0] - a[0]) * f,
+      y = a[1] + (b[1] - a[1]) * f,
+      walking = f > 0 && f < 1,
+      d = b[0] > a[0] ? 1 : -1,
+      busy = !back && f >= 1; // at the wood: cutting
+    A(y, () => {
+      sh(x, y, s * 0.75, s * 0.24);
+      g.save();
+      g.translate(x, y);
+      g.scale(d, 1);
+      folk(g, q, s, tk * 8 + k, walking, { hat: load === 'fish' });
+      g.restore();
+      if (busy && load === 'log') bits(x + d * s * 1.2, y - s * 0.6, '#d9b98c', 5, 20, 18, k);
+      if (back && load === 'log') {
+        ln(C.wood2, 7, [x - s * 0.95, y - s * 2.05], [x + s * 0.95, y - s * 1.8]);
+        el(x + s * 0.95, y - s * 1.8, 3.5, 3.5, '#d9b98c');
+      }
+      if (back && load === 'fish') {
+        rr(x - s * 0.55, y - s * 2.5, s * 1.1, s * 0.5, 4, C.wood);
+        for (let i = 0; i < 3; i++) el(x - s * 0.3 + i * s * 0.3, y - s * 2.55, 4.5, 2.4, ['#f3b6ae', '#c9b6dc', '#f6d27a'][i]);
+      }
+    });
+  }
+}
 export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], station = false) {
   OX = ox;
   OY = oy;
@@ -3127,7 +3190,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
         hm = act.filter((b) => b.side != null && prog(b) >= 1),
         wk = act.filter((b) => b.k !== 'fire' && prog(b) < 1 && b.x < 1100),
         named = cast.filter((p) => p.kind === 'folk' && p.line === P.lineage),
-        n = Math.max(named.length, Math.min(28, 2 + P.pop * 0.5) * (1 - N * 0.45 * (party ? 0 : 1))),
+        n = Math.max(named.length, Math.min(16, 2 + P.pop * 0.35) * (1 - N * 0.45 * (party ? 0 : 1))),
         sp = [
           [P.x - 60, P.y + 26, P.side],
           [P.x + 62, P.y + 22, P.side],
@@ -3248,6 +3311,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       }
     }
   }
+  if (P && N < 0.5) haul(A, geo, w, P, act, now);
   if (station) A(2100, () => orbiter(geo));
   for (const v of guests) welcomeGuests(A, v, w, geo, P, SP, now);
   const er = (now - w.eru) / DAY;
