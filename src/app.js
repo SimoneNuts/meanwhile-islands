@@ -16,6 +16,7 @@ import {
   SHALLOW,
   hs,
   inventionPortrait,
+  thumb,
 } from './draw.js';
 import { SEED, KEEPERS } from './config.js';
 import { hoursNow as worldNow, minutesAgo, paceNow, setClock, wall } from './time.js';
@@ -456,7 +457,9 @@ function paint(n) {
           q.clearRect(0, 0, 720, 560);
           q.setTransform(0.5, 0, 0, 0.5, 20, 40);
           beginFrame(N, t);
+          thumb(true);
           drawIsland(q, v, i.geo, n, 0, 0, 1, i.lives.cast(n), w.visits.here(i.k, n), w.visits.station(i.k, n));
+          thumb(false);
           p.l = takeLights();
           p.t = 1;
         }

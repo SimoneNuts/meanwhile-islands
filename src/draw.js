@@ -447,8 +447,11 @@ function palm(x, y, r, t) {
 }
 // The shadow of something that stands next to the hill stays on its own level: from below it does not climb the side, from the
 // top it does not fall over the edge
-let HILL = null; // the one of the island being drawn
-const edges = new WeakMap();
+let HILL = null, // the one of the island being drawn
+  THUMB = false; // drawing the small picture of a far island, which ends at its own edges
+export const thumb = (v) => (THUMB = v);
+const edges = new WeakMap(),
+  sides = new WeakMap();
 // whatever lies flat next to the hill stays on its own level: from below it does not climb the side, from the top it does not
 // fall over the edge. a and b are how far it goes, around x and y
 function level(x, y, a, b, f) {
@@ -782,7 +785,7 @@ function house(b, t, up, stone, old) {
     rf = 44 * s * q,
     wl = stone ? '#efe6d6' : C.wall,
     rc = RF[b.v % 4].map(sc);
-  sh(x + 6 * s, y + 2, w * 1.25, 17 * s);
+  sh(x - 4 * s, y + 1, w * 0.92, 11 * s); // as wide as the house: a wide dark halo makes it look pasted on
   pg(C.wall2, [x + w * 0.55, y], [x + w * 1.02, y - 13 * s], [x + w * 1.02, y - 13 * s - h], [x + w * 0.55, y - h]);
   if (t < 1) {
     pg(wl, [x - w * 0.6, y], [x + w * 0.55, y], [x + w * 0.55, y - h], [x - w * 0.6, y - h]);
@@ -1746,7 +1749,11 @@ function way(b, p, now, wear, br) {
     let E = edges.get(h);
     if (!E) edges.set(h, (E = [-2, 24, 49, 74].map((dy) => scaled(h.P, 1.005, dy, h.x, h.y))));
     const up = within(E[0], b.x, b.y);
-    for (const P of up ? E.slice(0, 1) : E) {
+    // something on the edge of the hill, half up and half down, has no path: it would run up the side of the cliff
+    let W = sides.get(h);
+    if (!W) sides.set(h, (W = [-2, 24, 49, 74].map((dy) => scaled(h.P, 1.15, dy, h.x, h.y))));
+    const edge = !up && b.y < h.y + 30 && W.some((P) => within(P, b.x, b.y));
+    for (const P of up ? E.slice(0, 1) : edge ? W : E) {
       g.beginPath();
       if (!up) g.rect(-400, -400, 2200, 1800);
       P.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])));
@@ -1965,11 +1972,18 @@ function shower(geo, { rain, bow }) {
   }
   if (rain > 0.02) {
     g.globalAlpha = 0.02 + rain * 0.12;
-    const q = g.createRadialGradient(680, 480, 420 * geo.s, 680, 480, 1000 * geo.s);
+    // a small picture of the island ends at its edges: there the shade must have faded out already, or it shows as a box
+    const R = THUMB ? 700 : 1000 * geo.s,
+      q = g.createRadialGradient(680, 480, 420 * geo.s, 680, 480, R);
     q.addColorStop(0, '#3f5560');
     q.addColorStop(1, '#3f556000');
     g.fillStyle = q;
-    g.fillRect(-340, -540, 2040, 2040);
+    g.save();
+    g.translate(680, 480);
+    g.scale(1, THUMB ? 0.78 : 1);
+    g.translate(-680, -480);
+    g.fillRect(680 - R, 480 - R, 2 * R, 2 * R);
+    g.restore();
     g.globalAlpha = 0.35 + rain * 0.4;
     g.strokeStyle = '#eef8f8';
     g.lineWidth = 2.2;
@@ -2070,8 +2084,8 @@ function above(geo, w, { cloud = 0.3 } = {}) {
       }
     }
   }
-  // shadows of clouds crossing the land
-  for (let i = 0; i < 2; i++) {
+  // shadows of clouds crossing the land; not in a small picture, whose edges would cut them straight
+  for (let i = 0; i < (THUMB ? 0 : 2); i++) {
     const x = ((tk * (9 + i * 4) + i * 1100 + geo.k * 300) % 2300) - 450,
       y = 330 + i * 290 + Math.sin(tk * 0.02 + i) * 60;
     g.globalAlpha = (0.03 + cloud * 0.08) * (1 - N);
@@ -3008,16 +3022,31 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     HY = geo.hill ? geo.hill.y - 45 : 440;
   const er = (now - w.eru) / DAY;
   if (er >= 0 && er < 2.5) {
-    const k = cl(2.5 - er);
-    for (let i = 0; i < 22; i++) {
-      const u = (tk * 0.07 + i / 22) % 1;
-      g.globalAlpha = k * (1 - u) * 0.75;
-      el(HX + Math.sin(u * 6 + i) * 22 + u * 110, HY - 8 - u * 230, 16 + u * 52, 14 + u * 44, i % 3 ? '#8f8690' : '#b3a7a6');
-    }
+    // a small cone of rock on the top, warm inside, and a thin pale plume that stays above the island, not a stain over the sea
+    const k = cl(2.5 - er),
+      X = HX + 70,
+      Y = HY + 6,
+      glow = 0.75 + Math.sin(tk * 2.2) * 0.25;
     g.globalAlpha = k;
-    el(HX, HY, 34, 9, '#e8835a');
+    sh(X, Y + 2, 46, 10);
+    pg('#a5887a', [X - 46, Y], [X - 17, Y - 30], [X + 17, Y - 30], [X + 46, Y]);
+    pg('#8d7266', [X + 6, Y - 30], [X + 17, Y - 30], [X + 46, Y], [X + 22, Y]);
+    el(X, Y, 46, 9, '#a5887a');
+    el(X, Y - 30, 17, 5, '#6f5a55');
+    g.globalAlpha = k * glow;
+    el(X, Y - 30, 11, 3, '#f4a25f');
+    for (let i = 0; i < 3; i++) {
+      const u = (tk * 0.25 + i / 3) % 1;
+      g.globalAlpha = k * glow * (1 - u);
+      el(X - 9 + i * 9, Y - 33 - u * 14, 2.4, 2.4, '#f6c46b');
+    }
+    for (let i = 0; i < 12; i++) {
+      const u = (tk * 0.06 + i / 12) % 1;
+      g.globalAlpha = k * Math.sin(u * Math.PI) * 0.55;
+      el(X + Math.sin(u * 5 + i) * 7 + u * 26, Y - 42 - u * 130, 7 + u * 20, 6 + u * 17, i % 2 ? '#e7e0dc' : '#d6ccc8');
+    }
     g.globalAlpha = 1;
-    lamp(HX, HY - 2, 160);
+    lamp(X, Y - 30, 90 * k);
   }
   if (snow > 0.12) {
     g.fillStyle = '#fff';
