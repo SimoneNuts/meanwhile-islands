@@ -473,6 +473,25 @@ function level(x, y, a, b, f) {
   g.restore();
 }
 const shade = (x, y, a, b) => level(x, y, a, b, () => sh(x, y, a, b));
+// Something standing on the low ground behind the hill, or beside its back half, is farther away than the top: where they
+// meet, the hill covers it, the way it would from up here
+function behind(x, y, f) {
+  const h = HILL;
+  if (!h || y > h.y + h.ry * 0.5 || Math.abs(x - h.x) > h.rx * 1.3) return f();
+  let E = edges.get(h);
+  if (!E) edges.set(h, (E = [-2, 24, 49, 74].map((dy) => scaled(h.P, 1.005, dy, h.x, h.y))));
+  if (within(E[0], x, y)) return f();
+  g.save();
+  for (const P of E) {
+    g.beginPath();
+    g.rect(-400, -400, 2200, 1800);
+    P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+    g.closePath();
+    g.clip('evenodd');
+  }
+  f();
+  g.restore();
+}
 function tree(x, y, r, v, t) {
   if ((BIOME === 'desert' && v !== 4) || (BIOME === 'jungle' && v === 2)) return palm(x, y, r, t);
   if (BIOME === 'snowfield' && v !== 4) v = 2;
@@ -2785,8 +2804,11 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       }
     }
   if (P && P.knows.fire) {
+    // the trodden ground around the fire is flat: it does not climb the side of the hill
+    const a = 54 + Math.min(40, w.B.length * 3),
+      c = 30 + Math.min(20, w.B.length * 1.5);
     g.globalAlpha = 0.9;
-    el(P.x, P.y + 6, 54 + Math.min(40, w.B.length * 3), 30 + Math.min(20, w.B.length * 1.5), sc(C.path));
+    level(P.x, P.y + 6, a, c, () => el(P.x, P.y + 6, a, c, sc(C.path)));
     g.globalAlpha = 1;
     if (ba) {
       const q = { x: geo.br[0] + (P.side ? 105 : -65), y: geo.br[1] - (P.side ? 0 : 3), side: P.side, b: ba.b + ba.d, r: 0 };
@@ -2819,23 +2841,25 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   for (const b of w.B) {
     if ((b.k === 'field' && !b.r) || b.k === 'crossing' || b.k === 'dock') continue;
     if (b.r) {
-      if (b.k !== 'fire') A(b.y, () => mini(b.x, b.y, BUILT, () => ruin(b, (now - b.r) / DAY)));
+      if (b.k !== 'fire') A(b.y, () => behind(b.x, b.y, () => mini(b.x, b.y, BUILT, () => ruin(b, (now - b.r) / DAY))));
       continue;
     }
     const t = prog(b);
     if (b.k === 'house')
       A(b.y, () =>
-        mini(b.x, b.y, BUILT, () =>
-          house(
-            b,
-            t,
-            b.up ? ease((now - b.ub) / (DAY * 1.5)) : 0,
-            w.peoples.find((p) => p.lineage === b.p)?.knows.masonry,
-            (now - b.b) / DAY,
+        behind(b.x, b.y, () =>
+          mini(b.x, b.y, BUILT, () =>
+            house(
+              b,
+              t,
+              b.up ? ease((now - b.ub) / (DAY * 1.5)) : 0,
+              w.peoples.find((p) => p.lineage === b.p)?.knows.masonry,
+              (now - b.b) / DAY,
+            ),
           ),
         ),
       );
-    else A(b.y, () => mini(b.x, b.y, b.k === 'fire' ? 0.9 : BUILT, () => B[b.k](b, t)));
+    else A(b.y, () => behind(b.x, b.y, () => mini(b.x, b.y, b.k === 'fire' ? 0.9 : BUILT, () => B[b.k](b, t))));
   }
   if (P && P.knows.lanterns) {
     act
