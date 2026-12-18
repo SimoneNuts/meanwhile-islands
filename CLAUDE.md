@@ -25,8 +25,9 @@ Where things are:
 | forgetting, so it stays light | `forget.js` |
 | the shape of an island, where things can stand | `shape.js`, `ways.js` |
 | drawing | `draw.js` (islands), `routes.js` (boats between them) |
-| the page | `page.html`, `app.js` (the director, the rings and signs, the replays), `chapters.js` (the Story in chapters) |
+| the page | `page.html`, `app.js` (the director, the rings and signs; the world is only shown live, the past is only told), `chapters.js` (the Story in chapters) |
 | scenes between islands | `draw.js` (`drama`: wars, raids, banners, the first boat; `haul`: who carries logs and fish), `app.js` (`dramaOf`, the fleets) |
+| how a moment is told | `retell.js`: the world writes plain, repeated lines; the page tells them in one of a few ways, always the same way for the same moment. Only the telling, never the simulation |
 | languages | `i18n.js`, `lang/it.txt`, `src/lang/legends.*.js` |
 | time | `time.js`, `config.js` |
 

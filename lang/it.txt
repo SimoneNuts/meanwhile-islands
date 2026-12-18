@@ -142,7 +142,7 @@ Stasera c’è una festa
 {1} hanno appeso le bandierine.
 
 Nobody was looking for it.
-Nessuno lo stava cercando.
+Nessuno ci stava pensando.
 
 They call it {1}
 Lo chiamano {1}
@@ -1352,7 +1352,7 @@ The {1} recognised the ship before it landed.
 @I {1} hanno riconosciuto la nave prima che atterrasse.
 
 A ship has landed on the shore. The {1} have come from {2}. The {3} are watching from behind the trees.
-Una nave è atterrata sulla riva. @I {1} vengono da {2}. @I {3} guardano da dietro gli alberi.
+Una nave è atterrata sulla riva. @I {1} vengono @da {2}. @I {3} guardano da dietro gli alberi.
 
 Learned the first word of the {1}. It means "fire".
 Ha imparato la prima parola @di @i {1}. Vuol dire “fuoco”.
@@ -4109,6 +4109,201 @@ l’isola degli amici
 
 The island of friends
 L’isola degli amici
+
+A star came down
+È scesa una stella
+
+It crossed the whole sky without a sound, and went out behind the sea. Then the dust came.
+Ha attraversato tutto il cielo senza un rumore, e si è spenta dietro il mare. Poi è arrivata la polvere.
+
+Something burning
+Qualcosa che brucia
+
+A light fell into the sea, close by. For days the sun was only a pale coin.
+Una luce è caduta in mare, vicino. Per giorni il sole è stato solo una moneta pallida.
+
+The sky cracks open
+Il cielo si spacca
+
+A streak of fire, a roar, then silence. Half of what lived here did not see the spring.
+Una scia di fuoco, un boato, poi il silenzio. Metà di quello che viveva qui non ha visto la primavera.
+
+For a moment the night was as bright as noon. Then the dark came back, and it stayed for days.
+Per un attimo la notte è stata chiara come mezzogiorno. Poi è tornato il buio, ed è rimasto per giorni.
+
+Everyone looked up at the same moment. Nobody agrees on its colour. Everyone agrees on the dust.
+Tutti hanno alzato gli occhi nello stesso momento. Nessuno è d’accordo sul colore. Sulla polvere sono d’accordo tutti.
+
+A streak of fire over the roofs, then a roar from the sea. In the morning the sun was grey.
+Una scia di fuoco sopra i tetti, poi un boato dal mare. Al mattino il sole era grigio.
+
+Life, in the shallows
+Vita, nell’acqua bassa
+
+Nothing grows on the rock yet. In the warm water by the shore, something small is moving.
+Sulla roccia non cresce ancora niente. Nell’acqua tiepida vicino alla riva, qualcosa di piccolo si muove.
+
+The first swimmers
+I primi a nuotare
+
+A bare rock, and the sea all around. Look closely: something in the water is alive.
+Una roccia nuda, e intorno il mare. Guarda bene: nell’acqua qualcosa è vivo.
+
+A flicker in the water
+Un guizzo nell’acqua
+
+No grass, no trees, no one. Only a few tiny shapes, darting where the waves are calm.
+Niente erba, niente alberi, nessuno. Solo poche forme minuscole che guizzano dove le onde sono calme.
+
+The hill wakes up
+La collina si sveglia
+
+It rumbles at night. Ash falls like grey snow, and everything tastes of smoke.
+Di notte brontola. La cenere cade come neve grigia, e tutto sa di fumo.
+
+Smoke from the hill
+Fumo dalla collina
+
+A grey plume all day long. The birds have moved to the other side of the island.
+Un pennacchio grigio tutto il giorno. Gli uccelli si sono spostati dall’altra parte dell’isola.
+
+Ash on the leaves
+Cenere sulle foglie
+
+The hill coughed for days. When the rain washes the ash away, the ground will be good for seeds.
+La collina ha tossito per giorni. Quando la pioggia laverà via la cenere, la terra sarà buona per i semi.
+
+The first snow
+La prima neve
+
+It fell all night, without a sound. In the morning every track on the island was new.
+È caduta tutta la notte, senza un rumore. Al mattino ogni impronta sull’isola era nuova.
+
+White everywhere
+Bianco dappertutto
+
+The beach, the hill, the roofs: all the same colour. Only the sea stays dark.
+La spiaggia, la collina, i tetti: tutto dello stesso colore. Solo il mare resta scuro.
+
+The last experiment
+L’ultimo esperimento
+
+They were trying to improve {1}. There was a light until morning, and then nobody came out.
+Stavano cercando di migliorare {1}. C’è stata luce fino al mattino, e poi non è uscito nessuno.
+
+A light until morning
+Una luce fino al mattino
+
+They were working on {1}, all of them, all night. In the morning the village was silent.
+Lavoravano tutti @a {1}, tutta la notte. Al mattino il villaggio era in silenzio.
+
+One evening they all came back to the same fire. They have done it every evening since.
+Una sera sono tornati tutti allo stesso fuoco. Da allora lo fanno ogni sera.
+
+They started giving each other names. Then they gave one to themselves.
+Hanno cominciato a darsi dei nomi. Poi ne hanno dato uno anche a se stessi.
+
+Someone drew a circle in the sand, and everyone stepped inside.
+Qualcuno ha disegnato un cerchio nella sabbia, e tutti ci sono entrati.
+
+They began to wait for each other before eating. That is how it starts.
+Hanno cominciato ad aspettarsi prima di mangiare. È così che comincia.
+
+The birth of the {1}
+La nascita @di @i {1}
+
+{1} have a name
+{1} hanno un nome
+
+What the {1} know
+Quello che sanno @i {1}
+
+Teachers in a boat
+Maestri in barca
+
+By evening the {1} were trying it on their own.
+A sera @i {1} ci provavano già da soli.
+
+Nobody asked for anything in return.
+Nessuno ha chiesto niente in cambio.
+
+{1} will say they always knew.
+{1} diranno che lo sapevano da sempre.
+
+It took three days and a lot of laughing.
+Ci sono voluti tre giorni e un sacco di risate.
+
+The boat went home lighter, and somehow happier.
+La barca è tornata a casa più leggera, e in qualche modo più contenta.
+
+They found it by mistake.
+Ci sono arrivati per sbaglio.
+
+It happened by accident, and it worked.
+È successo per caso, e funziona.
+
+Someone was doing something else entirely.
+Qualcuno stava facendo tutt’altro.
+
+You can hear the drums from the sea.
+Dal mare si sentono i tamburi.
+
+Even the animals came closer to look.
+Anche gli animali si sono avvicinati a guardare.
+
+It will go on until the fire dies down.
+Andrà avanti finché il fuoco non si spegne.
+
+Someone is already asleep under a table.
+Qualcuno dorme già sotto un tavolo.
+
+{1} grab, carry, throw.
+{1} afferrano, portano, lanciano.
+
+Nobody taught them.
+Nessuno glielo ha insegnato.
+
+One generation could not, the next one could.
+Una generazione non ci riusciva, quella dopo sì.
+
+It is pouring. Everyone is inside, listening to the roof.
+Diluvia. Sono tutti dentro, ad ascoltare il tetto.
+
+A soft rain. The paths have turned to mud.
+Una pioggia leggera. I sentieri sono diventati fango.
+
+Rain on the sea, rain on the rock.
+Pioggia sul mare, pioggia sulla roccia.
+
+Snow is falling. Every footprint shows.
+Nevica. Si vede ogni impronta.
+
+{1} are asleep. One fire is still glowing.
+{1} dormono. Un fuoco brilla ancora.
+
+Night. Someone is telling a story by the fire.
+Notte. Qualcuno racconta una storia accanto al fuoco.
+
+Night. Only the sea is awake.
+Notte. È sveglio solo il mare.
+
+{1} go about their day.
+{1} fanno le loro cose.
+
+Nothing special today, and that is fine.
+Niente di speciale oggi, e va bene così.
+
+Smoke from the fire, voices from the shore.
+Fumo dal fuoco, voci dalla riva.
+
+A bare rock. All the life is in the water.
+Una roccia nuda. Tutta la vita è nell’acqua.
+
+Something has climbed out of the sea. No people yet.
+Qualcosa è uscito dal mare. Ancora nessuna gente.
+
+The island belongs to the animals, for now.
+L’isola è degli animali, per ora.
 
 [things]
 

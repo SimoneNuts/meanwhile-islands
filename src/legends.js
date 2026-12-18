@@ -75,6 +75,62 @@ const rare = (m, p, act) => {
 // ---------- how it is said ----------
 const level = (l) => (l.gen < 2 ? 0 : l.gen < 6 ? 1 : 2);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
+// What the world writes down, word for word as it always did: the saves keep it, so it must not change. The page tells it
+// again with the bricks of its language (telling, below)
+const WROTE = {
+  why: {
+    build: 'It happened because they were building.',
+    try: 'It happened because someone was trying new things.',
+    party: 'It happened because they were singing.',
+    boats: 'It happened because a boat was out.',
+    fire: 'It happened because the fire was lit.',
+    field: 'It happened because they had dug the ground.',
+    ruins: 'It happened because someone had gone into the ruins.',
+    strangers: 'It happened because there were strangers.',
+    trees: 'It happened because a tree had been cut.',
+    beasts: 'It happened because they had followed the animals.',
+  },
+  never: {
+    build: 'Nobody builds{at}.',
+    try: 'Nobody tries anything new{at}.',
+    party: 'Nobody sings{at}.',
+    boats: 'No boat goes out{at}.',
+    fire: 'They put out the fires{at}.',
+    field: 'Nobody digs{at}.',
+    ruins: 'Nobody goes near the ruins{at}.',
+    strangers: 'They do not talk to strangers{at}.',
+    trees: 'Nobody cuts a tree{at}.',
+    beasts: 'Nobody touches the animals{at}.',
+  },
+  always: {
+    build: 'So they build{at}.',
+    try: 'So they try something new{at}.',
+    party: 'So they sing{at}.',
+    boats: 'So a boat goes out{at}.',
+    fire: 'So they keep a fire lit{at}.',
+    field: 'So they plant something{at}.',
+    ruins: 'So someone visits the ruins{at}.',
+    strangers: 'So strangers eat first{at}.',
+    trees: 'So they clear the woods{at}.',
+    beasts: 'So they go hunting{at}.',
+  },
+};
+function written(l) {
+  const put = (t) =>
+    t
+      .replace('{on}', EN.on[l.on])
+      .replace('{Who}', cap(EN.who[l.who] || l.who))
+      .replace('{who}', EN.who[l.who] || l.who)
+      .replace('{n}', l.size)
+      .replace('{at}', l.rule?.at ? EN.at[l.rule.at] : '');
+  return [
+    put(EN.what[l.what][level(l)]),
+    l.why ? WROTE.why[l.why] : '',
+    l.rule ? put(WROTE[l.rule.never ? 'never' : 'always'][l.rule.act]) : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
 export function telling(l, W = EN) {
   const who = W.who[l.who] || l.who,
     put = (t) =>
@@ -83,11 +139,14 @@ export function telling(l, W = EN) {
         .replace('{Who}', cap(who))
         .replace('{who}', who)
         .replace('{n}', l.size)
-        .replace('{at}', l.rule?.at ? W.at[l.rule.at] : '');
+        .replace('{at}', l.rule?.at ? W.at[l.rule.at] : ''),
+    // every telling can come out a little different, but the same telling is the same for everyone
+    k = [...`${l.what}${l.on}${l.who}${l.size}${l.why}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, l.gen * 7),
+    one = (a) => a[k % a.length];
   return [
     put(W.what[l.what][level(l)]),
-    l.why ? W.why[l.why] : '',
-    l.rule ? put(W[l.rule.never ? 'never' : 'always'][l.rule.act]) : '',
+    l.why ? one(W.because).replace('{why}', W.why[l.why]) : '',
+    l.rule ? one(W.since).replace('{rule}', put(W[l.rule.never ? 'never' : 'always'][l.rule.act])) : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -215,7 +274,7 @@ export function carry(a, b, l, w, how = 'sea') {
 }
 const show = (l) => ({ what: l.what, on: l.on, who: l.who, size: l.size, why: l.why, rule: l.rule && { ...l.rule }, gen: l.gen });
 function say(m, k, t, l, id) {
-  m.say(k, t, telling(l), id);
+  m.say(k, t, written(l), id);
   m.history.at(-1).lg = show(l);
   m.history.at(-1).lt = k === 'legend' ? (t === titleOf(l) ? 0 : 1) : 2;
   m.loud = m.n;

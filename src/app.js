@@ -29,6 +29,7 @@ import { islandNames } from './names.js';
 import { LANGS, choose, keep as untouched, lang, legends as W, pagesFrom, translate } from './i18n.js';
 pagesFrom(() => pages);
 import { loreOf, telling, titleOf } from './legends.js';
+import { retell } from './retell.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
 import { along, way } from './routes.js';
@@ -519,20 +520,33 @@ function paint(n) {
       if (!A || !B || A.seen < 0 || B.seen < 0) continue;
       const W = way(A, B, known(n));
       if (!W) continue;
+      // in a wedge, wide enough that no boat sits on another, and only on open water: they fade before the beaches
       const u = (t * 0.0035 + A.k * 0.29) % 1,
-        q = Math.max(z, 0.3) * 0.85;
+        q = Math.max(z, 0.3) * 0.85,
+        len = W.L.at(-1),
+        boats = [];
       for (const [j, side] of [
         [0, 0],
         [1, 1],
-        [2, -1],
+        [1, -1],
       ]) {
-        const v = u - j * 0.018;
-        if (v < 0.02 || v > 0.97) continue;
+        const v = u - (j * 80 * q) / z / len;
+        if (v < 0.08 || v > 0.86) continue;
         const [X, Y, right] = along(W, v),
+          [X2, Y2] = along(W, Math.min(1, v + 0.01)),
+          d = Math.hypot(X2 - X, Y2 - Y) || 1,
           [sx, sy] = tr(X, Y);
-        g.globalAlpha = Math.min(1, (0.97 - v) * 12, (v - 0.02) * 12);
-        g.setTransform(dpr * q, 0, 0, dpr * q, dpr * (sx + side * 34 * q), dpr * (sy + j * 22 * q));
-        raider(g, right > 0 ? 1 : -1);
+        boats.push({
+          x: sx + (-(Y2 - Y) / d) * side * 78 * q,
+          y: sy + ((X2 - X) / d) * side * 78 * q * 0.6,
+          a: Math.min(1, (0.86 - v) * 14, (v - 0.08) * 14),
+          right,
+        });
+      }
+      for (const o of boats.sort((p, r) => p.y - r.y)) {
+        g.globalAlpha = o.a;
+        g.setTransform(dpr * q, 0, 0, dpr * q, dpr * o.x, dpr * o.y);
+        raider(g, o.right > 0 ? 1 : -1);
       }
       g.globalAlpha = 1;
     }
@@ -831,7 +845,7 @@ const events = () => {
     .events(w.I.filter((i) => i.seen < 0 && i.keeper))
     .filter((e) => e.k !== 'farewell' && (e.i === 0 || e.n >= since(w.I[e.i])))
     // a legend is told in the language of whoever is listening
-    .map((e) => (e.lg ? { ...e, t: e.lt ? e.t : titleOf(e.lg, W), x: telling(e.lg, W) } : e));
+    .map((e) => (e.lg ? { ...e, t: e.lt ? e.t : titleOf(e.lg, W), x: telling(e.lg, W) } : retell(e, w.I[e.i])));
   // what happens between two islands is told on both: everywhere, once is enough
   const last = new Map();
   for (const e of E) {
@@ -882,21 +896,38 @@ function statusLine(i, n) {
           tent: 'They are pitching a tent.',
           stones: 'They are raising great stones.',
         }[b.k] || 'They are at work.';
-  if (m.rain > 0.65) return 'It is pouring.';
-  if (m.rain > 0.1 && m.snow < 0.2) return 'It is raining.';
+  // the same line for the whole day, another one tomorrow
+  const day = (...a) => a[(dayOf(n) + i.k * 3) % a.length],
+    P = m.people && The(m.people.name);
+  if (m.rain > 0.65)
+    return P ? day('It is pouring.', 'It is pouring. Everyone is inside, listening to the roof.') : 'It is pouring.';
+  if (m.rain > 0.1 && m.snow < 0.2)
+    return P
+      ? day('It is raining.', 'A soft rain. The paths have turned to mud.')
+      : day('It is raining.', 'Rain on the sea, rain on the rock.');
   if (m.dust > 0.35) return 'There is still dust in the sky.';
-  if (m.snow > 0.3) return 'It is snowing.';
-  return m.people
+  if (m.snow > 0.3) return day('It is snowing.', 'Snow is falling. Every footprint shows.');
+  return P
     ? N > 0.6
-      ? 'Everyone is by the fire.'
-      : 'A quiet day.'
+      ? day(
+          'Everyone is by the fire.',
+          `${P} are asleep. One fire is still glowing.`,
+          'Night. Someone is telling a story by the fire.',
+          'Night. Only the sea is awake.',
+        )
+      : day(
+          'A quiet day.',
+          `${P} go about their day.`,
+          'Nothing special today, and that is fine.',
+          'Smoke from the fire, voices from the shore.',
+        )
     : m.L.every((l) => l.g.land < 0.5)
-      ? 'Only fish, for now.'
+      ? day('Only fish, for now.', 'A bare rock. All the life is in the water.')
       : m.L.filter((l) => l.g.land > 0.5).length < 3
-        ? 'The first animals on land. No people yet.'
+        ? day('The first animals on land. No people yet.', 'Something has climbed out of the sea. No people yet.')
         : m.peoples.length
           ? 'Animals everywhere, and no one to count them.'
-          : 'Animals everywhere. No people yet.';
+          : day('Animals everywhere. No people yet.', 'The island belongs to the animals, for now.');
 }
 const portrait = (q, type) => {
     const c = document.createElement('canvas');
@@ -1061,13 +1092,7 @@ function story() {
     .forEach((b) => (b.onclick = () => read(L.get(+b.dataset.p))));
   $('story-diary')
     .querySelectorAll('button')
-    .forEach(
-      (b) =>
-        (b.onclick = () => {
-          goTo(+b.dataset.n + 1);
-          p.follow = !still;
-        }),
-    );
+    .forEach((b) => (b.disabled = true)); // a diary is read, not lived again
 }
 // ---------- the field guide ----------
 const lineOf = ({ i, id }) => i.m.L.find((l) => l.id === id) || i.m.dead.find((l) => l.id === id),
@@ -1134,7 +1159,7 @@ function guestPage() {
     .join('');
   $('story-diary')
     .querySelectorAll('button')
-    .forEach((b) => (b.onclick = () => goTo(+b.dataset.n + 9)));
+    .forEach((b) => (b.disabled = true));
 }
 // remembers which one was touched
 const pin = (q) => (q ? { one: q.one, at: { x: cx + (q.x - VW / 2) / z, y: cy + (q.y - VH / 2) / z } } : {});
@@ -1398,7 +1423,8 @@ const LOUD = [
   'meeting',
   'custom',
 ];
-function speak(title, text, secs, go) {
+// `kick`: the small line above, with what kind of moment it is and where
+function speak(title, text, secs, go, kick) {
   const v = $('voice'),
     key = title + text;
   const since = performance.now();
@@ -1407,7 +1433,10 @@ function speak(title, text, secs, go) {
     return void (told.until = Math.max(told.until, since + secs * 1000));
   }
   told = { key, since, until: since + secs * 1000, loud: !!title };
-  v.innerHTML = (title ? `<b>${esc(title)}</b>` : '') + esc(text);
+  v.innerHTML =
+    (kick ? `<small>${icon(kick.k)}<span>${esc(islandName(kick.i))}</span></small>` : '') +
+    (title ? `<b>${esc(title)}</b>` : '') +
+    esc(text);
   v.onclick = go || null;
   v.classList.toggle('go', !!go);
   v.tabIndex = go ? 0 : -1;
@@ -1420,7 +1449,7 @@ function voice(n, i, e, live) {
   if (!live) {
     heard = w.n;
     if (film && told && t < told.since + 1600) return; // time enough to read it
-    return e ? speak(e.t, film ? '' : e.x, 1.5) : undefined;
+    return e ? speak(e.t, film ? '' : e.x, 1.5, null, e) : undefined;
   }
   if (told && t > told.until) {
     $('voice').classList.add('off');
@@ -1435,7 +1464,7 @@ function voice(n, i, e, live) {
   if (o) {
     heard = o.n;
     const far = o.i !== i.k || onMap();
-    return speak(far ? `${o.t}, on ${islandName(o.i)}` : o.t, o.x, 8, far ? () => (closePanel(), flyToIsland(w.I[o.i])) : null);
+    return speak(o.t, o.x, 8, far ? () => (closePanel(), flyToIsland(w.I[o.i])) : null, o);
   }
   heard = w.n;
   if (panel) return;
@@ -1592,9 +1621,7 @@ function renderCast() {
     .forEach(
       (b) =>
         (b.onclick = () => {
-          const p = i.lives.get(+b.dataset.p);
-          goTo(Math.max(p.came + 2, p.end - DAY)); // the last day they were here
-          read(p);
+          read(i.lives.get(+b.dataset.p));
         }),
     );
 }
@@ -1638,7 +1665,7 @@ function legend(l, i) {
   $('legend-faith').textContent = W.faith[faith(l)];
   $('legend-true').innerHTML =
     `<b>${esc(R.t)}</b><span>${esc(R.x)}</span><small>${esc(islandName(R.i))}, day ${dayOf(R.n)}</small>`;
-  $('legend-see').hidden = !can;
+  $('legend-see').hidden = true; // the past is told, not shown
   $('legend-see').onclick = () => {
     if (phone()) closePanel();
     goTo(R.n + 4);
@@ -1701,7 +1728,6 @@ function renderCards() {
     b.append(fig(portrait(l.g, kindOf(i, l)), l.name, l.died ? `until day ${dayOf(l.died)}` : `${Math.round(l.pop)} of them`));
     b.onclick = () => {
       if (!l.died && (browsing || film)) goTo(hoursNow());
-      if (l.died) goTo(Math.max(l.born + 2, l.died - DAY)); // the last day they were here
       study(i, l.id);
     };
     return b;
@@ -1851,7 +1877,7 @@ function renderList() {
   $('here').setAttribute('aria-pressed', !everywhere);
   $('everywhere').setAttribute('aria-pressed', everywhere);
   $('everywhere').parentElement.hidden = known(w.n).length < 2;
-  $('hint').hidden = w.n < 2 * DAY; // there is no past to visit yet
+  $('hint').hidden = true;
   let html = '';
   if (everywhere) {
     const big = E.filter((e) => weight(e) > 4 && !e.twin);
@@ -1937,14 +1963,14 @@ function renderList() {
       (b) =>
         (b.onclick = () => {
           reading = species = null;
-          // a moment is seen again as it happened: a few days before it, the moment, and a little after, in twelve seconds
-          const n = +b.dataset.n,
-            i = w.I[+b.dataset.i];
-          replay(i, n + (b.dataset.v ? 9 : 4));
-          // whoever it happened to stays in the middle, without opening their page
-          const p = +b.dataset.w && w.I[+b.dataset.i].lives.get(+b.dataset.w);
+          // the past is only told: the world is shown as it is now, on the island where it happened
+          const i = w.I[+b.dataset.i];
+          if (browsing || film) goTo(hoursNow());
+          flyToIsland(i);
+          // whoever it happened to stays in the middle, if they are still there
+          const p = +b.dataset.w && i.lives.get(+b.dataset.w);
           if (phone()) closePanel();
-          if (p) {
+          if (p && !p.end) {
             reading = p;
             p.follow = !still;
           }
@@ -1976,11 +2002,6 @@ const far = (n, f, whole) => {
       ult = '';
       refill();
     }),
-  // a moment seen again: from a few days before to a little after, with the camera on its island
-  replay = (i, n) => {
-    flyToIsland(i);
-    playFrom(Math.max(since(i), n - 3 * DAY, first || 0), 12, Math.min(w.n, n + 1.5 * DAY), i);
-  },
   playFrom = (from, sec, to = Infinity, at = null) =>
     far(
       from,
@@ -2038,7 +2059,7 @@ if (lastSeen && realAway >= 3 && fresh.length) {
     .join('');
   $('away-show').onclick = () => {
     $('away').hidden = true;
-    playFrom(Math.max(lastSeen, first, w.n - 240 * DAY), Math.min(40, 8 + gg * 2));
+    $('dock').querySelector('[data-open=past]').click(); // what happened is in the book
   };
   $('away-later').onclick = () => ($('away').hidden = true);
 }
@@ -2220,7 +2241,7 @@ const welcome = (open) => {
     return;
   }
   $('away').hidden = true;
-  $('began-first').hidden = w.n < 2 * DAY; // nothing to show yet
+  $('began-first').hidden = true;
   promise();
   $('welcome').focus({ preventScroll: true });
 };
