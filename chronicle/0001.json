@@ -1,0 +1,10 @@
+{
+  "hour": 4400,
+  "island": 3,
+  "type": "material",
+  "title": "Silver strands after the storm",
+  "text": "After the storm, the north beach is covered in long silver strands, tangled like hair. They do not snap when pulled. The children have wound some around the lighthouse rail.",
+  "name": "silver strand",
+  "color": "#c9d1d6",
+  "matter": { "long": 1.0, "bend": 0.9, "strong": 0.8, "shine": 0.6, "hold": 0.5 }
+}
