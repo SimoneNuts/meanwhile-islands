@@ -2444,7 +2444,8 @@ function orbiter(geo) {
   g.restore();
   lamp(x, y, 60);
 }
-const shipAt = (geo) => [geo.P[60][0] + 10, geo.P[60][1]];
+// where their ship lands and, if they stay, their shelter stands: on firm ground past the sand, never half in the water
+const shipAt = (geo) => [680 + (geo.P[60][0] - 680) * 0.84, 500 + (geo.P[60][1] - 500) * 0.84];
 function welcomeGuests(A, v, w, geo, P, SP, now) {
   const gone = v.to < now,
     up = gone ? ease((now - v.to) / 8) : 1 - ease((now - v.from) / 8),
