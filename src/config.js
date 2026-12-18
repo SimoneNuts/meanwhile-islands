@@ -1,7 +1,8 @@
 // The whole world hangs on these two numbers.
 export const SEED = 20261218;
-// The world began again on 18 December 2026, from a bare rock: the first one is a legend now (old-world/).
-export const EPOCH = Date.UTC(2026, 11, 18, 12, 45); // a quarter to two in Italy, 18 December 2026
+// Noon in Italy, 17 December 2026. On the 18th the world was begun again from that same noon, with new rules: the first
+// one is kept in old-world/.
+export const EPOCH = Date.UTC(2026, 11, 17, 11, 0);
 // From this hour on there is no list of discoveries: peoples try things (src/matter.js). Before it, nobody had found anything yet.
 // A new world can start with 0.
 export const HANDS_FROM = 0;

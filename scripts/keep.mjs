@@ -7,6 +7,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { Archipelago, DAY } from '../src/archipelago.js';
 import { EPOCH, SEED } from '../src/config.js';
 import { read, write } from '../src/save.js';
+import { worldHours } from '../src/time.js';
 
 const ROOT = new URL('../', import.meta.url);
 export const DIR = new URL('.world/', ROOT);
@@ -29,15 +30,18 @@ export function load() {
       fs.writeFileSync(new URL(f, DIR), git(['cat-file', 'blob', `${base}:${f}`], { encoding: 'buffer' }));
     const keep = JSON.parse(fs.readFileSync(new URL('keep.json', DIR), 'utf8'));
     if (keep.world === WORLD) return { ...empty(), ...keep };
-    // Another world: a fork with numbers of its own, or this one begun again. Whoever kept an island keeps one here too, and
-    // it rises in the first days, in the order they asked
+    // Another world: a fork with numbers of its own, or this one begun again. Whoever kept an island keeps one here too: it
+    // rises at the hour of this world when they asked for it, or in its first days if they asked before it began
     const o = empty(),
       kept = Object.entries(keep.keepers || {})
         .filter(([, k]) => !k.leaving)
         .sort((a, b) => a[1].at - b[1].at);
+    let last = 0;
     kept.forEach(([id, k], i) => {
+      const asked = k.at > EPOCH ? Math.ceil(worldHours((k.at - EPOCH) / 36e5 + 2 / 60)) : 48 * (i + 1);
+      last = Math.max(asked, last + 1);
       o.keepers[id] = { ...k, there: undefined, found: undefined };
-      o.asks.push({ hour: 48 * (i + 1), id: +id, name: k.name, do: 'found' });
+      o.asks.push({ hour: last, id: +id, name: k.name, do: 'found' });
     });
     return o;
   } catch (e) {
