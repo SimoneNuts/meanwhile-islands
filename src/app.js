@@ -30,6 +30,7 @@ import { LANGS, choose, keep as untouched, lang, legends as W, pagesFrom, transl
 pagesFrom(() => pages);
 import { loreOf, telling, titleOf } from './legends.js';
 import { retell } from './retell.js';
+import { sound } from './sound.js';
 import { guide, place } from './guide.js';
 import { aimOf } from './visits.js';
 import { along, way } from './routes.js';
@@ -177,6 +178,9 @@ let VW = 0,
   film = null,
   browsing = false,
   N = 0,
+  G = 0, // the warm light of the first and the last hours of the day
+  dawn = true,
+  glow = null, // for scripts: a light chosen by hand
   bn = -1,
   ult = '',
   focused = 0,
@@ -753,6 +757,19 @@ function paint(n) {
     }
   g.globalAlpha = 1;
   base();
+  if (G > 0.01) {
+    // morning light is pink, evening light is orange; both soft, and gone by full day or full night
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = G * 0.45;
+    g.fillStyle = dawn ? '#ffe3e0' : '#ffdcb4';
+    g.fillRect(0, 0, VW, VH);
+    g.globalCompositeOperation = 'screen';
+    g.globalAlpha = G * 0.2;
+    g.fillStyle = dawn ? '#ffb0c0' : '#ffad62';
+    g.fillRect(0, 0, VW, VH);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+  }
   if (N > 0) {
     g.globalCompositeOperation = 'multiply';
     g.globalAlpha = N;
@@ -803,6 +820,8 @@ const hour = () => {
     }).formatToParts(wall());
     return +p.find((x) => x.type === 'hour').value + p.find((x) => x.type === 'minute').value / 60;
   },
+  // golden hours: a little after the sun comes up and a little before it goes down
+  warmAt = (h) => Math.max(0, 1 - Math.abs(h - 6.9) / 1.3, 1 - Math.abs(h - 17.6) / 1.5),
   nightAt = (h) => (h < 6 ? 1 : h < 8 ? (8 - h) / 2 : h < 16.5 ? 0 : h < 19 ? (h - 16.5) / 2.5 : 1),
   dayOf = (n) => Math.floor(n / DAY) + 1;
 const KIND_COLOR = {
@@ -1292,6 +1311,22 @@ const pressed = () => {
 for (const b of $('dock').querySelectorAll('[data-open]'))
   b.onclick = () => (panel === b.dataset.open ? closePanel() : openPanel(b.dataset.open));
 $('gear').onclick = () => (panel === 'settings' ? closePanel() : openPanel('settings'));
+let ears = 0;
+function listen_(n) {
+  if (!sound.on || performance.now() < ears) return;
+  ears = performance.now() + 120;
+  const i = onMap() ? null : nearest(n),
+    m = i?.m,
+    P = m?.people;
+  sound.hear({
+    z: onMap() ? 0 : z,
+    night: N,
+    wet: m ? Math.min(1, m.rain) : 0,
+    birds: !!m && (m.tree > 0.3 || m.L.some((l) => l.g.land > 0.5)),
+    fire: !!P?.knows?.fire,
+    party: !!P?.festival && n - P.festival < DAY,
+  });
+}
 $('langs').replaceChildren(
   ...Object.entries(LANGS).map(([k, name]) => {
     const b = document.createElement('button');
@@ -1815,7 +1850,13 @@ const moment = (e, where) => {
   // a picture of the island as it was that day, while the page still has it in mind
   const pic =
     e.n >= opened && e.n < w.n - 1 ? `<canvas class="shot" data-shot="${e.i}:${e.n}" width="620" height="380"></canvas>` : '';
-  return `<li><button${reach(e.n) ? '' : ' disabled'} data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}" data-v="${e.v || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}">${icon(e.k)}</i><span><b>${esc(e.t)}</b>${esc(e.x)}${s.map((t) => `<small>${esc(t)}</small>`).join('')}${pic}</span></button></li>`;
+  const at = `data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}" data-v="${e.v || ''}"`,
+    mark = `<i style="background:${KIND_COLOR[e.k] || '#ccc'}">${icon(e.k)}</i>`,
+    notes = s.map((t) => `<small>${esc(t)}</small>`).join('');
+  // the great moments are a page of their own: the picture first, then the story with a big first letter
+  if (weight(e) >= 8)
+    return `<li class="big"><button ${at}>${pic}<span>${mark}<b>${esc(e.t)}</b><span class="tale">${esc(e.x)}</span>${notes}</span></button></li>`;
+  return `<li><button ${at}>${mark}<span><b>${esc(e.t)}</b>${esc(e.x)}${notes}${pic}</span></button></li>`;
 };
 // The pictures of the Story: an island as it was at the hour of a moment, drawn once, when it comes into view
 const pictures = new Map(),
@@ -2139,11 +2180,15 @@ function loop(t) {
     z *= Math.pow(tx.z / z, k);
     if (Math.abs(tx.x - cx) * z < 0.6 && Math.abs(tx.y - cy) * z < 0.6 && Math.abs(tx.z / z - 1) < 0.004) tx = null;
   }
-  const tn = film || browsing ? 0 : nightAt(hour());
+  const tn = glow !== null ? 0 : film || browsing ? 0 : nightAt(hour());
   N += (tn - N) * Math.min(1, d * 1.2);
   if (Math.abs(tn - N) < 0.004) N = tn;
+  const tg = glow ?? (film || browsing ? 0 : warmAt(hour()));
+  dawn = glow === null ? hour() < 12 : dawn;
+  G += (tg - G) * Math.min(1, d * 1.2);
   paint(n);
   renderHeader(n);
+  listen_(n);
   const bu = Math.round(N * 40) / 40;
   if (bu !== bn) {
     bn = bu;
@@ -2171,6 +2216,23 @@ const keep = (k, v) => {
   } catch {}
   return null;
 };
+// the sound starts only when asked, and is remembered for the next visit: then it waits for the first touch
+const heard_ = () => $('sound').setAttribute('aria-pressed', sound.on);
+$('sound').onclick = async () => {
+  await sound.toggle();
+  heard_();
+  keep('meanwhile-sound', sound.on ? '1' : '');
+};
+if (keep('meanwhile-sound'))
+  addEventListener(
+    'pointerdown',
+    async (e) => {
+      if (e.target.closest?.('#sound')) return; // that touch decides by itself
+      if (!sound.on) await sound.toggle();
+      heard_();
+    },
+    { once: true },
+  );
 // from a fish to someone with a lantern: what a world like this can become
 function promise() {
   const c = $('promise'),
@@ -2481,6 +2543,10 @@ globalThis.__a = {
   },
   nightAt(v) {
     N = v;
+  },
+  light(v, morning = false) {
+    glow = v;
+    dawn = morning;
   },
   paint: (n, nt) => {
     N = nt;

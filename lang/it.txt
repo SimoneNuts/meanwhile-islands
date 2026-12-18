@@ -4305,6 +4305,9 @@ Qualcosa è uscito dal mare. Ancora nessuna gente.
 The island belongs to the animals, for now.
 L’isola è degli animali, per ora.
 
+Sound
+Suono
+
 [things]
 
 {1} from {2} and {3}

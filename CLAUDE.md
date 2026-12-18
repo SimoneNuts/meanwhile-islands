@@ -28,6 +28,7 @@ Where things are:
 | the page | `page.html`, `app.js` (the director, the rings and signs; the world is only shown live, the past is only told), `chapters.js` (the Story in chapters) |
 | scenes between islands | `draw.js` (`drama`: wars, raids, banners, the first boat; `haul`: who carries logs and fish), `app.js` (`dramaOf`, the fleets) |
 | how a moment is told | `retell.js`: the world writes plain, repeated lines; the page tells them in one of a few ways, always the same way for the same moment. Only the telling, never the simulation |
+| sound | `sound.js`: the sea, rain, birds, crickets, fire and drums, made by the browser from noise and tones. Silent until asked |
 | languages | `i18n.js`, `lang/it.txt`, `src/lang/legends.*.js` |
 | time | `time.js`, `config.js` |
 

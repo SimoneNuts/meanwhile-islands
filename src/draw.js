@@ -221,7 +221,9 @@ function ground(w, geo) {
   o.k = k;
   const G = o.c.getContext('2d'),
     A = PAL[geo.b],
-    s0 = (c) => mx(c, '#f3f5f4', sn * 0.88),
+    // two islands of the same kind are still two islands: each has a grass of its own, a little warmer or cooler
+    own = ['#b9cf86', '#8cc3a2', '#c9c27c', '#9fb8d0', '#d3b98f', '#a6d08f'][geo.k % 6],
+    s0 = (c) => mx(mx(c, own, geo.b === 'snowfield' ? 0.06 : 0.2), '#f3f5f4', sn * 0.88),
     gr = s0(mx(mx('#bfa78e', mx(A[0], '#b3a886', 0.45), m), A[0], f)),
     g2 = s0(mx(mx('#ad957d', mx(A[1], '#9f9774', 0.45), m), A[1], f)),
     g3 = s0(mx(mx('#cdb8a0', mx(A[2], '#c3b898', 0.45), m), A[2], f)),
@@ -283,7 +285,13 @@ function ground(w, geo) {
       y = 180 + R() * 640,
       u = R(),
       z = R();
-    if (u > f * (1 - sn * 0.8) * (geo.b === 'snowfield' ? 0.3 : geo.b === 'desert' ? 0.35 : 1) || !open(x, y)) continue;
+    // in tufts that gather in patches, with plain lawn between them: from afar a few patches read better than a sprinkle
+    if (
+      u > f * (1 - sn * 0.8) * (geo.b === 'snowfield' ? 0.3 : geo.b === 'desert' ? 0.35 : 1) * 0.8 ||
+      hs(((x / 190) | 0) + geo.k * 7, ((y / 150) | 0) + 3) > 0.5 ||
+      !open(x, y)
+    )
+      continue;
     G.strokeStyle = z < 0.6 ? tuft : g3;
     G.lineWidth = 2.5;
     G.lineCap = 'round';
@@ -299,7 +307,7 @@ function ground(w, geo) {
       u = R(),
       a = R(),
       b = R();
-    if (u > fl * (1 - sn) || !open(x + a * 9, y)) continue;
+    if (u > fl * (1 - sn) || hs(((x / 230) | 0) + geo.k * 3, ((y / 170) | 0) + 11) > 0.42 || !open(x + a * 9, y)) continue;
     G.fillStyle = ['#fff4dc', '#f3b6ae', '#f6d27a', '#c9b6dc'][i % 4];
     for (let j = 0; j < 3; j++) {
       G.beginPath();
@@ -2071,7 +2079,7 @@ function ambience(geo, w) {
 }
 function above(geo, w, { cloud = 0.3 } = {}) {
   if (w.flow > 0.25 && N < 0.4 && snow < 0.25)
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 5; i++) {
       const b = bugs[i],
         x = b[0] + Math.sin(tk * 0.5 + i * 2) * 60 + Math.sin(tk * 1.7 + i) * 16,
         y = b[1] + Math.cos(tk * 0.4 + i) * 34 - 16 + Math.sin(tk * 3 + i) * 5,
@@ -2991,7 +2999,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     prog = (b) => cl((now - b.b) / b.d),
     ba = act.find((b) => b.k === 'crossing' && prog(b) >= 1);
   // the sea: a few of each kind around the island, and not a crowd in all
-  let shoal = 26;
+  let shoal = 18;
   for (const l of w.L) {
     const q = l.g;
     if (q.land >= 0.5) continue;
@@ -3110,7 +3118,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   // as many as there really are, as long as there is room: giants need a lot of it, and keep away from villages
   // a few of each kind, and not too many in all: a crowd of animals everywhere reads as noise, a small herd as a herd
   let giants = 0,
-    herd = P ? 14 : 22;
+    herd = P ? 11 : 16;
   const most = WIDE.length ? (P ? 1 : 6) : 0,
     first = (l) => (cast.some((p) => p.kind === 'wild' && p.line === l.id) ? 0 : 1),
     shown = [];
