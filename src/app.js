@@ -1740,8 +1740,10 @@ function renderList() {
       (b) =>
         (b.onclick = () => {
           reading = species = null;
-          goTo(+b.dataset.n + (b.dataset.v ? 9 : 4)); // visitors need a moment to land
-          flyToIsland(w.I[+b.dataset.i]);
+          // a moment is seen again as it happened: a few days before it, the moment, and a little after, in twelve seconds
+          const n = +b.dataset.n,
+            i = w.I[+b.dataset.i];
+          replay(i, n + (b.dataset.v ? 9 : 4));
           // whoever it happened to stays in the middle, without opening their page
           const p = +b.dataset.w && w.I[+b.dataset.i].lives.get(+b.dataset.w);
           if (phone()) closePanel();
@@ -1777,11 +1779,16 @@ const far = (n, f, whole) => {
       ult = '';
       refill();
     }),
-  playFrom = (from, sec, to = Infinity) =>
+  // a moment seen again: from a few days before to a little after, with the camera on its island
+  replay = (i, n) => {
+    flyToIsland(i);
+    playFrom(Math.max(since(i), n - 3 * DAY, first || 0), 12, Math.min(w.n, n + 1.5 * DAY), i);
+  },
+  playFrom = (from, sec, to = Infinity, at = null) =>
     far(
       from,
       () => {
-        film = { from, t0: performance.now(), sec, to };
+        film = { from, t0: performance.now(), sec, to, at };
         browsing = false;
         ult = '';
       },
@@ -1875,8 +1882,10 @@ function loop(t) {
     } else {
       now = film.from + (Math.min(n, film.to) - film.from) * u;
       n = now;
-      const s = w.I.filter((i) => i.k && i.seen >= 0 && i.seen <= n && n - i.seen < DAY * 4).pop();
-      if (s) tx = fit([w.I[s.from], s]);
+      const s = !film.at && w.I.filter((i) => i.k && i.seen >= 0 && i.seen <= n && n - i.seen < DAY * 4).pop();
+      if (film.at) {
+        if (nearest(n) !== film.at && !tx) flyToIsland(film.at);
+      } else if (s) tx = fit([w.I[s.from], s]);
       else if ((!tx && nearest(n).k !== 0) || film.s) flyToIsland(w.I[0]);
       film.s = s;
     }

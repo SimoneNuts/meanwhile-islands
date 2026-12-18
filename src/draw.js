@@ -2765,13 +2765,15 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     act = w.B.filter((b) => !b.r),
     prog = (b) => cl((now - b.b) / b.d),
     ba = act.find((b) => b.k === 'crossing' && prog(b) >= 1);
-  // the sea
+  // the sea: a few of each kind around the island, and not a crowd in all
+  let shoal = 26;
   for (const l of w.L) {
     const q = l.g;
     if (q.land >= 0.5) continue;
     const who = cast.find((p) => p.kind === 'wild' && p.line === l.id),
-      n = Math.max(who ? 1 : 0, Math.min(q.size > 0.5 ? 5 : 9, Math.round(l.pop))),
-      s = 9 + q.size * 34;
+      n = Math.max(who ? 1 : 0, Math.min(q.size > 0.5 ? 3 : 6, Math.round(l.pop), shoal));
+    shoal -= n;
+    const s = 9 + q.size * 34;
     for (let k = 0; k < n; k++) {
       const h = hs(l.id, k),
         dir = hs(l.id, k + 50) < 0.5 ? 1 : -1,

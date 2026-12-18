@@ -175,16 +175,21 @@ function layout(G, r) {
     woods.push([x, y, 115 + r() * 70]);
   }
   G.woods = woods.map((w) => w.map(Math.round));
+  let lone = 0; // trees alone in the open: a few, or they would fill the island before the woods
   const wood = (x, y) => woods.reduce((m, [a, b, R]) => Math.max(m, 1 - Math.hypot(a - x, (b - y) * 1.45) / R), 0);
   for (let i = 0; i < 9000 && G.TR.length < 84 * s * s; i++) {
     const x = (70 + r() * 1220) | 0,
       y = (130 + r() * 740) | 0;
-    if (r() > 0.06 + wood(x, y) * 2) continue;
+    const inWood = wood(x, y) > 0;
+    if (inWood ? r() > 0.2 + wood(x, y) * 2 : r() > 0.06 || lone >= 10 * s) continue;
     if (!inside(P, x, y, 0.88) || dR(x, y) < 46) continue;
     const on = onHill(x, y, 0.82);
     if (!on && hh(x, y, 1.1)) continue;
     if (on && fall && Math.abs(x - fall[0]) < 70) continue;
-    if (far(G.TR, x, y, 54, 1.45)) G.TR.push([x, y, 24 + ((r() * 18) | 0), (r() * 5) | 0, side(x, y)]);
+    if (far(G.TR, x, y, 54, 1.45)) {
+      G.TR.push([x, y, 24 + ((r() * 18) | 0), (r() * 5) | 0, side(x, y)]);
+      if (!inWood) lone++;
+    }
   }
   for (let i = 0; i < 5000 && G.SP.length < 40 * s; i++) {
     const x = (80 + r() * 1200) | 0,
