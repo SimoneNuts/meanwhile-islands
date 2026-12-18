@@ -1,3 +1,4 @@
+import { LANGS } from '../src/i18n.js';
 // What a page may look like. Used by validate.mjs when a page is written, and by everything else to leave a bad one out.
 export const fileName = (n) => String(n).padStart(4, '0') + '.json';
 const GENES = ['size', 'land', 'diet', 'brain', 'hand', 'soc', 'fur', 'neck', 'tail', 'ears', 'armor', 'hue', 'pat'];
@@ -39,7 +40,7 @@ const color = (s) => /^#[0-9a-f]{6}$/i.test(s);
 export function readPage(source, file, i, previous) {
   const errors = [],
     ok = (condition, message) => condition || errors.push(`${file}: ${message}`);
-  ok(source.length < 1600, 'too long');
+  ok(source.length < 2600, 'too long');
   let c;
   try {
     c = JSON.parse(source);
@@ -51,9 +52,25 @@ export function readPage(source, file, i, previous) {
   ok(Object.hasOwn(EXTRA, c.type), '"type" is not valid');
   ok(text(c.title, 3, 48), '"title" must be 3-48 plain characters');
   ok(text(c.text, 10, 190), '"text" must be 10-190 plain characters');
-  const allowed = ['hour', 'island', 'type', 'title', 'text', 'about', ...(EXTRA[c.type] || [])];
+  const allowed = ['hour', 'island', 'type', 'title', 'text', 'about', 'lang', ...(EXTRA[c.type] || [])];
   for (const k of Object.keys(c)) ok(allowed.includes(k), `unknown field "${k}"`);
 
+  // the same page in the other languages of the site: every one of them, so that nobody reads half a page
+  const want = Object.keys(LANGS).filter((l) => l !== 'en');
+  // (the first page came before this rule)
+  ok(
+    c.hour <= 4400 || (c.lang && typeof c.lang === 'object' && want.every((l) => c.lang[l])),
+    `"lang" needs ${want.map((l) => `"${l}"`).join(', ')}`,
+  );
+  for (const [l, o] of Object.entries(c.lang || {})) {
+    ok(want.includes(l) && o && typeof o === 'object', `"lang.${l}" is not a language of the site`);
+    ok(text(o?.title, 3, 60) && text(o?.text, 10, 240), `"lang.${l}" needs "title" (3-60) and "text" (10-240)`);
+    ok(
+      Object.keys(o || {}).every((k) => ['title', 'text', 'name'].includes(k)),
+      `"lang.${l}" may only have title, text, name`,
+    );
+    ok(o?.name === undefined || (c.type === 'material' && /^[\p{Ll}'’ ]{2,30}$/u.test(o.name)), `"lang.${l}.name" is only for a material`);
+  }
   ok(c.about === undefined || /^[A-Z][a-z]{1,11}$/.test(c.about), '"about" must be the name of one inhabitant');
 
   if (c.type === 'phenomenon') {

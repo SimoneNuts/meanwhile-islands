@@ -6,5 +6,18 @@
   "text": "After the storm, the north beach is covered in long silver strands, tangled like hair. They do not snap when pulled. The children have wound some around the lighthouse rail.",
   "name": "silver strand",
   "color": "#c9d1d6",
-  "matter": { "long": 1.0, "bend": 0.9, "strong": 0.8, "shine": 0.6, "hold": 0.5 }
+  "matter": {
+    "long": 1.0,
+    "bend": 0.9,
+    "strong": 0.8,
+    "shine": 0.6,
+    "hold": 0.5
+  },
+  "lang": {
+    "it": {
+      "title": "Fili d’argento dopo la tempesta",
+      "text": "Dopo la tempesta, la spiaggia a nord è coperta di lunghi fili d’argento, aggrovigliati come capelli. Tirandoli non si spezzano. I bambini ne hanno avvolti alcuni intorno alla ringhiera del faro.",
+      "name": "un filo d’argento"
+    }
+  }
 }

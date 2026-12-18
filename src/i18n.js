@@ -95,6 +95,8 @@ function thing(t, d = 0) {
   if (d > 9) return null;
   const a = /^(an?|the) /i.exec(t),
     s = a ? t.slice(a[0].length) : t;
+  const named = written().find((c) => c.type === 'material' && c.name === s)?.lang?.[lang]?.name;
+  if (named) return named;
   if (things.has(s)) return things.get(s);
   for (const p of parts) {
     const m = p.re.exec(s);
@@ -106,8 +108,23 @@ function thing(t, d = 0) {
 // the names of the islands stay as they are, even when they are also the name of a thing
 const NAMES = new Set();
 export const keep = (names) => names.forEach((n) => NAMES.add(n));
+// The pages written by the AI bring their own words, one set for each language. A page without them stays as it was written:
+// better whole in English than half in two languages
+let written = () => [];
+export const pagesFrom = (f) => (written = f);
+const own = (t) => {
+  for (const c of written()) {
+    const o = c.lang?.[lang];
+    if (t === c.title) return o?.title || t;
+    if (t === c.text) return o?.text || t;
+    if (c.name && o?.name && t === c.name) return o.name;
+  }
+  return null;
+};
 function whole(t, d = 0) {
   if (NAMES.has(t)) return t;
+  const mine = own(t);
+  if (mine !== null) return mine;
   if (exact.has(t)) return exact.get(t);
   if (t.endsWith('.') && exact.has(t.slice(0, -1))) return exact.get(t.slice(0, -1)) + '.';
   // a plain list: "thick fur, big ears"
