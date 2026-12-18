@@ -1739,6 +1739,21 @@ function way(b, p, now, wear, br) {
     z = [b.x - 2, b.y + 6],
     m = [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2 + 42],
     n = Math.ceil(20 * t);
+  // a path does not go over the hill: up there it stays on the top, down here it stops at the foot of the cliff
+  const h = HILL;
+  g.save();
+  if (h) {
+    let E = edges.get(h);
+    if (!E) edges.set(h, (E = [-2, 24, 49, 74].map((dy) => scaled(h.P, 1.005, dy, h.x, h.y))));
+    const up = within(E[0], b.x, b.y);
+    for (const P of up ? E.slice(0, 1) : E) {
+      g.beginPath();
+      if (!up) g.rect(-400, -400, 2200, 1800);
+      P.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])));
+      g.closePath();
+      g.clip('evenodd');
+    }
+  }
   for (const [w, c, o] of [
     [22, C.sand2, 0.22],
     [17, C.path, 0.75],
@@ -1756,6 +1771,7 @@ function way(b, p, now, wear, br) {
     }
     g.stroke();
   }
+  g.restore();
   g.globalAlpha = 1;
 }
 const pace = (A, Z, o, v, wob) => {

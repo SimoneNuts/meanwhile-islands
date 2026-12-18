@@ -22,3 +22,5 @@ export const LORE_FROM = 1680;
 export const FIND_FROM = 1800;
 // From this hour on peoples become friends, enemies, allies and rulers of each other (src/ties.js).
 export const TIES_FROM = 2040;
+// From this hour on nothing new is built on the sand or on the edge of the hill (shape.js firm).
+export const PLOT_FROM = 4560;

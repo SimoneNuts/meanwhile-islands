@@ -267,3 +267,40 @@ export function berth(r, others) {
   }
   return best;
 }
+// Can a building stand here, on the flat ground of the village? Not on the sand, not on the side of the hill, not on its top
+// where only what belongs to the hill stands, and not just behind it, where the hill would be under its roof
+const grounds = new WeakMap();
+const scale = (P, m, dy = 0, cx = 680, cy = 500) => P.map((p) => [cx + (p[0] - cx) * m, cy + (p[1] - cy) * m + dy]);
+const within = (P, x, y) => {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++)
+    if (P[i][1] > y !== P[j][1] > y && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
+  return c;
+};
+export function ground(geo, x, y) {
+  let G = grounds.get(geo);
+  if (!G) {
+    const h = geo.hill;
+    G = {
+      lawn: scale(geo.P, 0.87, -10),
+      hill: h ? [-110, -55, 0, 40, 84].map((dy) => scale(h.P, 1.07, dy, h.x, h.y)) : [],
+    };
+    grounds.set(geo, G);
+  }
+  return within(G.lawn, x, y) && !G.hill.some((P) => within(P, x, y));
+}
+
+// Can a house stand here? Not on the sand, and not on the edge of the hill, half up and half down
+export function firm(geo, x, y) {
+  if (!inside(geo.P, x, y, 0.84)) return false;
+  const h = geo.hill;
+  if (!h) return true;
+  const at = (m, dy) =>
+    inside(
+      h.P.map((p) => [p[0] - h.x + 680, p[1] - h.y + 500 + dy / m]),
+      x - h.x + 680,
+      y - h.y + 500,
+      m,
+    );
+  return !(at(1.1, 96) || at(1.1, 48) || at(1.1, 0)) || at(0.8, -4);
+}

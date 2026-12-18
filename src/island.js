@@ -1,8 +1,8 @@
 // One island. Same seed + same hour = same world on every machine: that is why this file only uses + - * / and sqrt.
-import { BIOMES, rnd } from './shape.js';
+import { BIOMES, firm, rnd } from './shape.js';
 import { invent, custom } from './words.js';
 import { did, dig, way } from './legends.js';
-import { LORE_FROM, HANDS_FROM, ROOM_FROM, SKY_FROM } from './config.js';
+import { LORE_FROM, HANDS_FROM, PLOT_FROM, ROOM_FROM, SKY_FROM } from './config.js';
 import { attempt, described, inherit, learn, lightning, line, means, newCraft, strange, wonderWhy } from './matter.js';
 export const DAY = 24; // simulation steps per real day: one step is one real hour
 const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
@@ -800,6 +800,7 @@ export class Island {
       if (u && !u.r) return;
       const dd = Math.sqrt((h[0] - p.x) * (h[0] - p.x) + (h[1] - p.y) * (h[1] - p.y) * 1.7);
       if (dd < 56) return;
+      if (this.n >= PLOT_FROM && !(h.ok ??= firm(this.geo, h[0], h[1]))) return; // not on the sand, not on the edge of the hill
       let v = -dd * 0.004 + r() * 0.45;
       if (k === 'field') v = -Math.abs(dd - 300) * 0.004 + r() * 0.5;
       if (k === 'house') v += (p.sea > 0.5 ? (h[0] + h[1]) * 0.0009 : 0) + (p.soil > 0.6 ? -h[3] * 0.0012 : 0);
