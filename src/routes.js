@@ -1,3 +1,4 @@
+import { harbour } from './ways.js';
 // How the boats go from one island to another: around the land, never over it. Only for the eyes, the world does not need it.
 const SIDES = 20;
 const box = (geo) => {
@@ -51,8 +52,8 @@ function find(A, B, all) {
       const [a, b] = box(i.geo);
       return { i, x: i.x + 680, y: i.y + 500, a, b };
     }),
-    start = [A.x + A.geo.dock[0] + 90, A.y + A.geo.dock[1] + 70],
-    end = [B.x + B.geo.dock[0] + 90, B.y + B.geo.dock[1] + 70],
+    start = [A.x + harbour(A.geo).ship[0], A.y + harbour(A.geo).ship[1]],
+    end = [B.x + harbour(B.geo).ship[0], B.y + harbour(B.geo).ship[1]],
     nodes = [start, end];
   for (const O of obstacles)
     for (let k = 0; k < SIDES; k++) {

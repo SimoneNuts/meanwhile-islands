@@ -171,3 +171,13 @@ export function apart(L) {
   return L;
 }
 export { hs as chance };
+
+// The harbour: the jetty goes straight out to sea from where it starts, the boat of the island waits at its end, and the boats
+// from the others stop a little further out, where they cannot cover it or be covered by it
+export function harbour(geo) {
+  const [x, y] = geo.dock,
+    d = Math.hypot(x - 680, y - 500) || 1,
+    u = [(x - 680) / d, (y - 500) / d],
+    at = (k, dy = 0) => [x + u[0] * k, y + u[1] * k + dy];
+  return { a: Math.atan2(u[1], u[0]), u, end: at(150), boat: at(200, 72), ship: at(360, 60) };
+}

@@ -1,5 +1,5 @@
 import { DAY } from './island.js';
-import { apart, paths, slot, wander } from './ways.js';
+import { apart, harbour, paths, slot, wander } from './ways.js';
 const T = Math.PI * 2,
   W = 1360,
   H = 940,
@@ -449,11 +449,12 @@ function palm(x, y, r, t) {
 // top it does not fall over the edge
 let HILL = null; // the one of the island being drawn
 const edges = new WeakMap();
-function shade(x, y, a, b) {
+// whatever lies flat next to the hill stays on its own level: from below it does not climb the side, from the top it does not
+// fall over the edge. a and b are how far it goes, around x and y
+function level(x, y, a, b, f) {
   const h = HILL,
     d = a * 1.4;
-  if (!h || Math.abs(x - h.x) > h.rx * 1.15 + d || y < h.y - h.ry * 1.2 - b * 2 || y > h.y + h.ry * 1.2 + 84 + b * 2)
-    return sh(x, y, a, b);
+  if (!h || Math.abs(x - h.x) > h.rx * 1.15 + d || y < h.y - h.ry * 1.2 - b * 2 || y > h.y + h.ry * 1.2 + 84 + b * 2) return f();
   let E = edges.get(h);
   if (!E) edges.set(h, (E = [-2, 24, 49, 74].map((dy) => scaled(h.P, 1.005, dy, h.x, h.y))));
   const up = within(E[0], x, y);
@@ -465,9 +466,10 @@ function shade(x, y, a, b) {
     g.closePath();
     g.clip('evenodd');
   }
-  sh(x, y, a, b);
+  f();
   g.restore();
 }
+const shade = (x, y, a, b) => level(x, y, a, b, () => sh(x, y, a, b));
 function tree(x, y, r, v, t) {
   if ((BIOME === 'desert' && v !== 4) || (BIOME === 'jungle' && v === 2)) return palm(x, y, r, t);
   if (BIOME === 'snowfield' && v !== 4) v = 2;
@@ -1659,12 +1661,14 @@ function drawBridge(t, X, Y) {
     g.stroke();
   }
 }
-function dock(t, dx, dy) {
+function dock(t, geo) {
+  const [dx, dy] = geo.dock;
   g.save();
-  g.translate(dx - 1120, dy - 640);
+  g.translate(dx, dy);
+  g.rotate(harbour(geo).a - 0.487); // the planks were drawn going right and a little down
   for (let i = 0; i < 9 * t; i++) {
-    const x = 1120 + i * 17,
-      y = 640 + i * 9;
+    const x = i * 17,
+      y = i * 9;
     if (i % 3 === 0) ln(C.wood2, 7, [x, y], [x, y + 26]);
     g.save();
     g.translate(x, y);
@@ -2692,9 +2696,10 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   }
   const dk = act.find((b) => b.k === 'dock');
   if (N > 0.02 && P && P.knows.fire) lamp(P.x, P.y, 120, 0.5);
-  for (const b of w.B) if (b.k === 'field' && !b.r) mini(b.x, b.y, 0.84, () => B.field(b, (now - b.b) / b.d));
+  for (const b of w.B)
+    if (b.k === 'field' && !b.r) level(b.x, b.y, 50, 34, () => mini(b.x, b.y, 0.84, () => B.field(b, (now - b.b) / b.d)));
   if (act.some((b) => b.k === 'crossing')) drawBridge(prog(act.find((b) => b.k === 'crossing')), ...geo.br);
-  if (dk) dock(prog(dk), ...geo.dock);
+  if (dk) dock(prog(dk), geo);
   TR.forEach(([x, y, r, v], i) => {
     const th = hs(i, 77);
     const t = (w.tree * 1.04 - th * 0.97) * 7,
@@ -2967,10 +2972,20 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   shower(geo, sky);
   if (sky.rain < 0.5) above(geo, w, sky);
   if (P && P.knows.boats && dk && prog(dk) >= 1) {
-    const [X, Y] = geo.dock;
-    boat(X + 125, Y + 138, C.roof);
-    if (P.pop > 26) boat(680 - 560 * geo.s, 500 + 350 * geo.s, '#e6a157');
-    if (P.pop > 44) boat(680 + 610 * geo.s, 500 - 250 * geo.s, '#6f93a8');
+    const H = harbour(geo),
+      // a boat needs its own water: not on the jetty, not on another boat, not where the visitors stop
+      taken = [H.boat, H.ship, geo.dock, H.end],
+      room = (x, y) => taken.every(([a, b]) => Math.abs(a - x) > 130 || Math.abs(b - y) > 110);
+    boat(...H.boat, C.roof);
+    for (const [k, c, ...at] of [
+      [26, '#e6a157', [680 - 560 * geo.s, 500 + 350 * geo.s], [680 + 560 * geo.s, 500 + 330 * geo.s]],
+      [44, '#6f93a8', [680 + 610 * geo.s, 500 - 250 * geo.s], [680 - 620 * geo.s, 500 - 220 * geo.s]],
+    ]) {
+      const p = P.pop > k && at.find(([x, y]) => room(x, y));
+      if (!p) continue;
+      boat(...p, c);
+      taken.push(p);
+    }
   }
   if (P && P.knows.flight) balloon(680 + 450 * geo.s, 500 - 330 * geo.s);
   const HX = geo.hill ? geo.hill.x : 680,
