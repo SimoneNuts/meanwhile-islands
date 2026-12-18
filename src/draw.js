@@ -1920,8 +1920,6 @@ function animal({ l, q, s, k, up, bg_, m, x, y, z, kid, sp }, geo, w) {
     }
   else if (what === 'browse') bits(hx + d * s * 0.3, y - s * 2.6, sc('#8fb96a'), 5, 16, -46, k);
   else if (what === 'sleep') bubble(x + 10 + Math.sin(tk) * 4, top + s * 0.4 - ((tk * 5) % 14), 'z', soft);
-  else if (what === 'call' && m.s % 5 < 2.4) bubble(hx, top - Math.sin(tk * 2) * 2, '♪', soft);
-  else if (what === 'sniff' && m.s % 6 < 2) bubble(hx, top, '?', soft);
   else if (what === 'stomp' && Math.sin(tk * 2.4) < -0.6) bits(x, y, sc('#c9b18a'), 6, s * 1.4, 10, k);
 }
 // What the island's own weather looks like. The simulation says how much it rains in every hour of theirs:
@@ -2494,7 +2492,8 @@ function welcomeGuests(A, v, w, geo, P, SP, now) {
       g.restore();
       crowd.push({ v, one: k, x: OX + m.x * Z, y: OY + m.y * Z, h: h * Z });
       const talk = (tk / 9 + r(9) * 4) % 4;
-      if (talk < 0.5) bubble(m.x, m.y - h - 12, v.war ? '!' : v.ally ? 'heart' : ['?', '!', '♪', '?'][(r(10) * 4) | 0]);
+      // only what says something: a guest who comes in war, or as a friend
+      if (talk < 0.5 && (v.war || v.ally)) bubble(m.x, m.y - h - 12, v.war ? '!' : 'heart');
     });
   }
 }
@@ -3077,13 +3076,8 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
             say = (m.s ?? tk) % 6;
           if (what === 'chop') bits(X, m.y - s * 0.6, '#d9b98c', 5, 20, 18, k);
           else if (what === 'hoe') bits(X, m.y, sc('#b08d66'), 4, 16, 14, k);
-          else if (what === 'talk' && say < 2.2)
-            bubble(m.x, up_, ['♪', '?', 'heart', '!'][((r(21) * 4 + Math.floor((m.s ?? tk) / 6)) % 4) | 0]);
-          else if (what === 'try' || what === 'stones') {
-            // trying things: mostly nothing, sometimes something
-            if (say > 1.5 && say < 3) bubble(m.x, up_, '?');
-            else if (say > 4.4 && r(22) < 0.4) bubble(m.x, up_, '!');
-          } else if (what === 'wave' && say < 1.6) bubble(m.x, up_, '♪');
+          // the village speaks with its hands, not with signs over every head: the signs belong to the scenes that tell something
+          else if ((what === 'try' || what === 'stones') && say > 4.4 && r(22) < 0.25) bubble(m.x, up_, '!');
         });
       }
     }

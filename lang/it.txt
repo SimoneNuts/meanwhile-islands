@@ -4234,3 +4234,9 @@ una fila di {1-}
 
 stuff
 una miscela
+
+Watch
+Guarda
+
+The whole world: {n} islands.
+Tutto il mondo: {n} isole.

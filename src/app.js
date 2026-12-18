@@ -311,7 +311,10 @@ function whale(f, i, n) {
   g.globalAlpha = 1;
   g.restore();
 }
-// small name tags, near enough to read them; the one being followed always has one
+// A name is shown only when it means something: the one being followed, the one the director is showing, the one under the
+// pointer. Names everywhere turned the world into a crowd of labels
+let star = null, // whoever the director is showing now
+  hover = null; // whoever is under the mouse
 function tags() {
   const placed = [];
   const one = chosen(),
@@ -319,20 +322,19 @@ function tags() {
       .filter((q, j) => q.v && q.v.id !== species?.v?.id && crowd.findIndex((o) => o.v === q.v) === j)
       .map((q) => ({ ...q, p: { id: -1, name: q.v.name } }));
   const all = [
-    ...spots,
+    ...spots.filter((q) => q.p === star || q.p === hover),
     ...guests,
     ...(one ? [{ ...one, p: { name: species.v ? species.v.name : lineOf(species).name } }] : []),
   ].sort((a, b) => (b.p === reading || !b.p.id) - (a.p === reading || !a.p.id) || b.y - a.y);
   g.textAlign = 'center';
   for (const q of all) {
     const me = q.p === reading || !q.p.id;
-    if (!me && z < 0.7 && (z < 0.2 || spots.length > 3)) continue; // when there are few, they are always introduced
+    if (!me && z < 0.35) continue;
     const size = me ? 16 : 13.5;
     g.font = `600 ${size}px Fredoka,"Trebuchet MS",sans-serif`;
     const wd = g.measureText(q.p.name).width + 16,
       x = q.x,
       y = q.y - q.h - 10;
-    if (!me && z < 1 && placed.length > (z < 0.7 ? 2 : 4)) continue;
     if (!me && placed.some((o) => Math.abs(o.x - x) < (o.wd + wd) / 2 + 2 && Math.abs(o.y - y) < 22)) continue;
     placed.push({ x, y, wd });
     g.globalAlpha = me ? 1 : 0.86;
@@ -498,6 +500,25 @@ function paint(n) {
       }
     });
   turn++;
+  // where something big has just happened, rings spread on the sea, like a stone thrown in the water: seen from far away
+  const T0 = performance.now();
+  pings = pings.filter((p) => T0 - p.t0 < 7000);
+  base();
+  for (const p of pings) {
+    const i = w.I[p.i],
+      [X, Y] = tr(i.x + 680, i.y + 500);
+    for (let k = 0; k < 3; k++) {
+      const u = ((T0 - p.t0) / 2400 + k / 3) % 1,
+        fade = Math.min(1, (7000 - (T0 - p.t0)) / 1500);
+      g.globalAlpha = (1 - u) * fade;
+      g.strokeStyle = p.c;
+      g.lineWidth = Math.max(3, 12 * z) * (1 - u * 0.6);
+      g.beginPath();
+      g.ellipse(X, Y, (560 + u * 700) * z, (380 + u * 470) * z, 0, 0, T);
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
   // fog: it opens only where someone has arrived
   base();
   const k = 7,
@@ -644,7 +665,9 @@ const KIND_COLOR = {
   life: '#e58fa2',
   visit: '#6d84d1',
 };
-let E = [];
+let E = [],
+  pings = [], // rings on the sea where something big has just happened: { i, t0, c }
+  pinged = w.n;
 const events = () => {
   E = w
     .events(w.I.filter((i) => i.seen < 0 && i.keeper))
@@ -1233,6 +1256,7 @@ function speak(title, text, secs, go) {
 }
 function voice(n, i, e, live) {
   const t = performance.now();
+  if (live && dir.on) return void (heard = w.n); // the director tells, and what it does not tell has been seen anyway
   if (wish) return speak('', 'Going back in time…', 1);
   if (!live) {
     heard = w.n;
@@ -1270,6 +1294,104 @@ function voice(n, i, e, live) {
     told.line = line + i.k;
   }
 }
+// ---------- the director ----------
+// Nobody has to do anything. When nobody touches the world it shows itself one moment at a time: the camera goes where
+// something happens, or to someone with something on their mind, and one line says what it is. Touching the world gives it to
+// whoever touches; after a quiet while the director takes the camera again.
+const QUIET = 30000,
+  dir = { on: false, touched: -1e9, shot: null, seen: w.n - 2 * DAY, last: [], count: 0 };
+const BIG = LOUD.slice(0, 14); // what is worth cutting in for, wherever it happens
+for (const k of ['pointerdown', 'wheel', 'keydown'])
+  addEventListener(
+    k,
+    (e) => {
+      if (e.target.closest?.('#voice, #watch')) return;
+      dir.touched = performance.now();
+      dir.shot = null;
+      star = null;
+    },
+    { passive: true },
+  );
+const free = () =>
+  !panel &&
+  !film &&
+  !browsing &&
+  !reading?.follow &&
+  !species?.follow &&
+  $('welcome').hidden &&
+  $('away').hidden &&
+  $('how').hidden &&
+  $('soon').hidden;
+// what someone has on their mind, in a few words
+const mind = (p) => (p.want && !p.want.done ? p.want.line : p.trait) || what(p);
+function shoot(s, n, t) {
+  star = null;
+  s.t0 = t;
+  dir.count++;
+  dir.shot = s;
+  if (s.kind === 'map') {
+    s.until = t + 9000;
+    flyTo(fit(known(n)));
+    return speak('', `The whole world: ${known(n).length} islands.`, 8);
+  }
+  const i = s.kind === 'event' ? w.I[s.e.i] : s.i;
+  dir.last = [i.k, ...dir.last].slice(0, Math.max(0, Math.min(2, known(n).length - 1)));
+  flyToIsland(i);
+  if (s.kind === 'event') {
+    s.until = t + 16000;
+    speak(`${s.e.t}, on ${islandName(i.k)}`, s.e.x, 15);
+  } else {
+    s.until = t + 15000;
+    speak('', islandName(i.k), 3);
+  }
+}
+function pick(n) {
+  const I = known(n).filter((i) => since(i) <= n);
+  if (I.length > 2 && dir.count % 5 === 4) return { kind: 'map' };
+  const pool = I.filter((i) => !dir.last.includes(i.k)),
+    wt = pool.map((i) => (i.m.people ? 3 : 1) + (i.keeper ? 0.5 : 0));
+  let r = Math.random() * wt.reduce((a, b) => a + b, 0);
+  return { kind: 'life', i: pool.find((_, k) => (r -= wt[k]) < 0) || pool[0] || w.I[0] };
+}
+function direct(n) {
+  const t = performance.now();
+  dir.on = free() && t - dir.touched > QUIET;
+  $('watch').setAttribute('aria-pressed', dir.on);
+  if (!dir.on) return void (dir.shot && ((dir.shot = null), (star = null)));
+  const s = dir.shot,
+    big = E.find((e) => e.n > dir.seen && e.n <= n && !e.twin && BIG.includes(e.k) && w.I[e.i]?.seen >= 0);
+  if (big && (!s || s.kind !== 'event' || t > s.t0 + 8000)) {
+    dir.seen = big.n;
+    return shoot({ kind: 'event', e: big }, n, t);
+  }
+  if (!s || t > s.until) return shoot(pick(n), n, t);
+  if (s.kind === 'map') return;
+  const i = s.kind === 'event' ? w.I[s.e.i] : s.i;
+  // once there, someone to look at: who the story is about, or someone with something on their mind
+  if (!s.looked && t > s.t0 + 2600) {
+    s.looked = 1;
+    const here = spots.filter((q) => islandOf(q.p) === i && !q.p.end),
+      q =
+        (s.e?.who && here.find((q) => q.p === s.e.who)) ||
+        here.filter((q) => q.p.want && !q.p.want.done)[(Math.random() * 3) | 0] ||
+        here[(Math.random() * here.length) | 0];
+    if (q) {
+      star = q.p;
+      if (s.kind === 'life') speak(q.p.name, mind(q.p), (s.until - t) / 1000, () => read(q.p));
+    } else if (s.kind === 'life') speak('', statusLine(i, n), (s.until - t) / 1000);
+  }
+  if (star) {
+    const q = spots.find((q) => q.p === star);
+    if (q) tx = { x: cx + (q.x - VW / 2) / z, y: cy + (q.y - q.h / 2 - VH / 2) / z, z: Math.min(1.15, zI(1) * 2.2) };
+    else if (t > s.t0 + 5000) s.until = Math.min(s.until, t + 1500);
+  }
+}
+$('watch').onclick = () => {
+  closePanel();
+  unfollow();
+  dir.touched = -1e9;
+  dir.shot = null;
+};
 // nobody is touching anything: the picture is enough
 let idle = 0;
 const awake = () => {
@@ -1734,6 +1856,10 @@ function loop(t) {
   if (ticked) {
     tidy();
     events();
+    for (const e of E)
+      if (e.n > pinged && !e.twin && LOUD.indexOf(e.k) >= 0 && LOUD.indexOf(e.k) < 14 && w.I[e.i]?.seen >= 0)
+        pings.push({ i: e.i, t0: performance.now(), c: KIND_COLOR[e.k] || '#fff3dc' });
+    pinged = w.n;
     refill();
     markSeen();
     ult = '';
@@ -1778,6 +1904,7 @@ function loop(t) {
         flyToIsland(i);
     }
   }
+  direct(n);
   if (tx) {
     const k = 1 - Math.pow(0.06, d);
     cx += (tx.x - cx) * k;
@@ -1883,6 +2010,7 @@ const welcome = (open) => {
   if (!open) {
     keep('meanwhile-welcomed', '1');
     told = null;
+    dir.touched = -1e9; // the world starts showing itself at once
     return;
   }
   $('away').hidden = true;
@@ -1922,6 +2050,7 @@ cv.onpointermove = (e) => {
     const p = at(e),
       over = (q) => Math.hypot(q.x - p.x, q.y - q.h / 2 - p.y) < Math.max(18, q.h * 0.6);
     cv.style.cursor = spots.some(over) || crowd.some(over) ? 'pointer' : '';
+    hover = spots.find(over)?.p || null;
     return;
   }
   const p = at(e);
@@ -1967,6 +2096,7 @@ cv.onpointerup = (e) => {
   }
 };
 cv.onpointercancel = (e) => fingers.delete(e.pointerId);
+cv.onpointerleave = () => (hover = null);
 cv.addEventListener(
   'wheel',
   (e) => {
@@ -2095,6 +2225,8 @@ setInterval(() => late() && again(), 2e4); // the dice have just been rolled
 document.addEventListener('visibilitychange', () => document.hidden || again());
 globalThis.__a = {
   w,
+  dir: () => dir,
+  ping: (i, k = 'war') => pings.push({ i, t0: performance.now(), c: KIND_COLOR[k] }),
   goTo,
   flyTo,
   flyToIsland,
