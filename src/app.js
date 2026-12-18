@@ -238,6 +238,68 @@ const zoomA = (x, y, k) => {
   cy = wy - (y - VH / 2) / z;
   tx = null;
 };
+// ---------- what an island is known for ----------
+// Nobody names it: an island becomes known for what keeps happening there, and for what sets it apart from the others. The
+// same history gives the same name to everyone, and a new history can give it another one. Below a certain weight it is just
+// its name
+let nicks = { key: '', of: new Map() };
+function traits(i, n) {
+  const c = {},
+    kinds = {};
+  for (const e of E)
+    if (e.i === i.k && e.n <= n) {
+      c[e.t] = (c[e.t] || 0) + 1;
+      kinds[e.k] = (kinds[e.k] || 0) + 1;
+    }
+  const m = stateAt(i, n),
+    P = m.peoples?.find((p) => p.alive),
+    done = (k) => m.B?.some((b) => b.k === k && !b.r && n >= b.b + b.d),
+    sailed = w.routes.filter((r) => r.a === i.k && r.n <= n).length,
+    giants = !P && m.L?.some((l) => l.g.land > 0.5 && l.g.size > 0.6 && l.pop > 2);
+  return [
+    [P?.empire ? 100 : 0, 'the island that rules'],
+    [P?.lord ? 60 : 0, 'the island that pays'],
+    [(c['The raid failed'] || 0) >= 2 ? 22 * c['The raid failed'] : 0, 'the island of the fires on the shore'],
+    [(c['A raid'] || 0) >= 2 ? 16 * c['A raid'] : 0, 'the burned island'],
+    [!P && (kinds.ruins || kinds.end) ? 50 : 0, 'the island of empty houses'],
+    [giants ? 40 : 0, 'the island of giants'],
+    [done('stars') || done('rocket') ? 36 : 0, 'the island that looks up'],
+    [done('lighthouse') ? 30 : 0, 'the island of the light'],
+    [(kinds.invention || 0) >= 3 ? 8 * kinds.invention : 0, 'the island of inventors'],
+    [sailed >= 2 ? 13 * sailed : 0, 'the island of sailors'],
+    [done('market') ? 25 : 0, 'the island of the market'],
+    [(kinds.festival || 0) >= 3 ? 6 * kinds.festival : 0, 'the island of feasts'],
+    [(kinds.ally || 0) >= 3 ? 7 * kinds.ally : 0, 'the island of friends'],
+  ];
+}
+function nickOf(i, n) {
+  const I = known(n),
+    key = `${Math.floor(n / DAY)}:${E.length}:${I.length}`;
+  if (nicks.key !== key) {
+    // An island is known for what it does more than the others, and the rarer the better. What every island does tells
+    // nothing apart, and the same name goes to two islands at most, the two that deserve it most
+    const all = I.map((j) => [j, traits(j, n)]),
+      names = all[0]?.[1].map(([, t]) => t) || [],
+      claims = [];
+    names.forEach((t, x) => {
+      const v = all.map(([, T]) => T[x][0]),
+        mean = v.reduce((a, b) => a + b, 0) / v.length,
+        share = v.filter((q) => q > 0).length;
+      all.forEach(([j], y) => {
+        const d = (v[y] - mean) * (1 + (I.length - share) / I.length);
+        if (v[y] > 0 && d >= 8) claims.push([d, j.k, t]);
+      });
+    });
+    nicks = { key, of: new Map() };
+    const given = {};
+    for (const [, k, t] of claims.sort((a, b) => b[0] - a[0] || a[1] - b[1]))
+      if (!nicks.of.has(k) && (given[t] || 0) < 2) {
+        nicks.of.set(k, t);
+        given[t] = (given[t] || 0) + 1;
+      }
+  }
+  return nicks.of.get(i.k) || '';
+}
 // ---------- painting ----------
 // What is going on between an island and the others, for the drawing: a war now, and how many days ago a raid came, a raid
 // failed, the first boat landed. From what happened, so it is there again when a moment is seen again
@@ -705,6 +767,14 @@ function paint(n) {
       const [x, y] = tr(i.x + 680, i.y + 500 + 400 * i.geo.s + 70);
       g.fillStyle = N > 0.5 ? '#fff3dc' : '#1f4443';
       g.fillText(islandName(i.k), x, y + 6);
+      const nick = nickOf(i, n);
+      if (nick) {
+        g.font = '500 13px Fredoka,"Trebuchet MS",sans-serif';
+        g.globalAlpha = 0.8;
+        g.fillText(translate(nick), x, y + 24);
+        g.globalAlpha = 1;
+        g.font = '600 15px Fredoka,"Trebuchet MS",sans-serif';
+      }
     }
     g.textAlign = 'left';
   }
@@ -1276,7 +1346,8 @@ function renderIslands() {
         const l = document.createElement('li'),
           b = document.createElement('button'),
           P = i.m.people;
-        b.innerHTML = `<b>${esc(islandName(i.k))}</b><span class="line">${i.keeper ? `<span>${keptBy(i)}.</span> ` : ''}<span>${esc(i.m.era())}</span>${P ? `, ${Math.round(P.pop)} ${esc(P.name)}` : ''}</span>${relation(i)}`;
+        const nick = nickOf(i, w.n);
+        b.innerHTML = `<b>${esc(islandName(i.k))}</b><span class="line">${nick ? `<i>${esc(nick[0].toUpperCase() + nick.slice(1))}.</i> ` : ''}${i.keeper ? `<span>${keptBy(i)}.</span> ` : ''}<span>${esc(i.m.era())}</span>${P ? `, ${Math.round(P.pop)} ${esc(P.name)}` : ''}</span>${relation(i)}`;
         const top =
           (P && i.m.L.find((l) => l.id === P.lineage)) ||
           [...i.m.L].sort((x, y) => (y.g.land > 0.5) - (x.g.land > 0.5) || y.pop - x.pop)[0];
@@ -1424,7 +1495,8 @@ function shoot(s, n, t) {
     dir.here = i;
     dir.stay = 0;
     flyToIsland(i);
-    if (s.kind === 'life') speak('', islandName(i.k), 3);
+    if (s.kind === 'life')
+      speak(islandName(i.k), nickOf(i, n) ? `${nickOf(i, n)[0].toUpperCase()}${nickOf(i, n).slice(1)}` : '', 3);
   } else dir.stay++;
   s.until = t + (s.kind === 'event' ? 20000 : 24000);
   if (s.kind === 'event') speak(`${s.e.t}, on ${islandName(i.k)}`, s.e.x, 18);
@@ -2368,6 +2440,7 @@ globalThis.__a = {
   // for scripts that look at the page: the director, a ring on the sea, a scene on an island
   dir: () => dir,
   scenes: forced,
+  traits: (k) => traits(w.I[k], w.n).filter(([v]) => v > 0),
   ping: (i, k = 'war') => pings.push({ i, t0: performance.now(), c: KIND_COLOR[k] }),
   goTo,
   flyTo,

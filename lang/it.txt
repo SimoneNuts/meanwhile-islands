@@ -4026,6 +4026,90 @@ stargazing
 stelle
 
 # What things are made of
+Watch
+Guarda
+
+The whole world: {n} islands.
+Tutto il mondo: {n} isole.
+
+the island that rules
+l’isola che comanda
+
+The island that rules
+L’isola che comanda
+
+the island that pays
+l’isola che paga
+
+The island that pays
+L’isola che paga
+
+the island of the fires on the shore
+l’isola dei fuochi sulla riva
+
+The island of the fires on the shore
+L’isola dei fuochi sulla riva
+
+the burned island
+l’isola bruciata
+
+The burned island
+L’isola bruciata
+
+the island of empty houses
+l’isola delle case vuote
+
+The island of empty houses
+L’isola delle case vuote
+
+the island of giants
+l’isola dei giganti
+
+The island of giants
+L’isola dei giganti
+
+the island that looks up
+l’isola che guarda in alto
+
+The island that looks up
+L’isola che guarda in alto
+
+the island of the light
+l’isola della luce
+
+The island of the light
+L’isola della luce
+
+the island of inventors
+l’isola degli inventori
+
+The island of inventors
+L’isola degli inventori
+
+the island of sailors
+l’isola dei marinai
+
+The island of sailors
+L’isola dei marinai
+
+the island of the market
+l’isola del mercato
+
+The island of the market
+L’isola del mercato
+
+the island of feasts
+l’isola delle feste
+
+The island of feasts
+L’isola delle feste
+
+the island of friends
+l’isola degli amici
+
+The island of friends
+L’isola degli amici
+
 [things]
 
 {1} from {2} and {3}
@@ -4234,9 +4318,3 @@ una fila di {1-}
 
 stuff
 una miscela
-
-Watch
-Guarda
-
-The whole world: {n} islands.
-Tutto il mondo: {n} isole.

@@ -22,6 +22,7 @@ Nothing has to be done, and nobody moves the camera of whoever is looking. When 
 - **When something big happens somewhere else**, rings spread on the sea around that island, a line at the bottom says what it is, and a small sign on the edge of the screen points to it for a while. Tap either to go there.
 - **Names only when they mean something**: the one you follow, the one the director shows, the one under your mouse. The rest of the village is busy: people carry logs home from the woods and fish up from the dock.
 - **What happens between islands can be seen.** A war is a few boats with dark sails crossing the sea, fires keeping watch on the beach, fields burning after a raid, every fire on the shore lit when a raid fails. An island ruled by another flies its banner by the dock. The first boat from elsewhere is pulled up on the sand, with footprints going inland.
+- **Islands become known for something.** Nobody names them: the one whose boats went out most is the island of sailors, the one that lit every fire on the shore is the island of the fires on the shore. Only what sets it apart counts, and a name goes to two islands at most.
 - **The Story is a picture book.** Every recent moment shows the island as it was that day, and tapping a moment plays it again: from a few days before to a little after, in twelve seconds.
 
 ## How can it be the same for everyone without a server?

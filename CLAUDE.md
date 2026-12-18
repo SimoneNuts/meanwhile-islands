@@ -47,7 +47,7 @@ On 18 December 2026 the world was begun again from the noon of the 17th, with a 
 ## How to work
 
 - `node scripts/rehearsal.mjs [days]` builds the rehearsal world (seed 330, every gate open, a few pretend keepers) as one page in the temporary folder. `python3 scripts/look.py [it]` takes pictures of it on a phone and a computer. Look at them before saying something works.
-- To look at things that are rare, the page has a few handles on `globalThis.__a`: `__a.scenes[k] = { war: true, raid: 0.3, held: -1, landed: -1 }` draws a scene on island `k`, `__a.ping(k, 'war')` throws rings on the sea there, `__a.dir()` says what the director is doing. They are for scripts in the rehearsal world, not for the real one.
+- To look at things that are rare, the page has a few handles on `globalThis.__a`: `__a.scenes[k] = { war: true, raid: 0.3, held: -1, landed: -1 }` draws a scene on island `k`, `__a.ping(k, 'war')` throws rings on the sea there, `__a.dir()` says what the director is doing, `__a.traits(k)` what island `k` could be known for (`nickOf` in `app.js` picks the nicknames). They are for scripts in the rehearsal world, not for the real one.
 - Every English string shown on the page needs its Italian line in `lang/it.txt`: pairs of lines, English then Italian. Placeholders: `{1}` text, `{n}` a number, `{w}` one word, `{W}` a capitalised word, `{1-}` without its article. `@di @a @da @per @il @un` join the Italian articles. `node scripts/words.mjs it` measures what is missing.
 - A page of the chronicle brings its own translations in `lang` (see `AGENT.md`).
 - Format: `npx prettier --write --single-quote --print-width 130 src/*.js` (150 for `scripts/`).
@@ -56,7 +56,6 @@ On 18 December 2026 the world was begun again from the noon of the 17th, with a 
 
 ## Ideas not built yet
 
-- Islands that become known for what their people do: "the island of the boat builders", from what actually happens there.
 - More languages (Spanish, French, German, Portuguese): one file in `lang/` each, and a line in `LANGS`.
 - A second sea when there are more than 40 or 50 islands.
 - The stars of the sky, the music of each people, a live picture in the README.
