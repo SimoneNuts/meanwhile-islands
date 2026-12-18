@@ -2637,6 +2637,75 @@ function todo(geo, w, P, hm, act) {
   days.set(geo, { key, L });
   return L;
 }
+// Where the hill smokes: on its top, as far as it can be from what stands there, the trees and the stream
+const vents = new WeakMap();
+function vent(geo, w) {
+  const h = geo.hill,
+    key = w.B.length;
+  let v = vents.get(geo);
+  if (v && v.key === key) return v.at;
+  if (!h) return [680, 470];
+  const top = scaled(h.P, 0.72, -6, h.x, h.y),
+    stops = [
+      ...Object.values(geo.sl || {}).map(([x, y]) => [x, y, 66]),
+      ...w.B.filter((b) => within(top, b.x, b.y)).map((b) => [b.x, b.y, 66]),
+      ...geo.TR.filter(([x, y]) => within(top, x, y)).map(([x, y]) => [x, y, 50]),
+    ];
+  if (geo.top) {
+    const t = geo.top;
+    for (let i = 0; i <= 10; i++) {
+      const u = i / 10,
+        o = 1 - u;
+      stops.push([o * o * t[0] + 2 * u * o * t[2] + u * u * t[4], o * o * t[1] + 2 * u * o * t[3] + u * u * t[5], 56]);
+    }
+  }
+  let at = [h.x, h.y - 20],
+    best = -1e9;
+  for (let x = h.x - h.rx; x < h.x + h.rx; x += 8)
+    for (let y = h.y - h.ry; y < h.y + h.ry; y += 6) {
+      if (!within(top, x, y)) continue;
+      let room = 200;
+      for (const [a, c, r] of stops) room = Math.min(room, Math.hypot(a - x, (c - y) * 1.7) - r);
+      const val = Math.min(room, 60) - Math.abs(y - h.y) * 0.2;
+      if (val > best) {
+        best = val;
+        at = [Math.round(x), Math.round(y)];
+      }
+    }
+  vents.set(geo, { key, at });
+  return at;
+}
+// Solid while it smokes; when it is over it sinks back into the hill, never half transparent over what is behind it
+function volcano(X, Y, er) {
+  const k = ease(cl(2.5 - er)),
+    glow = (0.75 + Math.sin(tk * 2.2) * 0.25) * cl(2 - er);
+  g.save();
+  g.translate(X, Y);
+  g.scale(0.4 + k * 0.6, k);
+  g.translate(-X, -Y);
+  sh(X, Y + 2, 46, 10);
+  pg('#a5887a', [X - 46, Y], [X - 17, Y - 30], [X + 17, Y - 30], [X + 46, Y]);
+  pg('#8d7266', [X + 6, Y - 30], [X + 17, Y - 30], [X + 46, Y], [X + 22, Y]);
+  el(X, Y, 46, 9, '#a5887a');
+  el(X, Y - 30, 17, 5, '#6f5a55');
+  g.globalAlpha = glow;
+  el(X, Y - 30, 11, 3, '#f4a25f');
+  g.restore();
+  for (let i = 0; i < 3; i++) {
+    const u = (tk * 0.25 + i / 3) % 1;
+    g.globalAlpha = glow * (1 - u);
+    el(X - 9 + i * 9, Y - 30 * k - 3 - u * 14, 2.4, 2.4, '#f6c46b');
+  }
+  // the smoke may thin out: smoke is meant to be seen through
+  const sm = cl(2.5 - er);
+  for (let i = 0; i < 12; i++) {
+    const u = (tk * 0.06 + i / 12) % 1;
+    g.globalAlpha = sm * Math.sin(u * Math.PI) * 0.55;
+    el(X + Math.sin(u * 5 + i) * 7 + u * 26, Y - 30 * k - 12 - u * 130, 7 + u * 20, 6 + u * 17, i % 2 ? '#e7e0dc' : '#d6ccc8');
+  }
+  g.globalAlpha = 1;
+  lamp(X, Y - 30 * k, 90 * glow);
+}
 export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], station = false) {
   OX = ox;
   OY = oy;
@@ -2997,6 +3066,12 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
   }
   if (station) A(2100, () => orbiter(geo));
   for (const v of guests) welcomeGuests(A, v, w, geo, P, SP, now);
+  const er = (now - w.eru) / DAY;
+  if (er >= 0 && er < 2.5) {
+    // a small cone of rock in a free place on the top, in front of what is behind it and behind what is in front
+    const [X, Y] = vent(geo, w);
+    A(Y, () => volcano(X, Y, er));
+  }
   O.sort((a, b) => a[0] - b[0]);
   for (const o of O) o[1]();
   shower(geo, sky);
@@ -3018,36 +3093,6 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     }
   }
   if (P && P.knows.flight) balloon(680 + 450 * geo.s, 500 - 330 * geo.s);
-  const HX = geo.hill ? geo.hill.x : 680,
-    HY = geo.hill ? geo.hill.y - 45 : 440;
-  const er = (now - w.eru) / DAY;
-  if (er >= 0 && er < 2.5) {
-    // a small cone of rock on the top, warm inside, and a thin pale plume that stays above the island, not a stain over the sea
-    const k = cl(2.5 - er),
-      X = HX + 70,
-      Y = HY + 6,
-      glow = 0.75 + Math.sin(tk * 2.2) * 0.25;
-    g.globalAlpha = k;
-    sh(X, Y + 2, 46, 10);
-    pg('#a5887a', [X - 46, Y], [X - 17, Y - 30], [X + 17, Y - 30], [X + 46, Y]);
-    pg('#8d7266', [X + 6, Y - 30], [X + 17, Y - 30], [X + 46, Y], [X + 22, Y]);
-    el(X, Y, 46, 9, '#a5887a');
-    el(X, Y - 30, 17, 5, '#6f5a55');
-    g.globalAlpha = k * glow;
-    el(X, Y - 30, 11, 3, '#f4a25f');
-    for (let i = 0; i < 3; i++) {
-      const u = (tk * 0.25 + i / 3) % 1;
-      g.globalAlpha = k * glow * (1 - u);
-      el(X - 9 + i * 9, Y - 33 - u * 14, 2.4, 2.4, '#f6c46b');
-    }
-    for (let i = 0; i < 12; i++) {
-      const u = (tk * 0.06 + i / 12) % 1;
-      g.globalAlpha = k * Math.sin(u * Math.PI) * 0.55;
-      el(X + Math.sin(u * 5 + i) * 7 + u * 26, Y - 42 - u * 130, 7 + u * 20, 6 + u * 17, i % 2 ? '#e7e0dc' : '#d6ccc8');
-    }
-    g.globalAlpha = 1;
-    lamp(X, Y - 30, 90 * k);
-  }
   if (snow > 0.12) {
     g.fillStyle = '#fff';
     for (let i = 0; i < 70; i++) {
