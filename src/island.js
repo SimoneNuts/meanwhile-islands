@@ -801,7 +801,7 @@ export class Island {
       const dd = Math.sqrt((h[0] - p.x) * (h[0] - p.x) + (h[1] - p.y) * (h[1] - p.y) * 1.7);
       if (dd < 56) return;
       if (this.n >= PLOT_FROM && !(h.ok ??= firm(this.geo, h[0], h[1]))) return; // not on the sand, not on the edge of the hill
-      let v = -dd * 0.004 + r() * 0.45;
+      let v = -dd * 0.004 + r() * 0.18; // a village is a village: close together, around its fire
       if (k === 'field') v = -Math.abs(dd - 300) * 0.004 + r() * 0.5;
       if (k === 'house') v += (p.sea > 0.5 ? (h[0] + h[1]) * 0.0009 : 0) + (p.soil > 0.6 ? -h[3] * 0.0012 : 0);
       if (u && u.r) v += 0.1;

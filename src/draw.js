@@ -2881,7 +2881,9 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     });
   // animals on land
   // as many as there really are, as long as there is room: giants need a lot of it, and keep away from villages
-  let giants = 0;
+  // a few of each kind, and not too many in all: a crowd of animals everywhere reads as noise, a small herd as a herd
+  let giants = 0,
+    herd = P ? 14 : 22;
   const most = WIDE.length ? (P ? 1 : 6) : 0,
     first = (l) => (cast.some((p) => p.kind === 'wild' && p.line === l.id) ? 0 : 1),
     shown = [];
@@ -2891,7 +2893,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       if (q.land < 0.5 || (P && P.lineage === l.id) || (q.size > 0.55 && giants >= most)) continue;
       const who = cast.find((p) => p.kind === 'wild' && p.line === l.id),
         bg_ = q.size > 0.55,
-        room = bg_ ? most - giants : P ? Math.max(2, Math.round(8 - act.length * 0.25)) : 9,
+        room = Math.min(bg_ ? most - giants : P ? Math.max(2, Math.round(5 - act.length * 0.15)) : 6, herd),
         n = Math.max(who ? 1 : 0, Math.min(room, Math.round(l.pop))),
         kids = n < 3 || q.hand > 0.42 ? 0 : Math.round(n * 0.3), // some of them are still small
         last = n < Math.round(l.pop) ? 1 : cl((l.pop - n + 0.5) * 5 + 0.2), // the newest one is still growing
@@ -2903,6 +2905,7 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       const see = (k, t) => wander(map, l.id, k, t, every, speed, bg_ ? 420 : 330),
         grown = n - kids;
       if (bg_) giants += n;
+      herd -= n;
       for (let k = 0; k < n; k++) {
         const z = k === n - 1 ? Math.max(who && !k ? 1 : 0.3, out(last)) : 1;
         if (k < grown) {

@@ -28,7 +28,18 @@ export function load() {
     for (const f of git(['ls-tree', '--name-only', base]).split('\n').filter(Boolean))
       fs.writeFileSync(new URL(f, DIR), git(['cat-file', 'blob', `${base}:${f}`], { encoding: 'buffer' }));
     const keep = JSON.parse(fs.readFileSync(new URL('keep.json', DIR), 'utf8'));
-    return keep.world === WORLD ? { ...empty(), ...keep } : empty(); // a fork with numbers of its own is another world
+    if (keep.world === WORLD) return { ...empty(), ...keep };
+    // Another world: a fork with numbers of its own, or this one begun again. Whoever kept an island keeps one here too, and
+    // it rises in the first days, in the order they asked
+    const o = empty(),
+      kept = Object.entries(keep.keepers || {})
+        .filter(([, k]) => !k.leaving)
+        .sort((a, b) => a[1].at - b[1].at);
+    kept.forEach(([id, k], i) => {
+      o.keepers[id] = { ...k, there: undefined, found: undefined };
+      o.asks.push({ hour: 48 * (i + 1), id: +id, name: k.name, do: 'found' });
+    });
+    return o;
   } catch (e) {
     // no branch is a new world. No network is another story: better to stop than to start again from nothing
     if (base || !/couldn't find remote ref|not a git repository|No such remote|does not appear to be a git/i.test(String(e.stderr || e))) throw e;

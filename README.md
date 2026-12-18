@@ -12,7 +12,7 @@ It starts with a bare rock and something swimming. After that, nobody decides: c
 
 ![One island, from bare rock to village](brand/growing.gif)
 
-*The pictures come from a rehearsal world: here, 105 days in eleven seconds. The real one began on 17 December 2026, and nobody has seen how it goes.*
+*The pictures come from a rehearsal world: here, 105 days in eleven seconds. The real one began again on 18 December 2026 (the first one, from the day before, is in `old-world/`), and nobody has seen how it goes.*
 
 ## How can it be the same for everyone without a server?
 

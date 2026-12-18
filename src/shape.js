@@ -164,9 +164,22 @@ function layout(G, r) {
     else placed.push([best[0], best[1], air]);
     G.sl[k] = best;
   }
+  // trees grow in woods, not scattered like pepper: a few woods, away from the middle where a people would settle, and only a
+  // tree here and there in the open. An island you can read at a glance: the village, the fields, the wild
+  const woods = [];
+  for (let i = 0; i < 600 && woods.length < 2 + ((r() * 2) | 0); i++) {
+    const x = 120 + r() * 1120,
+      y = 190 + r() * 640;
+    if (!inside(P, x, y, 0.78) || Math.hypot(x - 560, (y - 510) * 1.6) < 330) continue;
+    if (woods.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.5) < 280)) continue;
+    woods.push([x, y, 115 + r() * 70]);
+  }
+  G.woods = woods.map((w) => w.map(Math.round));
+  const wood = (x, y) => woods.reduce((m, [a, b, R]) => Math.max(m, 1 - Math.hypot(a - x, (b - y) * 1.45) / R), 0);
   for (let i = 0; i < 9000 && G.TR.length < 84 * s * s; i++) {
     const x = (70 + r() * 1220) | 0,
       y = (130 + r() * 740) | 0;
+    if (r() > 0.06 + wood(x, y) * 2) continue;
     if (!inside(P, x, y, 0.88) || dR(x, y) < 46) continue;
     const on = onHill(x, y, 0.82);
     if (!on && hh(x, y, 1.1)) continue;
