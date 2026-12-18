@@ -1713,8 +1713,42 @@ const moment = (e, where) => {
   const p = e.who && w.I[e.i].lives.get(e.who),
     here = [p && e.k !== 'life' ? `${p.name} was there` : '', where ? islandName(e.i) : ''].filter(Boolean).join(', '),
     s = [`Day ${dayOf(e.n)}, ${ago(e.n)}`, here].filter(Boolean);
-  return `<li><button${reach(e.n) ? '' : ' disabled'} data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}" data-v="${e.v || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}">${icon(e.k)}</i><span><b>${esc(e.t)}</b>${esc(e.x)}${s.map((t) => `<small>${esc(t)}</small>`).join('')}</span></button></li>`;
+  // a picture of the island as it was that day, while the page still has it in mind
+  const pic =
+    e.n >= opened && e.n < w.n - 1 ? `<canvas class="shot" data-shot="${e.i}:${e.n}" width="620" height="380"></canvas>` : '';
+  return `<li><button${reach(e.n) ? '' : ' disabled'} data-n="${e.n}" data-i="${e.i}" data-w="${e.who || ''}" data-v="${e.v || ''}"><i style="background:${KIND_COLOR[e.k] || '#ccc'}">${icon(e.k)}</i><span><b>${esc(e.t)}</b>${esc(e.x)}${s.map((t) => `<small>${esc(t)}</small>`).join('')}${pic}</span></button></li>`;
 };
+// The pictures of the Story: an island as it was at the hour of a moment, drawn once, when it comes into view
+const pictures = new Map(),
+  shots = new IntersectionObserver((seen) => {
+    for (const { target: c, isIntersecting } of seen) {
+      if (!isIntersecting) continue;
+      shots.unobserve(c);
+      const key = c.dataset.shot;
+      let p = pictures.get(key);
+      if (!p) {
+        const [k, n] = key.split(':').map(Number),
+          i = w.I[k];
+        p = document.createElement('canvas');
+        p.width = 620;
+        p.height = 380;
+        const q = p.getContext('2d');
+        q.setTransform(0.5, 0, 0, 0.5, -30, -70);
+        beginFrame(0, 40);
+        thumb(true);
+        drama(dramaOf(i, n));
+        drawIsland(q, stateAt(i, n), i.geo, n, 0, 0, 1, i.lives.cast(n), w.visits.here(i.k, n), w.visits.station(i.k, n));
+        thumb(false);
+        drama(null);
+        takeLights();
+        takeSpots();
+        takeCrowd();
+        if (pictures.size > 60) pictures.delete(pictures.keys().next().value);
+        pictures.set(key, p);
+      }
+      c.getContext('2d').drawImage(p, 0, 0);
+    }
+  });
 // in one line, how it went
 const gist = (i, c) => {
   const p = c.p,
@@ -1796,6 +1830,7 @@ function renderList() {
   drawnList = html;
   const at = $('body').scrollTop;
   $('moments').innerHTML = html;
+  for (const c of $('moments').querySelectorAll('[data-shot]')) shots.observe(c);
   for (const s of $('moments').querySelectorAll('[data-scene]'))
     s.append(
       scene(
