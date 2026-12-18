@@ -3,8 +3,8 @@ import { Island, DAY, The, the, keyOf } from './island.js';
 import { berth, island, position, rnd } from './shape.js';
 import { Lives } from './lives.js';
 import { Visits } from './visits.js';
-import { FIND_FROM, FORGET_FROM, LORE_FROM, OPEN_FROM, TIES_FROM } from './config.js';
-import { KNOWN, MOST, forget } from './forget.js';
+import { FORGET_FROM } from './config.js';
+import { MOST, forget } from './forget.js';
 import { find } from './found.js';
 import { nudge, ties } from './ties.js';
 import { wonder } from './wonders.js';
@@ -83,9 +83,6 @@ export class Archipelago {
     }
     if (v && this.quiet > 8 && v[7] % 4 === 0) this.wonder(rnd(v[6]));
     this.phenomena = this.phenomena.filter((f) => this.n < f.a);
-    const vis = this.I.filter((i) => i.seen >= 0).length,
-      wild = this.I.filter((i) => i.seen >= 0 && !i.keeper).length,
-      waiting = this.I.filter((i) => i.seen < 0 && i.keeper).length; // more islands out there, more chances to run into one
     for (const a of this.I) {
       if (a.seen < 0) {
         if (a.keeper) alive(() => this.appear(a, dt));
@@ -93,50 +90,6 @@ export class Archipelago {
       }
       const p = a.m.people;
       if (!p || !p.knows.boats) continue;
-      const e = (this.n - p.knows.boats) / DAY,
-        d = (b) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
-      if (
-        this.n < FIND_FROM &&
-        e > 3 &&
-        (this.n < FORGET_FROM || wild < KNOWN || vis < this.I.length) &&
-        this.r() <
-          (a.m.way(p, 'boats') * ((0.05 + Math.min(0.1, p.pop * 0.0018)) * dt * 1.5 * (1 + Math.min(7, waiting)))) /
-            (vis * vis * 0.62)
-      ) {
-        const b = this.I.filter((b) => b.seen < 0 && (b.keeper || wild < KNOWN || this.n < FORGET_FROM)).sort(
-          (u, v) => d(u) - d(v),
-        )[0];
-        if (b && d(b) < 2600 + e * 25) {
-          b.seen = this.n;
-          b.from = a.k;
-          this.routes.push({ a: a.k, b: b.k, n: this.n });
-          a.lives.sail();
-          a.m.did(p, 'boats');
-          const q = b.m.people,
-            g = b.m.L.some((l) => l.g.land > 0.5 && l.g.size > 0.6);
-          b.m.say(
-            'voyage',
-            q
-              ? 'Someone is already here'
-              : g
-                ? 'An island full of giants'
-                : b.m.peoples.length
-                  ? 'An island of empty houses'
-                  : 'Another island',
-            q
-              ? `${The(p.name)} landed. ${The(q.name)} watched them from the shore.`
-              : g
-                ? `${The(p.name)} stayed in the boat and watched.`
-                : b.m.peoples.length
-                  ? `${The(p.name)} walk between open doors. Who was here before?`
-                  : `${The(p.name)} pulled the boat ashore. No one was waiting for them.`,
-            0,
-          );
-          b.last = this.n;
-          const free = (seen) => this.I.filter((i) => !i.keeper && (seen || i.seen < 0)).length;
-          while (free() < 3 && (this.n < FORGET_FROM || free(true) < MOST)) this.addIsland();
-        }
-      }
       for (const R of this.routes) {
         if (R.a !== a.k && R.b !== a.k) continue;
         const b = this.I[R.a === a.k ? R.b : R.a],
@@ -150,7 +103,7 @@ export class Archipelago {
             b.m.taught(q, p, a.m.craft?.[keyOf(p)]);
             b.m.discover(q, k, 1);
             b.m.did(q, 'strangers');
-            if (this.n >= TIES_FROM) nudge(this, a, b, 0.06);
+            nudge(this, a, b, 0.06);
             b.m.say(
               'meeting',
               'A lesson from across the sea',
@@ -166,16 +119,16 @@ export class Archipelago {
             );
             b.m.damage(0.35);
             a.m.damage(0.25);
-            if (this.n >= TIES_FROM) nudge(this, a, b, -0.4);
+            nudge(this, a, b, -0.4);
           }
         }
       }
     }
-    if (this.n >= FIND_FROM) alive(() => find(this));
+    alive(() => find(this));
     for (const i of this.I) alive(() => i.lives.step());
     alive(() => this.visits.step());
-    if (this.n >= LORE_FROM) for (const i of this.I) alive(() => lore(this, i));
-    if (this.n >= TIES_FROM && this.n % DAY === 12) alive(() => ties(this));
+    for (const i of this.I) alive(() => lore(this, i));
+    if (this.n % DAY === 12) alive(() => ties(this));
     if (this.n >= FORGET_FROM && this.n % DAY === 0) {
       this.fog();
       forget(this);
@@ -345,7 +298,7 @@ export class Archipelago {
     };
     m.peoples.push(q);
     m.heirs(q, a.m.craft?.[keyOf(p)]);
-    if (this.n >= LORE_FROM) for (const l of loreOf(a.m, p).slice(0, 3)) carry(a, b, l, this);
+    for (const l of loreOf(a.m, p).slice(0, 3)) carry(a, b, l, this);
     p.pop -= 6;
     m.B.push(
       { k: 'fire', x: q.x, y: q.y, b: this.n, d: 1, p: q.lineage },
@@ -370,7 +323,7 @@ export class Archipelago {
     }
     this.r.stir(v[6]);
     // and from the first roll after this hour the fog hides something for real: before, the other islands came from the seed
-    if (!this.open && this.n >= OPEN_FROM) {
+    if (!this.open) {
       this.open = 1;
       for (const i of this.I) if (i.seen < 0) this.renew(i, 0);
     }

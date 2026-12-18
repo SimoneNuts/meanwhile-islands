@@ -25,7 +25,8 @@ Where things are:
 | forgetting, so it stays light | `forget.js` |
 | the shape of an island, where things can stand | `shape.js`, `ways.js` |
 | drawing | `draw.js` (islands), `routes.js` (boats between them) |
-| the page | `page.html`, `app.js`, `chapters.js` (the Story in chapters) |
+| the page | `page.html`, `app.js` (the director, the rings and signs, the replays), `chapters.js` (the Story in chapters) |
+| scenes between islands | `draw.js` (`drama`: wars, raids, banners, the first boat; `haul`: who carries logs and fish), `app.js` (`dramaOf`, the fleets) |
 | languages | `i18n.js`, `lang/it.txt`, `src/lang/legends.*.js` |
 | time | `time.js`, `config.js` |
 
@@ -39,9 +40,14 @@ Everyone has already seen what happened. A change that alters the past makes two
 - Pure drawing changes need no gate.
 - Do not show or describe the future of the real world. To look at things, use the rehearsal world.
 
+## The second beginning
+
+On 18 December 2026 the world was begun again from the noon of the 17th, with a new seed and every rule of that time switched on from the first hour. The first world is kept in `old-world/`. The keepers came along: `scripts/keep.mjs` gives each of them an island at the hour they asked for it. From then on the rule above holds again: the past of this world never changes. The only gates left are `FORGET_FROM` (hour 24) and `ROOM_FROM` (hour 7200, still to come).
+
 ## How to work
 
 - `node scripts/rehearsal.mjs [days]` builds the rehearsal world (seed 330, every gate open, a few pretend keepers) as one page in the temporary folder. `python3 scripts/look.py [it]` takes pictures of it on a phone and a computer. Look at them before saying something works.
+- To look at things that are rare, the page has a few handles on `globalThis.__a`: `__a.scenes[k] = { war: true, raid: 0.3, held: -1, landed: -1 }` draws a scene on island `k`, `__a.ping(k, 'war')` throws rings on the sea there, `__a.dir()` says what the director is doing. They are for scripts in the rehearsal world, not for the real one.
 - Every English string shown on the page needs its Italian line in `lang/it.txt`: pairs of lines, English then Italian. Placeholders: `{1}` text, `{n}` a number, `{w}` one word, `{W}` a capitalised word, `{1-}` without its article. `@di @a @da @per @il @un` join the Italian articles. `node scripts/words.mjs it` measures what is missing.
 - A page of the chronicle brings its own translations in `lang` (see `AGENT.md`).
 - Format: `npx prettier --write --single-quote --print-width 130 src/*.js` (150 for `scripts/`).
@@ -54,3 +60,5 @@ Everyone has already seen what happened. A change that alters the past makes two
 - More languages (Spanish, French, German, Portuguese): one file in `lang/` each, and a line in `LANGS`.
 - A second sea when there are more than 40 or 50 islands.
 - The stars of the sky, the music of each people, a live picture in the README.
+- Pictures for the old moments of the Story too, not only the recent ones (the page would have to live that past again).
+- Carriers who walk along the paths and over the bridge, not in a straight line.

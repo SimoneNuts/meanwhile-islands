@@ -14,6 +14,16 @@ It starts with a bare rock and something swimming. After that, nobody decides: c
 
 *The pictures come from a rehearsal world: here, 105 days in eleven seconds. The real one began on 17 December 2026 (begun again the next day with new rules: the first one is in `old-world/`), and nobody has seen how it goes.*
 
+## Watching it
+
+Nothing has to be done, and nobody moves the camera of whoever is looking. When you arrive, it shows you one moment: someone, and what is on their mind. Then the world is yours.
+
+- **Watch** hands the camera to a director, like a film. It stays on an island for a few faces, about twenty seconds each, and moves to another island only now and then, or when something big happens. The first touch gives the camera back.
+- **When something big happens somewhere else**, rings spread on the sea around that island, a line at the bottom says what it is, and a small sign on the edge of the screen points to it for a while. Tap either to go there.
+- **Names only when they mean something**: the one you follow, the one the director shows, the one under your mouse. The rest of the village is busy: people carry logs home from the woods and fish up from the dock.
+- **What happens between islands can be seen.** A war is a few boats with dark sails crossing the sea, fires keeping watch on the beach, fields burning after a raid, every fire on the shore lit when a raid fails. An island ruled by another flies its banner by the dock. The first boat from elsewhere is pulled up on the sand, with footprints going inland.
+- **The Story is a picture book.** Every recent moment shows the island as it was that day, and tapping a moment plays it again: from a few days before to a little after, in twelve seconds.
+
 ## How can it be the same for everyone without a server?
 
 The world is a function of three things: a seed, the time, and the dice that have fallen so far. Your browser takes the last save, lives through the few days since then in a moment, and lands exactly where everybody else does. From there it goes on by itself.
@@ -123,7 +133,7 @@ The world speaks English, because its words are part of what everybody shares. T
 
 ## Grow your own
 
-Fork it, change the numbers in [`src/config.js`](src/config.js) (everything that ends in `_FROM` can be 0, `EPOCH` is today), choose how fast it goes in [`src/time.js`](src/time.js), empty `chronicle/` and `dice.json` (leave `[]`), and you have a different world.
+Fork it, change the numbers in [`src/config.js`](src/config.js) (`SEED` is yours, `EPOCH` is today, the hours that end in `_FROM` can stay as they are), choose how fast it goes in [`src/time.js`](src/time.js), empty `chronicle/` and `dice.json` (leave `[]`), and you have a different world.
 
 ```sh
 npm install

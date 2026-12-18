@@ -1,8 +1,8 @@
 // One island. Same seed + same hour = same world on every machine: that is why this file only uses + - * / and sqrt.
 import { BIOMES, firm, rnd } from './shape.js';
-import { invent, custom } from './words.js';
+import { custom } from './words.js';
 import { did, dig, way } from './legends.js';
-import { LORE_FROM, HANDS_FROM, PLOT_FROM, ROOM_FROM, SKY_FROM } from './config.js';
+import { ROOM_FROM } from './config.js';
 import { attempt, described, inherit, learn, lightning, line, means, newCraft, strange, wonderWhy } from './matter.js';
 export const DAY = 24; // simulation steps per real day: one step is one real hour
 const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
@@ -185,7 +185,7 @@ export class Island {
       light = 1 - this.dust * 0.85;
     this.snow += ((cold > 0.22 ? cl(cold * 1.5) : 0) - this.snow) * 0.5 * dt;
     this.air = cl(this.air + 0.16 * dt);
-    if (this.n >= SKY_FROM) this.sky(light, cold);
+    this.sky(light, cold);
     // plants remember the last rains
     const soil = this.ground === undefined ? 1 : 0.8 + Math.min(0.25, this.ground * 0.5);
     const gr = (k, c, v) => {
@@ -413,10 +413,10 @@ export class Island {
   // ---------- a people ----------
   // what they believe changes what they do
   way(p, act) {
-    return this.n < LORE_FROM ? 1 : way(this, p, act);
+    return way(this, p, act);
   }
   did(p, act) {
-    if (this.n >= LORE_FROM) did(p, act, this.n);
+    did(p, act, this.n);
   }
   civilise(dt) {
     const r = () => this.f();
@@ -467,7 +467,7 @@ export class Island {
         (p.comfort || 0) +
         (S.field ? (this.ground === undefined ? 4 : 2 + this.ground * 5) : 0) +
         (S.mill ? 6 : 0) +
-        (this.n < LORE_FROM ? 0 : Math.max(0, this.way(p, 'beasts') - 1) * 2.5) +
+        Math.max(0, this.way(p, 'beasts') - 1) * 2.5 +
         (S.boats ? 4 : 0);
     const st = Math.max(
       0,
@@ -480,19 +480,7 @@ export class Island {
       this.collapse(p);
       return;
     }
-    if (this.n >= HANDS_FROM) this.hands(p, l);
-    else if (this.n % 6 === 0)
-      for (const [k, q, h, w] of TECH)
-        if (
-          !S[k] &&
-          (k !== 'crossing' || this.geo.br) &&
-          q.every((a) => S[a]) &&
-          r() < h * (w ? w(this, p) : 1) * (0.35 + p.pop / 45) * (0.4 + l.g.brain) * 0.25
-        ) {
-          S[k] = this.n;
-          this.discover(p, k);
-          break;
-        }
+    this.hands(p, l);
     // build when something is needed
     const doing = this.B.some((b) => b.p === p.lineage && !b.r && this.n < b.b + b.d);
     if (!doing && r() < 0.9 * dt * this.way(p, 'build')) {
@@ -635,11 +623,11 @@ export class Island {
   }
   // taught by someone, or worked out from what was left behind
   taught(p, from, craft) {
-    if (this.n < HANDS_FROM || !craft) return null;
+    if (!craft) return null;
     return learn(this.craftOf(p), craft, () => this.q());
   }
   heirs(p, craft) {
-    if (this.n >= HANDS_FROM && craft) (this.craft ??= {})[keyOf(p)] = inherit(craft, () => this.q());
+    if (craft) (this.craft ??= {})[keyOf(p)] = inherit(craft, () => this.q());
   }
   // a material nobody here has ever seen
   arrives(name, col, p) {
@@ -655,32 +643,14 @@ export class Island {
     p.comfort ??= 0;
     const age = (this.n - p.born) / DAY;
     this.cleared = cl(
-      (home.filter((b) => b.k === 'house').length * 0.028 + p.power * 0.006) *
-        (this.n < LORE_FROM ? 1 : Math.min(1.5, this.way(p, 'trees'))),
+      (home.filter((b) => b.k === 'house').length * 0.028 + p.power * 0.006) * Math.min(1.5, this.way(p, 'trees')),
       0,
       0.75,
     );
-    if (this.n >= LORE_FROM) {
-      if (S.fire && this.n % DAY === 21 && this.way(p, 'fire') > 0.4) this.did(p, 'fire');
-      const hunt = this.way(p, 'beasts');
-      if (this.n % (DAY * 3) === 10 && r() < 0.4 * hunt) this.did(p, 'beasts');
-      if (hunt !== 1) for (const o of this.L) if (o !== l && o.g.land > 0.5) o.pop *= 1 - 0.0016 * (hunt - 1);
-    }
-    if (this.n < HANDS_FROM && (S.mill || S.writing) && r() < (0.05 + Math.min(0.1, p.pop * 0.0011)) * dt) {
-      const v = invent(r, this, p);
-      p.inventions.push(v);
-      p.power += v.force;
-      p.comfort += v.comfort;
-      this.say('invention', v.t, v.x, p.lineage);
-      const op = home.filter((b) => b.k === 'invention');
-      if (op.length >= 6) {
-        const o = op[0];
-        o.k = 'invention';
-        o.v = v;
-        o.b = this.n;
-        o.d = DAY * 3;
-      } else this.place(p, 'invention', DAY * 3, v);
-    }
+    if (S.fire && this.n % DAY === 21 && this.way(p, 'fire') > 0.4) this.did(p, 'fire');
+    const hunt = this.way(p, 'beasts');
+    if (this.n % (DAY * 3) === 10 && r() < 0.4 * hunt) this.did(p, 'beasts');
+    if (hunt !== 1) for (const o of this.L) if (o !== l && o.g.land > 0.5) o.pop *= 1 - 0.0016 * (hunt - 1);
     if (age > 8 && r() < 0.014 * dt) this.say('custom', ...custom(r, this, p), p.lineage);
     const R = this.B.find((b) => b.r && b.p !== p.lineage && !b.read && this.n - b.r > DAY * 6);
     if (R && S.tools && r() < 0.1 * dt * this.way(p, 'ruins')) {
@@ -692,7 +662,7 @@ export class Island {
           (k) => !S[k] && k !== 'crossing' && TECH.find((t) => t[0] === k)[1].every((a) => S[a]),
         );
       if (o) {
-        if (this.n >= LORE_FROM) dig({ n: this.n }, { m: this, k: this.geo.k }, p, o);
+        dig({ n: this.n }, { m: this, k: this.geo.k }, p, o);
         if (e < 0.45 && miss.length) {
           const k = miss[(r() * miss.length) | 0];
           S[k] = this.n;
@@ -800,7 +770,7 @@ export class Island {
       if (u && !u.r) return;
       const dd = Math.sqrt((h[0] - p.x) * (h[0] - p.x) + (h[1] - p.y) * (h[1] - p.y) * 1.7);
       if (dd < 56) return;
-      if (this.n >= PLOT_FROM && !(h.ok ??= firm(this.geo, h[0], h[1]))) return; // not on the sand, not on the edge of the hill
+      if (!(h.ok ??= firm(this.geo, h[0], h[1]))) return; // not on the sand, not on the edge of the hill
       let v = -dd * 0.004 + r() * 0.18; // a village is a village: close together, around its fire
       if (k === 'field') v = -Math.abs(dd - 300) * 0.004 + r() * 0.5;
       if (k === 'house') v += (p.sea > 0.5 ? (h[0] + h[1]) * 0.0009 : 0) + (p.soil > 0.6 ? -h[3] * 0.0012 : 0);

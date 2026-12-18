@@ -241,8 +241,9 @@ const zoomA = (x, y, k) => {
 // ---------- painting ----------
 // What is going on between an island and the others, for the drawing: a war now, and how many days ago a raid came, a raid
 // failed, the first boat landed. From what happened, so it is there again when a moment is seen again
+const forced = {}; // island -> scene, set from the console or a script through __a.scenes
 const dramaOf = (i, n) => {
-  if (globalThis.__drama?.[i.k]) return globalThis.__drama[i.k]; // to look at a scene in the rehearsal world
+  if (forced[i.k]) return forced[i.k]; // a scene asked for by hand, to look at it in the rehearsal world
   let raid = -1,
     held = -1,
     landed = -1;
@@ -2364,7 +2365,9 @@ setInterval(() => late() && again(), 2e4); // the dice have just been rolled
 document.addEventListener('visibilitychange', () => document.hidden || again());
 globalThis.__a = {
   w,
+  // for scripts that look at the page: the director, a ring on the sea, a scene on an island
   dir: () => dir,
+  scenes: forced,
   ping: (i, k = 'war') => pings.push({ i, t0: performance.now(), c: KIND_COLOR[k] }),
   goTo,
   flyTo,
