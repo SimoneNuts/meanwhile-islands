@@ -2724,6 +2724,167 @@ function volcano(X, Y, er) {
   g.globalAlpha = 1;
   lamp(X, Y - 30 * k, 90 * glow);
 }
+// ---------- what happens between islands, seen on the island ----------
+// The page says what is going on between this island and the others (DRAMA): a war, a raid, a raid that failed, the first boat
+// from somewhere else. They are drawn from what happened, so they are there again when a moment is seen again.
+let DRAMA = null;
+export const drama = (d) => (DRAMA = d);
+// a point on the beach, k of 120 around the island, a little inside the line of the water
+const beach = (geo, k, m = 0.95) => {
+  const p = geo.P[((Math.round(k) % 120) + 120) % 120];
+  return [680 + (p[0] - 680) * m, 500 + (p[1] - 500) * m];
+};
+const dockAt = (geo) => {
+  let b = 0,
+    d = 1e9;
+  geo.P.forEach((p, k) => {
+    const q = Math.hypot(p[0] - geo.dock[0], p[1] - geo.dock[1]);
+    if (q < d) ((d = q), (b = k));
+  });
+  return b;
+};
+// a small dark boat of strangers: on the water it rocks, pulled up on the sand it leans
+function skiff(x, y, d, beached, sail = '#8a4b52') {
+  const by = beached ? y : y + Math.sin(tk * 1.3 + x) * 3,
+    tilt = beached ? 0.12 * d : 0;
+  g.save();
+  g.translate(x, by);
+  g.rotate(tilt);
+  g.scale(d * 0.62, 0.62);
+  if (!beached) {
+    g.globalAlpha *= 0.4;
+    el(0, 14, 56, 10, C.foam);
+    g.globalAlpha /= 0.4;
+  }
+  ln(C.wood2, 5, [0, 0], [0, -74]);
+  pg(sail, [4, -72], [40, -18], [4, -14]);
+  pg('#5f3b40', [-4, -60], [-26, -18], [-4, -14]);
+  g.fillStyle = '#7a5640';
+  g.beginPath();
+  g.moveTo(-44, -8);
+  g.lineTo(48, -8);
+  g.quadraticCurveTo(33, 16, 0, 16);
+  g.quadraticCurveTo(-31, 16, -44, -8);
+  g.fill();
+  g.restore();
+}
+// a fire lit on the beach to be seen from the sea
+function beacon(x, y, k = 1, seed = 0) {
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * T;
+    el(x + Math.cos(a) * 13, y + Math.sin(a) * 5, 4.5, 3.5, i % 2 ? C.stone : C.stone2);
+  }
+  const f = (h, w, c, p) => {
+    const a = Math.sin(tk * 7 + p + seed) * 3;
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(x - w, y - 1);
+    g.quadraticCurveTo(x - w, y - h * 0.5, x + a, y - h - Math.sin(tk * 9 + p + seed) * 3);
+    g.quadraticCurveTo(x + w, y - h * 0.5, x + w, y - 1);
+    g.fill();
+  };
+  const o = g.globalAlpha;
+  g.globalAlpha = o * k;
+  f(30, 9, '#e8835a', 0);
+  f(19, 6, '#f6c25f', 2);
+  g.globalAlpha = o;
+  lamp(x, y - 10, 150 * k);
+}
+// smoke from something that burned: dark at first, then pale and thin
+function smoke(x, y, k, seed) {
+  for (let i = 0; i < 14; i++) {
+    const u = (tk * 0.07 + i / 14 + seed * 0.13) % 1;
+    g.globalAlpha = k * Math.sin(u * Math.PI) * 0.62;
+    el(x + Math.sin(u * 4 + i + seed) * 10 + u * 46, y - 14 - u * 210, 13 + u * 34, 11 + u * 28, i % 2 ? '#7d7480' : '#968c93');
+  }
+  g.globalAlpha = 1;
+}
+function scenes2(A, geo, w, act, d) {
+  const D = dockAt(geo),
+    fade = (u, len) => cl(Math.min(u * 8, (len - u) * 2));
+  // at war: two fires keep watch on the beach, day and night
+  if (d.war && !(d.held >= 0 && d.held < 1.5))
+    for (const k of [D - 9, D + 9]) {
+      const [x, y] = beach(geo, k);
+      A(y, () => beacon(x, y, 0.8, k));
+    }
+  // the raid failed: every fire on the shore is lit
+  if (d.held >= 0 && d.held < 1.5) {
+    const f = fade(d.held, 1.5);
+    for (let j = -3; j <= 3; j++) {
+      const [x, y] = beach(geo, D + j * 6);
+      A(y, () => beacon(x, y, f, j));
+    }
+  }
+  // a raid: their boats pulled up on the sand, and smoke from the fields
+  if (d.raid >= 0 && d.raid < 1.5) {
+    const f = fade(d.raid, 1.5);
+    for (const [j, dd] of [
+      [-5, 1],
+      [-1, -1],
+      [4, 1],
+    ]) {
+      const [x, y] = beach(geo, D + j, 0.985);
+      A(y, () => {
+        g.globalAlpha = f;
+        skiff(x, y, dd, true);
+        g.globalAlpha = 1;
+      });
+    }
+    const burnt = act.filter((b) => b.k === 'field' || b.k === 'orchard').slice(0, 3);
+    if (!burnt.length) burnt.push(...act.filter((b) => b.k === 'house').slice(0, 2));
+    burnt.forEach((b, j) => {
+      A(b.y + 40, () => {
+        if (d.raid < 0.6) for (const o of [-22, 18]) beacon(b.x + o, b.y + (o > 0 ? 6 : -4), 1.2 - d.raid * 2, j * 3 + o);
+        smoke(b.x + 10, b.y - 10, f, j);
+      });
+    });
+  }
+  // ruled by another island: their banner stands by the dock, where every boat can see it
+  if (d.under) {
+    const [x, y] = beach(geo, D - 4, 0.9);
+    A(y, () => {
+      ln(C.wood2, 4, [x, y], [x, y - 92]);
+      const f = Math.sin(tk * 2.4) * 4;
+      pg('#9c6a8f', [x, y - 92], [x + 40, y - 86 + f], [x + 34, y - 72 + f], [x + 40, y - 58 + f], [x, y - 62]);
+      el(x + 17, y - 76 + f / 2, 5, 5, '#f6d27a');
+      shade(x + 4, y, 10, 3);
+    });
+  }
+  // the first boat from somewhere else: pulled up on the beach, footprints going inland, and a small flag
+  if (d.landed >= 0 && d.landed < 2.5) {
+    const f = fade(d.landed, 2.5),
+      k = D + 14,
+      [x, y] = beach(geo, k, 0.985),
+      [ix, iy] = beach(geo, k, 0.8);
+    A(y, () => {
+      g.globalAlpha = f;
+      skiff(x, y, 1, true, d.sail || '#e6a157');
+      for (let j = 1; j < 7; j++) {
+        const u = j / 7;
+        el(x + (ix - x) * u + (j % 2 ? 5 : -5), y + (iy - y) * u, 3.5, 2, '#c9b18a');
+      }
+      ln(C.wood2, 3, [ix, iy], [ix, iy - 46]);
+      pg(d.sail || '#e6a157', [ix, iy - 46], [ix + 26 + Math.sin(tk * 3) * 3, iy - 38], [ix, iy - 30]);
+      g.globalAlpha = 1;
+    });
+  }
+}
+// what is out on the water: the boats of a raid that failed, going away
+function offshore(geo, d) {
+  if (!(d.held >= 0 && d.held < 1.5)) return;
+  const H = harbour(geo),
+    f = cl((1.5 - d.held) * 2),
+    go = 120 + d.held * 260;
+  g.globalAlpha = f;
+  for (const [a, b] of [
+    [0, 0],
+    [-70, 40],
+    [80, 30],
+  ])
+    skiff(H.end[0] + H.u[0] * go + a, H.end[1] + H.u[1] * go + b, H.u[0] > 0 ? 1 : -1, false);
+  g.globalAlpha = 1;
+}
 export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], station = false) {
   OX = ox;
   OY = oy;
@@ -3095,8 +3256,10 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
     const [X, Y] = vent(geo, w);
     A(Y, () => volcano(X, Y, er));
   }
+  if (DRAMA) scenes2(A, geo, w, act, DRAMA);
   O.sort((a, b) => a[0] - b[0]);
   for (const o of O) o[1]();
+  if (DRAMA) offshore(geo, DRAMA);
   shower(geo, sky);
   if (sky.rain < 0.5) above(geo, w, sky);
   if (P && P.knows.boats && dk && prog(dk) >= 1) {
@@ -3147,6 +3310,17 @@ export function drawIsland(ctx, w, geo, now, ox, oy, z, cast = [], guests = [], 
       );
     }
   g.globalAlpha = 1;
+}
+// a boat of a war, on the open sea: dark sails, so that it is told apart from a boat that trades
+export function raider(ctx, d) {
+  g = ctx;
+  OX = 0;
+  OY = 0;
+  Z = 1;
+  g.save();
+  g.scale(1.55, 1.55);
+  skiff(0, 0, d, false);
+  g.restore();
 }
 export function ship(ctx, x, y, c, d) {
   g = ctx;

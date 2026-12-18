@@ -17,6 +17,8 @@ import {
   hs,
   inventionPortrait,
   thumb,
+  drama,
+  raider,
 } from './draw.js';
 import { SEED, KEEPERS } from './config.js';
 import { hoursNow as worldNow, minutesAgo, paceNow, setClock, wall } from './time.js';
@@ -237,6 +239,26 @@ const zoomA = (x, y, k) => {
   tx = null;
 };
 // ---------- painting ----------
+// What is going on between an island and the others, for the drawing: a war now, and how many days ago a raid came, a raid
+// failed, the first boat landed. From what happened, so it is there again when a moment is seen again
+const dramaOf = (i, n) => {
+  if (globalThis.__drama?.[i.k]) return globalThis.__drama[i.k]; // to look at a scene in the rehearsal world
+  let raid = -1,
+    held = -1,
+    landed = -1;
+  for (let k = E.length - 1; k >= 0 && n - E[k].n < 2.5 * DAY; k--) {
+    const e = E[k];
+    if (e.i !== i.k || e.n > n) continue;
+    const d = (n - e.n) / DAY;
+    if (e.t === 'A raid' && raid < 0) raid = d;
+    else if (e.t === 'The raid failed' && held < 0) held = d;
+    else if (e.t === 'The first boat' && landed < 0) landed = d;
+  }
+  const st = n > w.n - 2 ? standing(w, i) : [],
+    war = st.some(([k]) => k === 'war'),
+    under = st.some(([k]) => k === 'under');
+  return war || under || raid >= 0 || held >= 0 || landed >= 0 ? { war, under, raid, held, landed } : null;
+};
 const fogCanvas = document.createElement('canvas'),
   ng = fogCanvas.getContext('2d'),
   thumbs = new Map();
@@ -424,6 +446,33 @@ function paint(n) {
     g.setTransform(dpr * q, 0, 0, dpr * q, dpr * sx, dpr * sy);
     ship(g, 0, 0, ['#d9775a', '#e6a157', '#6f93a8'][r.b % 3], right > 0 === u < 1 ? 1 : -1);
   }
+  // a war on the sea: a few boats with dark sails go from whoever attacks to whoever is attacked, again and again
+  if (n > w.n - 2)
+    for (const [k, T] of Object.entries(w.ties || {})) {
+      if (!T.war) continue;
+      const [a, b] = k.split('|').map((x) => w.I.find((i) => whoOf(i) === x)),
+        A = a?.k === T.war.by ? a : b,
+        B = A === a ? b : a;
+      if (!A || !B || A.seen < 0 || B.seen < 0) continue;
+      const W = way(A, B, known(n));
+      if (!W) continue;
+      const u = (t * 0.0035 + A.k * 0.29) % 1,
+        q = Math.max(z, 0.3) * 0.85;
+      for (const [j, side] of [
+        [0, 0],
+        [1, 1],
+        [2, -1],
+      ]) {
+        const v = u - j * 0.018;
+        if (v < 0.02 || v > 0.97) continue;
+        const [X, Y, right] = along(W, v),
+          [sx, sy] = tr(X, Y);
+        g.globalAlpha = Math.min(1, (0.97 - v) * 12, (v - 0.02) * 12);
+        g.setTransform(dpr * q, 0, 0, dpr * q, dpr * (sx + side * 34 * q), dpr * (sy + j * 22 * q));
+        raider(g, right > 0 ? 1 : -1);
+      }
+      g.globalAlpha = 1;
+    }
   // islands
   let refreshed = 0;
   vis
@@ -441,6 +490,7 @@ function paint(n) {
       ) {
         g.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
         beginFrame(N, t);
+        drama(dramaOf(i, n));
         drawIsland(g, v, i.geo, n, x, y, z, i.lives.cast(n), w.visits.here(i.k, n), w.visits.station(i.k, n));
         L.push(...takeLights());
         spots.push(...takeSpots());
@@ -460,6 +510,7 @@ function paint(n) {
           q.setTransform(0.5, 0, 0, 0.5, 20, 40);
           beginFrame(N, t);
           thumb(true);
+          drama(dramaOf(i, n));
           drawIsland(q, v, i.geo, n, 0, 0, 1, i.lives.cast(n), w.visits.here(i.k, n), w.visits.station(i.k, n));
           thumb(false);
           p.l = takeLights();
