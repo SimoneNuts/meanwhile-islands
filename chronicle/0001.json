@@ -1,0 +1,23 @@
+{
+  "hour": 10320,
+  "island": 12,
+  "type": "material",
+  "title": "Blue clay under the meadow",
+  "text": "After a week of rain, the bank of the stream has slid away. Underneath is clay, the blue of a winter sky. It stays where a finger presses it. The Snoutlets keep coming to touch it.",
+  "name": "blue clay",
+  "color": "#6f93b8",
+  "matter": {
+    "soft": 1.0,
+    "stick": 0.7,
+    "mark": 0.8,
+    "hold": 0.6,
+    "heavy": 0.5
+  },
+  "lang": {
+    "it": {
+      "title": "Argilla blu sotto il prato",
+      "text": "Dopo una settimana di pioggia, la riva del ruscello è franata. Sotto c’è un’argilla blu come un cielo d’inverno. Dove la premi con un dito, il segno resta. Gli Snoutlets continuano a tornare a toccarla.",
+      "name": "un’argilla blu"
+    }
+  }
+}
