@@ -24,9 +24,10 @@ files.forEach((file, i) => {
 export const readAll = () => [...good];
 
 // the last hour that is certain: no roll of the dice before it is still missing from this copy
-export const sureHour = (dice) => {
+// `from`: the oldest save still kept. The rolls before it are forgotten on purpose, and that is not a gap
+export const sureHour = (dice, from = 0) => {
   const have = new Set(dice.map((d) => d.hour)),
-    gap = rolls(Date.now()).find((r) => !have.has(r.hour));
+    gap = rolls(Date.now()).find((r) => r.hour > from && !have.has(r.hour));
   return Math.min(nowHour(), gap ? gap.hour - 1 : Infinity);
 };
 // the first rolls are in dice.json, the ones after in the memory of the world (scripts/keep.mjs)

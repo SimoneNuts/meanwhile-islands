@@ -16,7 +16,7 @@ const keep = load();
 const now = Date.now();
 const all = readDice(keep.dice);
 const have = new Set(all.map((d) => d.hour)),
-  missing = rolls(now).filter((r) => !have.has(r.hour)),
+  missing = rolls(now).filter((r) => r.hour > keep.first && !have.has(r.hour)), // the forgotten ones are not missing
   found = [];
 await fill(missing, (r) => found.push(r));
 // with a number missing in the middle, what comes after would be another world: better to try again later

@@ -22,7 +22,7 @@ for (const s of keep.saves) {
   fs.writeFileSync(at('dist/' + file), textOf(s));
   saves.past.push({ n: s.n, file });
 }
-const n = Math.min(nowHour() - 5 * DAY, sureHour(full));
+const n = Math.min(nowHour() - 5 * DAY, sureHour(full, keep.first));
 if (n > 0) {
   const text = write(worldAt(n, keep, readAll(), full)),
     file = `now-${createHash('sha1').update(text).digest('hex').slice(0, 10)}.json`;

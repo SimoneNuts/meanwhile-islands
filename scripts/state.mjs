@@ -7,7 +7,7 @@ const pages = readAll();
 const now = nowHour();
 const keep = load();
 const dice = readDice(keep.dice);
-const world = worldAt(sureHour(dice), keep, pages, dice);
+const world = worldAt(sureHour(dice, keep.first), keep, pages, dice);
 
 console.log(`CURRENT HOUR: ${now} (day ${Math.floor(now / DAY) + 1}).`);
 console.log(
