@@ -1,0 +1,24 @@
+{
+  "hour": 21900,
+  "island": 2,
+  "type": "material",
+  "title": "Black glass in the dunes",
+  "text": "A night of wind has moved the eastern dune. The sand under it is full of black stones that shine like wet glass. Kelp brought one to the fire and turned it over all evening.",
+  "name": "black glass",
+  "color": "#1f1d2b",
+  "matter": {
+    "hard": 1.0,
+    "sharp": 1.0,
+    "shine": 0.9,
+    "clear": 0.3,
+    "heavy": 0.4
+  },
+  "lang": {
+    "it": {
+      "title": "Vetro nero tra le dune",
+      "text": "In una notte di vento la duna a est si è spostata. La sabbia che copriva è piena di pietre nere che luccicano come vetro bagnato. Kelp ne ha portata una vicino al fuoco e l’ha girata tra le mani tutta la sera.",
+      "name": "un vetro nero"
+    }
+  },
+  "about": "Kelp"
+}
