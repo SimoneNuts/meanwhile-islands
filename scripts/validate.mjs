@@ -5,7 +5,7 @@ import { DAY } from '../src/archipelago.js';
 import { SEED } from '../src/config.js';
 import { read, write } from '../src/save.js';
 import { load, worldAt } from './keep.mjs';
-import { bad, files, nowHour, readAll, readDice, sureHour } from './pages.mjs';
+import { bad, files, freshDice, nowHour, readAll, sureHour } from './pages.mjs';
 
 globalThis.LOUD = true; // here a broken world must be heard
 const errors = [...bad];
@@ -20,7 +20,7 @@ const c = pages.at(-1);
 if (!errors.length && c && (c.hour < now + 100 || c.hour > now + 5760)) errors.push(`"hour" must be between ${now + 120} and ${now + 5000}`);
 if (!errors.length && c) {
   const keep = load();
-  const dice = readDice(keep.dice);
+  const dice = await freshDice(keep);
   const today = worldAt(sureHour(dice, keep.first), keep, pages.slice(0, -1), dice);
   if (!(today.I[c.island]?.seen >= 0)) errors.push('that island has not been discovered yet');
   else if (c.about && !today.I[c.island].lives.cast().some((p) => p.name === c.about)) errors.push(`${c.about} does not live on that island now`);

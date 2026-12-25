@@ -23,10 +23,7 @@ await fill(missing, (r) => found.push(r));
 if (found.length < missing.length) throw new Error(`${missing.length - found.length} rolls cannot be read`);
 for (const { hour, round, at, roll } of found) all.push({ hour, roll, from: `drand round ${round}`, at: new Date(at).toISOString() });
 all.sort((a, b) => a.hour - b.hour);
-// is it worth a new save online?
-const due = now - (keep.at ?? 0) > 40 * 6e4;
-if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `rolled=${due ? 'yes' : 'no'}\n`);
-if (due) keep.at = now;
+keep.at = now;
 keep.dice = all;
 // the keepers of the islands. If GitHub does not answer, they will be heard next time
 const gh = async (method, path, body) => {

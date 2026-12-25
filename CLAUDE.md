@@ -54,7 +54,7 @@ On 18 December 2026 the world was begun again from the noon of the 17th, with a 
 - A page of the chronicle brings its own translations in `lang` (see `AGENT.md`).
 - Format: `npx prettier --write --single-quote --print-width 130 src/*.js` (150 for `scripts/`).
 - Code, comments, commits and the README are in English, in short plain sentences. Comments say why, not what.
-- Push to `main`; the workflow deploys. Check that it ends with success.
+- Push to `main`; the workflow deploys. Check that it ends with success. It has no timer, on purpose: it runs for an island asked on GitHub, for a push, or by hand. Each run also brings the save up to date, and the older the save, the slower the page opens.
 
 ## Ideas not built yet
 

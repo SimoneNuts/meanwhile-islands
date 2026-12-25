@@ -1,5 +1,5 @@
 // The memory of the world, kept in the `world` branch: a save every sixty of its days for the last year and a half of theirs,
-// and the dice since then. It is a single commit, written again every hour, so it never grows.
+// and the dice since then. It is a single commit, written again at every run of the workflow, so it never grows.
 // The site, the checks and the daily session all start from here. If it is not there (a new world, a fork), from the bare rock.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';

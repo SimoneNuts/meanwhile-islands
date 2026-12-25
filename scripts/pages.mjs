@@ -1,5 +1,5 @@
 // Shared helpers: read the chronicle and the dice, know what time it is in the world.
-import { rolls } from '../src/dice.js';
+import { fill, rolls } from '../src/dice.js';
 import fs from 'node:fs';
 import { hoursNow } from '../src/time.js';
 import { fileName, readPage } from './rules.mjs';
@@ -39,4 +39,14 @@ export const readDice = (more = []) => {
   dice = [...new Map([...dice, ...more].map((d) => [d.hour, d])).values()].sort((a, b) => a.hour - b.hour);
   let last = 0;
   return dice.filter((d) => Number.isInteger(d?.hour) && d.hour > last && /^[0-9a-f]{64}$/.test(d.roll) && (last = d.hour));
+};
+// The same, with the rolls nobody has written down yet: the memory can be days old. Without network, what there is
+export const freshDice = async (keep) => {
+  const dice = readDice(keep.dice),
+    have = new Set(dice.map((d) => d.hour));
+  await fill(
+    rolls(Date.now()).filter((r) => r.hour > keep.first && !have.has(r.hour)),
+    ({ hour, roll }) => dice.push({ hour, roll }),
+  );
+  return dice.sort((a, b) => a.hour - b.hour);
 };

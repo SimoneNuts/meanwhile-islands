@@ -106,7 +106,7 @@ Everything here runs on GitHub, for free, and every piece can disappear without 
 | The AI | After some hours without a page, the world writes its own ([`src/wonders.js`](src/wonders.js)) |
 | A bad page | It is left out, the rest goes on |
 | A save that cannot be read | The one before takes its place |
-| Every workflow, for good | The dice keep falling and the world keeps living in the browsers. Only, without fresh saves, every day there is more to catch up with, and opening it gets slower |
+| The workflow, which only runs when someone asks for an island or something is published | The dice keep falling and the world keeps living in the browsers. Only, without fresh saves, every day there is more to catch up with, and opening it gets slower |
 
 ## The purple dots
 
@@ -157,7 +157,7 @@ npm run novelty # does it keep making new things? (takes a few minutes)
 | `src/forget.js` | What it forgets |
 | `scripts/keep.mjs` | The `world` branch: saves and dice |
 | `src/dice.js` | Where the dice come from |
-| `scripts/roll.mjs` | What is written down every hour |
+| `scripts/roll.mjs` | What is written down at every run of the workflow |
 | `src/matter.js` | Matter, hands, needs, chemistry, words |
 | `src/wonders.js` | What the world writes when nobody writes for it |
 | `src/words.js` | The grammar of inventions and customs |

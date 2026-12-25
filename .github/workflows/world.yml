@@ -1,4 +1,6 @@
 name: World
+# Nothing here runs by itself on a timer: only when someone asks for an island, or when something is published. Every run
+# also writes down the world up to that moment and puts a fresh save online.
 on:
   push:
     branches: [main]
@@ -7,10 +9,6 @@ on:
   # someone asks for an island, or lets it go
   issues:
     types: [opened, reopened]
-  schedule:
-    # Once an hour: what the world remembers, and a fresh save online. GitHub is often late and skips many of these, so it is
-    # asked four times: whoever comes less than forty minutes after the last one goes home. Nothing breaks if nobody comes.
-    - cron: '7,22,37,52 * * * *'
 
 permissions:
   contents: read
@@ -26,8 +24,6 @@ jobs:
     permissions:
       contents: write
       issues: write
-    outputs:
-      go: ${{ github.event_name != 'schedule' || steps.roll.outputs.rolled == 'yes' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,25 +35,23 @@ jobs:
       - run: npm ci
       # If this one fails, the world goes on from the last save.
       - name: Write it down
-        id: roll
         if: github.event_name != 'pull_request'
         continue-on-error: true
         run: node scripts/roll.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Check
-        if: github.event_name != 'schedule' && github.event_name != 'issues'
+        if: github.event_name != 'issues'
         run: npm run check
-      - if: github.event_name != 'schedule' || steps.roll.outputs.rolled == 'yes'
-        run: npm run build
-      - if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || steps.roll.outputs.rolled == 'yes')
+      - run: npm run build
+      - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
           retention-days: 1
 
   deploy:
-    if: github.event_name != 'pull_request' && needs.build.outputs.go == 'true'
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
