@@ -1,0 +1,14 @@
+{
+  "hour": 44800,
+  "island": 4,
+  "type": "custom",
+  "title": "The clock that waits for boats",
+  "text": "Each evening Tilly climbs the tower and stops the clock until the last boat is in. Then it goes on again. On the snowfield, the hours are now a little longer when the sea is rough.",
+  "about": "Tilly",
+  "lang": {
+    "it": {
+      "title": "L’orologio che aspetta le barche",
+      "text": "Ogni sera Tilly sale sulla torre e ferma l’orologio finché non è rientrata l’ultima barca. Poi lo fa ripartire. Sul campo di neve, quando il mare è mosso, le ore adesso sono un po’ più lunghe."
+    }
+  }
+}
