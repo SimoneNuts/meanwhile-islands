@@ -1,0 +1,24 @@
+{
+  "hour": 50600,
+  "island": 7,
+  "type": "material",
+  "title": "Pale ribbons on the shore",
+  "text": "After the storm, long pale ribbons lie along the beach, springy as young bark. Yonder rolled one up tight and put it on the table. By morning it had opened out flat again.",
+  "about": "Yonder",
+  "name": "pale ribbon",
+  "color": "#e8dcc0",
+  "matter": {
+    "bend": 1.0,
+    "long": 0.9,
+    "strong": 0.6,
+    "flat": 0.7,
+    "float": 0.5
+  },
+  "lang": {
+    "it": {
+      "title": "Nastri chiari sulla riva",
+      "text": "Dopo la tempesta, lungo la spiaggia ci sono lunghi nastri chiari, elastici come corteccia giovane. Yonder ne ha arrotolato uno stretto stretto e l’ha lasciato sul tavolo. La mattina dopo era di nuovo disteso.",
+      "name": "un nastro chiaro"
+    }
+  }
+}
