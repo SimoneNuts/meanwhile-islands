@@ -1,0 +1,14 @@
+{
+  "hour": 79400,
+  "island": 5,
+  "type": "custom",
+  "title": "An apple on the flat rock",
+  "text": "Every morning Dew leaves an apple on the flat rock by the giants' path. Every evening the apple is gone. Today the rock is a few steps closer to the village than it was.",
+  "about": "Dew",
+  "lang": {
+    "it": {
+      "title": "Una mela sulla pietra piatta",
+      "text": "Ogni mattina Dew lascia una mela sulla pietra piatta accanto al sentiero dei giganti. Ogni sera la mela non c’è più. Oggi la pietra è qualche passo più vicina al villaggio."
+    }
+  }
+}
