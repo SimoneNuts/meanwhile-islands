@@ -1,0 +1,17 @@
+{
+  "hour": 85100,
+  "island": 13,
+  "type": "material",
+  "title": "Red sand at the river bend",
+  "text": "The river has dropped and left a bank of fine red sand at the bend. It stays warm long after sunset. Every evening a few more Elmkins come down to sit on it.",
+  "name": "red sand",
+  "color": "#c8553d",
+  "matter": { "grain": 0.9, "warm": 1.1, "heavy": 0.5, "soft": 0.4, "melt": 0.3 },
+  "lang": {
+    "it": {
+      "title": "Sabbia rossa all’ansa del fiume",
+      "text": "Il fiume si è abbassato e all’ansa ha lasciato una riva di sabbia rossa e finissima. Resta tiepida a lungo dopo il tramonto. Ogni sera qualche Elmkin in più scende a sedercisi sopra.",
+      "name": "una sabbia rossa"
+    }
+  }
+}
